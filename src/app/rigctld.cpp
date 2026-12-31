@@ -719,6 +719,20 @@ std::optional<std::string> Session::answer(const std::string& line) {
         rig_.tunedByStep(int(*hz));
         return report(kRigOk);
     }
+    if (command == "\\turn_vfo") {
+        // F and \tuned_step in one, and a turn: it passes over a gap in the receive range.
+        // Answers where the VFO is now.
+        const std::optional<std::int64_t> hz = args.size() == 2 ? parseInt(args[0]) : std::nullopt;
+        const std::optional<std::int64_t> step = args.size() == 2 ? parseInt(args[1]) : std::nullopt;
+        if (!hz || *hz <= 0 || !step || *step <= 0 || *step > 1'000'000'000) {
+            return report(kRigEinval);
+        }
+        if (!rig_.turnTo(*hz).empty()) {
+            return report(kRigErjcted);
+        }
+        rig_.tunedByStep(int(*step));
+        return std::to_string(rig_.reading().freqHz.value_or(*hz)) + "\n";
+    }
     if (command == "\\get_ptt_lease") {
         return std::to_string(leaseMs_) + "\n";
     }

@@ -300,6 +300,17 @@ void TstApp::rigctldPttLease() {
     QCOMPARE(say("\\tuned_step 0"), QStringLiteral("RPRT -1\n"));
     QCOMPARE(say("\\tuned_step"), QStringLiteral("RPRT -1\n"));
     QCOMPARE(rig.tunedSteps.size(), std::size_t(1));
+    // Both in one, over a gap in the receive range: it answers where the VFO is.
+    rig.freqHz = 60'000'000;
+    QCOMPARE(say("\\turn_vfo 59999900 100"), QStringLiteral("31000000\n"));
+    QCOMPARE(rig.tunedSteps.back(), 100);
+    QCOMPARE(say("\\turn_vfo 31001000 1000"), QStringLiteral("60000000\n"));
+    QCOMPARE(say("\\turn_vfo 60000010 10"), QStringLiteral("60000010\n"));
+    QCOMPARE(say("\\turn_vfo 1 10"), QStringLiteral("RPRT -9\n"));
+    for (const char* line : {"\\turn_vfo", "\\turn_vfo 60000000", "\\turn_vfo 0 10", "\\turn_vfo 60000000 0"}) {
+        QCOMPARE(say(line), QStringLiteral("RPRT -1\n"));
+    }
+    QCOMPARE(rig.tunedSteps.size(), std::size_t(4));
 
     // On the Radio over TCP: the connection stands, the control surface is silent -
     // receive.

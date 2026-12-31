@@ -277,6 +277,10 @@ public:
         freqHz = hz;
         return {};
     }
+    // Receives nothing between 31 and 60 MHz.
+    std::string turnTo(std::int64_t hz) override {
+        return setFrequency(hz > 31'000'000 && hz < 60'000'000 ? (hz > freqHz ? 60'000'000 : 31'000'000) : hz);
+    }
     std::string setMode(const std::string& m) override {
         if (m == "PKTFM") {
             return "FM-D gibt es hier nicht";

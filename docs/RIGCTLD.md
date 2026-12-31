@@ -44,6 +44,7 @@ on). Names are not case sensitive.
 | `\get_ptt_lease` | the timer of this connection |
 | `\ptt_alive` | "still holding": extends the timer without touching the rig |
 | `\tuned_step <Hz>` | the last `F` was a turn of a VFO knob by this step; at 100 Hz and below StyXmtr shows its fine tuning view |
+| `\turn_vfo <Hz> <step>` | a VFO knob was turned to this frequency by this step: like `F` and `\tuned_step` together, but it passes over a gap in the receive range of the radio (Airspy HF+: 31 to 60 MHz). Answers the frequency reached |
 | `\dump_controls` | machine-readable list of every level, switch and op |
 | `l ?`, `L ?`, `u ?`, `U ?`, `G ?` | names that can be read or set |
 
