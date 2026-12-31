@@ -2238,6 +2238,7 @@ ApplicationWindow {
                         id: mirrorRow
                         objectName: "rigMirrorRow"
                         readonly property var mirror: dialog.radio.rigMirror
+                        visible: mirror.available
                         readonly property string stateText: {
                             switch (mirror.state) {
                             case "unpaired": return qsTr("Nicht gekoppelt")
@@ -2353,6 +2354,7 @@ ApplicationWindow {
                     }
                     HintRow {
                         objectName: "rigMirrorShareRow"
+                        visible: dialog.radio.rigMirror.available
                         hint: qsTr("Nur mit Haken öffentlich. Die Leistung ist die am Pluto eingestellte, nicht die hinter der Endstufe. Ohne den zweiten VFO fehlt bei Split auch die Sendefrequenz. Den Code erhalten Sie auf rigmirror.de, wenn Sie dort das Gerät StyXmtr anlegen. Er gilt zehn Minuten.")
                         CheckBox {
                             objectName: "rigMirrorPower"

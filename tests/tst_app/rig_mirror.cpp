@@ -92,6 +92,20 @@ void TstApp::mainWindowRigMirror() {
     QQuickItem* pair = item("rigMirrorPair");
     QQuickItem* unpair = item("rigMirrorUnpair");
     QVERIFY(box != nullptr && code != nullptr && pair != nullptr && unpair != nullptr);
+    if (!sender.available()) { // a public build: nothing to see, and nothing goes out
+        QTRY_VERIFY(item("interfacesPage")->isVisible());
+        for (const char* name : {"rigMirrorRow", "rigMirrorShareRow", "rigMirrorEnabled", "rigMirrorCode", "rigMirrorPower"}) {
+            QVERIFY2(!item(name)->isVisible(), name);
+        }
+        sender.pair(QStringLiteral("ab3k7q"));
+        sender.setEnabled(true);
+        QTest::qWait(300);
+        QVERIFY(!sender.pairing() && !sender.paired() && !sender.enabled());
+        QVERIFY(heard.isEmpty());
+        QMetaObject::invokeMethod(settings, "close");
+        QTRY_VERIFY(!settingsWindow->isVisible());
+        return;
+    }
     QTRY_VERIFY(code->isVisible());
     QVERIFY(!box->isEnabled()); // nothing to switch on yet
     QVERIFY(!unpair->isVisible());

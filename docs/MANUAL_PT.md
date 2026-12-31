@@ -2051,7 +2051,7 @@ isso, aí e não com o volume.
 Para que se veja logo, nos modos de dados estes botões e reguladores aparecem
 esbatidos e bloqueados, tal como o Voice-Keyer. Os seus ajustes mantêm-se e
 voltam a valer assim que escolher, por exemplo, USB. PWR, ALC e o temporizador
-de PTT continuam a atuar. O ponto 9.9 mostra todo o percurso do sinal na receção
+de PTT continuam a atuar. O ponto 9.8 mostra todo o percurso do sinal na receção
 e na emissão.
 
 No QO-100 o áudio recebido chega em USB-D e LSB-D 0,15 s mais tarde do que em USB
@@ -2461,7 +2461,7 @@ ou seja, sem redução de ruído, equalizador nem AF Mute. Também aqui um níve
 fixo substitui o volume, com campos **Nível** próprios por baixo da saída e da
 entrada na parte *Dados CW*, 0 dB de fábrica. Os reguladores dos conjuntos AF
 não atuam. Ao mudar para CW-D ou CW-R-D, o StyXmtr desliga RIT, XIT e SQL.
-Depois pode voltar a ligar RIT e XIT. O ponto 9.9 explica o que mais muda.
+Depois pode voltar a ligar RIT e XIT. O ponto 9.8 explica o que mais muda.
 
 O StyXmtr emite o tom fornecido pelo programa e desloca a frequência de
 emissão pelo tom de CW. Se o programa gerar o tom com o mesmo tom do StyXmtr,
@@ -2513,40 +2513,7 @@ arranque o StyXmtr com `--rigctld-port 4533` e introduza `127.0.0.1:4533` no
 Log4OM.
 
 
-### 9.8 RigMirror: mostrar o equipamento na internet
-
-O RigMirror é um site onde outros veem o que o seu equipamento está a fazer. Para
-isso, o StyXmtr envia o seu estado para rigmirror.de. A partir de lá não se pode
-comandar nada. De fábrica está tudo desligado.
-
-Configura-se assim:
-
-1. Crie uma conta em rigmirror.de e adicione lá o equipamento *StyXmtr*. Recebe um
-   código de seis caracteres, válido durante dez minutos.
-2. Introduza o código no StyXmtr, em *Definições > Interfaces*, e clique em
-   **Emparelhar**. O *Nome na conta* ajuda-o a reconhecer o computador mais tarde.
-3. Marque **RigMirror**. Só agora algo fica público.
-
-**O que os outros veem.** O indicativo da sua conta RigMirror, frequência, banda,
-modo, emissão ou receção, VFO, split, RIT, XIT, filtro, AGC, NR, notch, S-meter, S/N
-e o estado da baliza. A apresentação é em direto, por isso qualquer pessoa vê também
-quando está na estação. O RigMirror só mostra a potência, as temperaturas e o segundo
-VFO se marcar as três caixas por baixo. Sem o segundo VFO, em split falta também a
-frequência de emissão.
-
-**O que nunca é enviado.** Fora de QO-100, 2 m, 70 cm, 23 cm e 13 cm e em WFM, o seu
-equipamento aparece offline, tal como com o transponder simulado e durante a
-reprodução de gravações I/Q. O StyXmtr nunca envia o locator, endereços nem o seu
-registo.
-
-Por baixo da caixa está o estado. *À espera* significa que outro StyXmtr está a
-comunicar o mesmo equipamento. Depois de uma falha do programa demora até 15 segundos.
-
-**Desligar** anula o emparelhamento e apaga a chave neste computador. Se não foi
-possível aceder a rigmirror.de, bloqueie a chave na sua conta RigMirror. A chave está
-no ficheiro `rigmirror.key` na pasta de dados. Não entregue este ficheiro a ninguém.
-
-### 9.9 O que muda em USB-D, LSB-D, CW-D e CW-R-D
+### 9.8 O que muda em USB-D, LSB-D, CW-D e CW-R-D
 
 Em USB, LSB e CW, o StyXmtr prepara o áudio para o seu ouvido e a sua voz. Um
 descodificador precisa do contrário. Avalia precisamente os pormenores finos que
@@ -3094,7 +3061,7 @@ Em **User-Btn** compõe a área por trás do botão **User-Btn**. O botão fica 
 Em **Botões do grupo GPO** dá nomes próprios aos oito botões GPO, por exemplo «Antena 2 m». Se deixar um campo vazio, o botão continua a chamar-se GPO 1 a GPO 8. Os nomes valem para todos os layouts. O relé que um botão comuta define-se em **Controlo IO**.
 
 Em **Interfaces** liga a saída rigctld, o servidor TCI e a partilha com o
-LogRunner, com endereço e chave para copiar. Lá emparelha também o RigMirror (secção 9.8). **MIDI** configura um controlador MIDI
+LogRunner, com endereço e chave para copiar. **MIDI** configura um controlador MIDI
 (secção 9.4), **Consola** a Logitech MX Creative Console sem o Logi Options+
 (secção 9.5.1). **Registo** mostra o estado e o campo para a
 chave.

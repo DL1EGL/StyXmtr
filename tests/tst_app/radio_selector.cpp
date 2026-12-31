@@ -816,7 +816,7 @@ void TstApp::mainWindowReceiver() {
             {2, names("powerMaxField txBufferField txConverterField pttMaxRow")},
             {1, names("afSetInput1 dataInputBox cwDataInputBox")},
             {3, names("footSwitchEnabled")},
-            {4, names("rigMirrorPower")},
+            {4, radio.rigMirror()->available() ? names("rigMirrorPower") : QStringList()},
         };
         for (const auto& [tab, fields] : parts) {
             tabs->setProperty("currentIndex", tab);

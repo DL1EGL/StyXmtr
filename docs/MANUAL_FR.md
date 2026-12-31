@@ -2161,7 +2161,7 @@ non avec le volume.
 Pour que cela se voie tout de suite, ces touches et réglages sont estompés et
 verrouillés dans les modes de données, tout comme le Voice-Keyer. Leurs valeurs
 sont conservées et s'appliquent de nouveau dès que vous choisissez par exemple
-USB. PWR, l'ALC et la minuterie PTT agissent toujours. Le paragraphe 9.9 montre
+USB. PWR, l'ALC et la minuterie PTT agissent toujours. Le paragraphe 9.8 montre
 tout le trajet du signal en réception et en émission.
 
 Sur QO-100, le son reçu arrive en USB-D et LSB-D 0,15 s plus tard qu'en USB et
@@ -2599,7 +2599,7 @@ niveau fixe remplace le volume, avec ses propres champs **Niveau** sous la
 sortie et l'entrée dans la partie *Données CW*, 0 dB par défaut. Les réglages
 des jeux AF n'agissent pas. Quand vous passez en CW-D ou CW-R-D, StyXmtr
 coupe RIT, XIT et SQL. Vous pouvez ensuite rallumer RIT et XIT. Le
-paragraphe 9.9 explique ce qui change encore.
+paragraphe 9.8 explique ce qui change encore.
 
 StyXmtr émet le son que livre le programme et décale la fréquence d'émission
 de la tonalité CW. Si le programme produit son son à la même tonalité que
@@ -2651,42 +2651,7 @@ port comme occupé, ou Log4OM ne trouve aucun poste. Lancez alors StyXmtr avec
 `--rigctld-port 4533` et saisissez `127.0.0.1:4533` dans Log4OM.
 
 
-### 9.8 RigMirror : montrer l'appareil sur internet
-
-RigMirror est un site web où d'autres voient ce que fait votre appareil en ce
-moment. StyXmtr envoie pour cela son état à rigmirror.de. Rien ne peut être
-commandé de là. Au départ, tout est éteint.
-
-Voici comment procéder :
-
-1. Créez un compte sur rigmirror.de et ajoutez-y l'appareil *StyXmtr*. Vous
-   recevez un code de six caractères, valable dix minutes.
-2. Saisissez le code dans StyXmtr, sous *Paramètres > Interfaces*, et cliquez sur
-   **Associer**. Le *Nom dans le compte* vous aide à reconnaître l'ordinateur plus
-   tard.
-3. Cochez **RigMirror**. C'est seulement alors que quelque chose devient public.
-
-**Ce que les autres voient.** L'indicatif de votre compte RigMirror, la fréquence,
-la bande, le mode, émission ou réception, VFO, split, RIT, XIT, filtre, AGC, NR,
-notch, S-mètre, S/N et l'état de la balise. L'affichage est en direct : chacun voit
-donc aussi quand vous êtes à la station. RigMirror ne montre la puissance, les
-températures et le second VFO que si vous cochez les trois cases en dessous. Sans
-le second VFO, la fréquence d'émission manque aussi en split.
-
-**Ce qui ne part jamais.** Hors de QO-100, 2 m, 70 cm, 23 cm et 13 cm et en WFM,
-votre appareil apparaît hors ligne, de même avec le transpondeur simulé et pendant
-la lecture d'enregistrements I/Q. StyXmtr n'envoie jamais le locator, des adresses
-ni votre enregistrement.
-
-L'état figure sous la case. *En attente* signifie qu'un autre StyXmtr signale le
-même appareil en ce moment. Après un plantage, cela dure jusqu'à 15 secondes.
-
-**Déconnecter** met fin à l'association et efface la clé sur cet ordinateur. Si
-rigmirror.de était injoignable, bloquez la clé dans votre compte RigMirror. La clé
-se trouve dans le fichier `rigmirror.key` du dossier de données. Ne transmettez pas
-ce fichier.
-
-### 9.9 Ce qui change en USB-D, LSB-D, CW-D et CW-R-D
+### 9.8 Ce qui change en USB-D, LSB-D, CW-D et CW-R-D
 
 En USB, LSB et CW, StyXmtr prépare le son pour votre oreille et votre voix. Un
 décodeur a besoin du contraire. Il exploite justement les détails fins qu'une
@@ -3271,7 +3236,7 @@ Dans **User-Btn**, vous composez la zone derrière le bouton **User-Btn**. Le bo
 Sous **Boutons du groupe GPO**, vous donnez vos propres noms aux huit boutons GPO, par exemple « Antenne 2 m ». Si vous laissez un champ vide, le bouton garde son nom GPO 1 à GPO 8. Les noms valent pour tous les layouts. Le relais commuté par un bouton se règle sous **Commande IO**.
 
 Dans **Interfaces**, vous activez la sortie rigctld, le serveur TCI et le
-partage avec LogRunner, avec l'adresse et la clé à recopier. Vous y associez aussi RigMirror (section 9.8). **MIDI** configure un contrôleur MIDI
+partage avec LogRunner, avec l'adresse et la clé à recopier. **MIDI** configure un contrôleur MIDI
 (section 9.4), **Console** la Logitech MX Creative Console sans Logi Options+
 (section 9.5.1). **Enregistrement** montre
 l'état et le champ pour la clé.

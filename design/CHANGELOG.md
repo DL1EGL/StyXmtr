@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: RigMirror in öffentlichen Bauten ausgeblendet
+
+- **Was**: Die beiden Zeilen „RigMirror“ auf der Seite „Schnittstellen“ erscheinen nur noch in Bauten mit der CMake-Option `STYXMTR_RIGMIRROR`. Ohne sie bleibt kein Leerraum. Kein neues Token.
+- **Warum**: Vorgabe des Nutzers: RigMirror gehört noch nicht in das öffentliche Release.
+
 ## 31.12.2026: Radio merkt sich seine Frequenz und Betriebsart
 
 - **Was**: Der Hinweis neben der Radio-Auswahl nennt Frequenz und Betriebsart bei den Werten, die StyXmtr je Radio merkt. Aussehen unverändert, kein neues Token.

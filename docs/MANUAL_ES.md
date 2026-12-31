@@ -2092,7 +2092,7 @@ con el volumen.
 Para que se vea enseguida, en los modos de datos estos botones y reguladores
 aparecen atenuados y bloqueados, igual que el Voice-Keyer. Sus ajustes se
 conservan y vuelven a valer en cuanto elige, por ejemplo, USB. PWR, ALC y el
-temporizador de PTT siguen actuando. El apartado 9.9 muestra todo el camino de la
+temporizador de PTT siguen actuando. El apartado 9.8 muestra todo el camino de la
 señal en recepción y transmisión.
 
 En QO-100 el audio de recepción llega en USB-D y LSB-D 0,15 s más tarde que en
@@ -2510,7 +2510,7 @@ es decir, sin reducción de ruido, ecualizador ni AF Mute. También aquí un niv
 fijo sustituye al volumen, con sus propios campos **Nivel** bajo salida y
 entrada en la parte *Datos CW*, 0 dB de fábrica. Los reguladores de los
 juegos AF no actúan. Al cambiar a CW-D o CW-R-D, StyXmtr desactiva RIT, XIT y
-SQL. Después puede volver a activar RIT y XIT. El apartado 9.9 explica qué más
+SQL. Después puede volver a activar RIT y XIT. El apartado 9.8 explica qué más
 cambia.
 
 StyXmtr transmite el tono que entrega el programa y desplaza la frecuencia de
@@ -2563,42 +2563,7 @@ equipo. En ese caso arranque StyXmtr con `--rigctld-port 4533` e introduzca
 `127.0.0.1:4533` en Log4OM.
 
 
-### 9.8 RigMirror: mostrar el equipo en internet
-
-RigMirror es un sitio web donde otros ven lo que hace su equipo en ese momento.
-Para ello StyXmtr envía su estado a rigmirror.de. Desde allí no se puede manejar
-nada. De fábrica todo está apagado.
-
-Así se configura:
-
-1. Cree una cuenta en rigmirror.de y añada en ella el equipo *StyXmtr*. Recibirá
-   un código de seis caracteres que vale diez minutos.
-2. Introduzca el código en StyXmtr, en *Ajustes > Interfaces*, y pulse
-   **Vincular**. El *Nombre en la cuenta* le ayuda a reconocer el ordenador más
-   tarde.
-3. Marque **RigMirror**. Solo entonces algo se hace público.
-
-**Lo que ven los demás.** El indicativo de su cuenta de RigMirror, frecuencia,
-banda, modo, transmisión o recepción, VFO, split, RIT, XIT, filtro, AGC, NR,
-notch, S-meter, S/N y el estado de la baliza. Se muestra en directo, así que
-cualquiera ve también cuándo está usted en la estación. RigMirror muestra la
-potencia, las temperaturas y el segundo VFO solo si marca las tres casillas de
-debajo. Sin el segundo VFO, con split falta también la frecuencia de transmisión.
-
-**Lo que nunca se envía.** Fuera de QO-100, 2 m, 70 cm, 23 cm y 13 cm y en WFM su
-equipo aparece fuera de línea, igual que con el transpondedor simulado y al
-reproducir grabaciones I/Q. StyXmtr nunca envía el locator, direcciones ni su
-registro.
-
-Debajo de la casilla figura el estado. *En espera* significa que otro StyXmtr está
-comunicando el mismo equipo. Tras un fallo del programa dura hasta 15 segundos.
-
-**Desconectar** anula la vinculación y borra la clave en este ordenador. Si no se
-pudo acceder a rigmirror.de, bloquee la clave en su cuenta de RigMirror. La clave
-está en el archivo `rigmirror.key` de la carpeta de datos. No entregue este
-archivo a nadie.
-
-### 9.9 Qué cambia en USB-D, LSB-D, CW-D y CW-R-D
+### 9.8 Qué cambia en USB-D, LSB-D, CW-D y CW-R-D
 
 En USB, LSB y CW, StyXmtr prepara el audio para su oído y su voz. Un
 decodificador necesita lo contrario. Evalúa justo los detalles finos que
@@ -3160,7 +3125,7 @@ En **User-Btn** compone el área que hay detrás del botón **User-Btn**. El bot
 En **Botones del grupo GPO** pone nombres propios a los ocho botones GPO, por ejemplo «Antena 2 m». Si deja un campo vacío, el botón sigue llamándose GPO 1 a GPO 8. Los nombres valen para todos los layouts. Qué relé conmuta un botón se ajusta en **Control IO**.
 
 En **Interfaces** activa la salida rigctld, el servidor TCI y el uso compartido
-con LogRunner, con dirección y clave para copiarlas. Allí vincula también RigMirror (apartado 9.8). **MIDI** configura un controlador MIDI
+con LogRunner, con dirección y clave para copiarlas. **MIDI** configura un controlador MIDI
 (apartado 9.4); **Consola**, la Logitech MX Creative Console sin Logi
 Options+ (apartado 9.5.1). **Registro** muestra el estado y el
 campo para la clave.

@@ -305,7 +305,13 @@ Radio::Radio(Value config, Options options, QObject* parent)
     applyTciLevels();
     rigMirror_ = std::make_unique<RigMirror>(
         [this](const mirror::Shares& shares) { return mirror::snapshotOf(mirrorInputs(), shares); },
-        settingsFolder() + QStringLiteral("/rigmirror.key"));
+        settingsFolder() + QStringLiteral("/rigmirror.key"),
+#ifdef STYXMTR_RIGMIRROR
+        true
+#else
+        false
+#endif
+    );
     midi_ = std::make_unique<Midi>(*rigctldPort_);
     console_ = std::make_unique<Console>(*rigctldPort_);
     footSwitch_ = std::make_unique<FootSwitch>(*rigctldPort_);

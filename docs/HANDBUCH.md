@@ -2117,7 +2117,7 @@ Damit Sie das gleich sehen, sind diese Tasten und Regler in den
 Datenbetriebsarten blass gezeichnet und gesperrt, ebenso der Voice-Keyer. Ihre
 Einstellungen bleiben erhalten und gelten wieder, sobald Sie zum Beispiel USB
 wählen. Weiter wirken PWR, ALC und der PTT-Timer. Den ganzen Signalweg für Empfang
-und Senden zeigt Abschnitt 9.9.
+und Senden zeigt Abschnitt 9.8.
 
 Auf QO-100 kommt der Empfangston in USB-D und LSB-D 0,15 s später als in USB
 und LSB. So lange wartet StyXmtr, bis die Bakenkorrektur für genau diesen Moment
@@ -2533,7 +2533,7 @@ hier ein fester Pegel, mit eigenen Feldern **Pegel** unter Ausgang und Eingang
 im Abschnitt *CW-Daten*, ab Werk 0 dB. Die Regler der AF-Sets wirken nicht.
 Beim Wechsel in CW-D oder CW-R-D schaltet StyXmtr RIT, XIT und SQL aus. RIT und
 XIT können Sie danach wieder einschalten. Was sonst noch anders ist, steht in
-Abschnitt 9.9.
+Abschnitt 9.8.
 
 Gesendet wird der Ton, den das Programm liefert. StyXmtr verschiebt die
 Sendefrequenz dabei um die CW-Tonhöhe. Erzeugt das Programm seinen Ton in
@@ -2584,42 +2584,7 @@ Sie StyXmtr dann mit `--rigctld-port 4533` und tragen Sie in Log4OM
 `127.0.0.1:4533` ein.
 
 
-### 9.8 RigMirror: das Funkgerät im Internet zeigen
-
-RigMirror ist eine Webseite, auf der andere sehen, was Ihr Funkgerät gerade
-macht. StyXmtr schickt dafür seinen Stand an rigmirror.de. Bedienen lässt sich
-von dort nichts. Ab Werk ist alles aus.
-
-So richten Sie es ein:
-
-1. Legen Sie auf rigmirror.de ein Konto an und darin das Gerät *StyXmtr*. Sie
-   bekommen einen Code mit sechs Zeichen, der zehn Minuten gilt.
-2. Tragen Sie den Code in StyXmtr unter *Einstellungen > Schnittstellen* ein und
-   klicken Sie auf **Koppeln**. Der *Name im Konto* hilft Ihnen, den Rechner
-   später wiederzuerkennen.
-3. Setzen Sie den Haken bei **RigMirror**. Erst jetzt wird etwas öffentlich.
-
-**Was andere sehen.** Das Rufzeichen Ihres RigMirror-Kontos, Frequenz, Band,
-Betriebsart, Senden oder Empfang, VFO, Split, RIT, XIT, Filter, AGC, NR, Notch,
-S-Meter, S/N und den Zustand der Bake. Die Anzeige ist live. Daran sieht also
-auch jeder, wann Sie an der Station sind. Sendeleistung, Temperaturen und den
-zweiten VFO zeigt RigMirror nur, wenn Sie die drei Haken darunter setzen. Ohne
-den zweiten VFO fehlt bei Split auch die Sendefrequenz.
-
-**Was nie hinausgeht.** Außerhalb von QO-100, 2 m, 70 cm, 23 cm und 13 cm und
-in WFM erscheint Ihr Gerät als offline, ebenso beim simulierten Transponder und
-bei der Wiedergabe von I/Q-Aufnahmen. Locator, Adressen und Ihre Registrierung
-schickt StyXmtr nie mit.
-
-Unter dem Haken steht der Zustand. *Wartet* heißt, dass gerade ein anderes
-StyXmtr dasselbe Gerät meldet. Nach einem Absturz dauert das bis zu 15 Sekunden.
-
-**Trennen** hebt die Kopplung auf und löscht den Schlüssel auf diesem Rechner.
-War rigmirror.de dabei nicht erreichbar, sperren Sie den Schlüssel bitte in
-Ihrem RigMirror-Konto. Der Schlüssel liegt in der Datei `rigmirror.key` im
-Datenordner. Geben Sie diese Datei nicht weiter.
-
-### 9.9 Was in USB-D, LSB-D, CW-D und CW-R-D anders ist
+### 9.8 Was in USB-D, LSB-D, CW-D und CW-R-D anders ist
 
 In USB, LSB und CW bereitet StyXmtr den Ton für Ihr Ohr und Ihre Stimme auf.
 Ein Decoder braucht das Gegenteil. Er wertet genau die Feinheiten aus, die eine
@@ -3191,7 +3156,7 @@ selbst, die beiden Felder sind dann grau.
 Zeilen zurück, Ihre eigenen bleiben stehen. Die Tabelle gilt für alle Layouts.
 
 Unter **Schnittstellen** schalten Sie den rigctld-Ausgang, den TCI-Server und die
-Freigabe für LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. Dort koppeln Sie auch RigMirror (Abschnitt 9.8). **MIDI** richtet
+Freigabe für LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. **MIDI** richtet
 einen MIDI-Controller ein (Abschnitt 9.4), **Konsole** die Logitech MX
 Creative Console ohne Logi Options+ (Abschnitt 9.5.1). **Registrierung**
 zeigt den Stand und das Feld für den Schlüssel.

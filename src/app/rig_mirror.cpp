@@ -210,8 +210,8 @@ QByteArray keyDigest(const QByteArray& key) {
 
 } // namespace mirror
 
-RigMirror::RigMirror(Source source, const QString& keyFile, QObject* parent)
-    : QObject(parent), source_(std::move(source)), keyFile_(keyFile), base_(QString::fromLatin1(kBaseUrl)),
+RigMirror::RigMirror(Source source, const QString& keyFile, bool available, QObject* parent)
+    : QObject(parent), available_(available), source_(std::move(source)), keyFile_(keyFile), base_(QString::fromLatin1(kBaseUrl)),
       net_(new QNetworkAccessManager(this)), session_(QString::fromLatin1(randomHex(16))) {
     clock_.start();
     timer_.setInterval(timing_.tickMs);
@@ -219,6 +219,9 @@ RigMirror::RigMirror(Source source, const QString& keyFile, QObject* parent)
     pairRetry_.setSingleShot(true);
     connect(&pairRetry_, &QTimer::timeout, this, &RigMirror::sendPair);
 
+    if (!available_) {
+        return; // key file and settings stay as they are, for a build that has it
+    }
     const QSettings settings;
     enabled_ = settings.value(QStringLiteral("rigmirror/enabled"), false).toBool();
     callsign_ = settings.value(QStringLiteral("rigmirror/callsign")).toString();
@@ -494,7 +497,7 @@ void RigMirror::answered(QNetworkReply* reply, bool online, const QJsonObject& s
 // -- Pairing ------------------------------------------------------------------
 
 void RigMirror::pair(const QString& typed) {
-    if (pairing()) {
+    if (!available_ || pairing()) {
         return;
     }
     pairError_.clear();

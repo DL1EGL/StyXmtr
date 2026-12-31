@@ -103,6 +103,8 @@ class RigMirror : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("RigMirror kommt aus Radio")
 
+    // False in public builds (CMake option STYXMTR_RIGMIRROR): nothing shown, read or sent.
+    Q_PROPERTY(bool available READ available CONSTANT)
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY changed)
     Q_PROPERTY(bool paired READ paired NOTIFY changed)
     Q_PROPERTY(bool pairing READ pairing NOTIFY changed)
@@ -122,9 +124,10 @@ class RigMirror : public QObject {
 public:
     using Source = std::function<mirror::Snapshot(const mirror::Shares&)>;
 
-    RigMirror(Source source, const QString& keyFile, QObject* parent = nullptr);
+    RigMirror(Source source, const QString& keyFile, bool available = true, QObject* parent = nullptr);
     ~RigMirror() override;
 
+    bool available() const { return available_; }
     bool enabled() const { return enabled_; }
     void setEnabled(bool on);
     bool paired() const { return !key_.isEmpty(); }
@@ -171,6 +174,7 @@ private:
     static void drop(QPointer<QNetworkReply>& reply);
     bool storeKey(const QByteArray& key);
 
+    const bool available_;
     Source source_;
     QString keyFile_;
     QUrl base_;

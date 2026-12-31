@@ -736,6 +736,12 @@ endif()
 # The generated type registration includes the headers without folder.
 target_include_directories(styxmtr_ui PRIVATE src/app)
 target_compile_options(styxmtr_ui PRIVATE ${STYXMTR_WARNINGS})
+# RigMirror is not ready for the public: without this option a build neither shows it
+# nor sends anything. The sender itself is always built and tested (tst_rigmirror).
+option(STYXMTR_RIGMIRROR "Offer RigMirror in the settings" OFF)
+if(STYXMTR_RIGMIRROR)
+    set_source_files_properties(src/app/radio.cpp PROPERTIES COMPILE_DEFINITIONS STYXMTR_RIGMIRROR)
+endif()
 # Bytecode only, no QML compiled to C++: Qt 6.8.3 crashed with the
 # collapsible sections and tabs in AOTCompiledContext::initSetValueLookup
 # (without cache the same QML ran without warning), and MSVC reported C4702 in the

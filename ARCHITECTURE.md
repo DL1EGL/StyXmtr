@@ -99,7 +99,7 @@ Short-lived helper threads exist for Auto-VFO, Auto-RIT, the roger peep, the CW 
 
 `app::Radio` (`src/app/radio.h`) is the only bridge between QML and the rig. QML reads its properties and calls its `Q_INVOKABLE` methods, and Radio calls the rig by name. `app::Transmit` does the same for the transmit section. Everything that controls the rig from outside (rigctld, MIDI, the console, the foot switch, the CW inputs) goes through one adapter, `RigctldPort` (made by `makeRigctldPort` in `app/rigctld_port.h`), into the same Radio methods. That way a turn of a MIDI knob behaves exactly like a turn of the mouse wheel.
 
-`app::RigMirror` (`app/rig_mirror.h`) goes the other way: it posts the state of the rig to rigmirror.de and never operates it. What may leave the computer is one list, `mirror::snapshotOf`; everything else stays here. `STYXMTR_RIGMIRROR_URL` points it at a test server on this computer.
+`app::RigMirror` (`app/rig_mirror.h`) goes the other way: it posts the state of the rig to rigmirror.de and never operates it. What may leave the computer is one list, `mirror::snapshotOf`; everything else stays here. `STYXMTR_RIGMIRROR_URL` points it at a test server on this computer. Public builds leave it out: only with the CMake option `STYXMTR_RIGMIRROR=ON` does it appear in the settings and send anything.
 
 The QML lives in `src/app/qml`; `Main.qml` is the window. Colors, sizes and fonts come from the design tokens (`design/`, generated into `styleguide/`). The strings are written in German and translated into five languages (`src/app/i18n`).
 

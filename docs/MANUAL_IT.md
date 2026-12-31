@@ -2090,7 +2090,7 @@ volume.
 Perché si veda subito, nei modi dati questi pulsanti e regolatori appaiono
 attenuati e bloccati, e così il Voice-Keyer. Le loro impostazioni restano e
 valgono di nuovo appena sceglie, per esempio, USB. PWR, ALC e il timer PTT
-continuano ad agire. Il paragrafo 9.9 mostra tutto il percorso del segnale in
+continuano ad agire. Il paragrafo 9.8 mostra tutto il percorso del segnale in
 ricezione e in trasmissione.
 
 Su QO-100 l'audio ricevuto arriva in USB-D e LSB-D 0,15 s più tardi che in USB e
@@ -2503,7 +2503,7 @@ elaborazione, come in USB-D, quindi senza riduzione del rumore, equalizzatore
 né AF Mute. Anche qui un livello fisso sostituisce il volume, con propri campi
 **Livello** sotto uscita e ingresso nella parte *Dati CW*, 0 dB di fabbrica.
 I regolatori dei set AF non agiscono. Passando a CW-D o CW-R-D, StyXmtr
-spegne RIT, XIT e SQL. Dopo può riaccendere RIT e XIT. Il paragrafo 9.9 spiega
+spegne RIT, XIT e SQL. Dopo può riaccendere RIT e XIT. Il paragrafo 9.8 spiega
 che cos'altro cambia.
 
 StyXmtr trasmette il tono fornito dal programma e sposta la frequenza di
@@ -2555,41 +2555,7 @@ porta come occupata, oppure Log4OM non trova l'apparato. In tal caso avvii
 StyXmtr con `--rigctld-port 4533` e inserisca `127.0.0.1:4533` in Log4OM.
 
 
-### 9.8 RigMirror: mostrare l'apparato su internet
-
-RigMirror è un sito web dove altri vedono che cosa sta facendo il suo apparato. Per
-questo StyXmtr invia il suo stato a rigmirror.de. Da lì non si può comandare nulla.
-Di fabbrica tutto è spento.
-
-Si configura così:
-
-1. Crei un account su rigmirror.de e vi aggiunga l'apparato *StyXmtr*. Riceve un
-   codice di sei caratteri, valido dieci minuti.
-2. Inserisca il codice in StyXmtr, in *Impostazioni > Interfacce*, e faccia clic su
-   **Abbina**. Il *Nome nell'account* aiuta a riconoscere il computer in seguito.
-3. Spunti **RigMirror**. Solo ora qualcosa diventa pubblico.
-
-**Che cosa vedono gli altri.** Il nominativo del suo account RigMirror, frequenza,
-banda, modo, trasmissione o ricezione, VFO, split, RIT, XIT, filtro, AGC, NR, notch,
-S-meter, S/N e lo stato del beacon. La visualizzazione è in diretta: chiunque vede
-quindi anche quando lei è in stazione. RigMirror mostra la potenza, le temperature e
-il secondo VFO solo se spunta le tre caselle sottostanti. Senza il secondo VFO, in
-split manca anche la frequenza di trasmissione.
-
-**Che cosa non esce mai.** Fuori da QO-100, 2 m, 70 cm, 23 cm e 13 cm e in WFM il suo
-apparato appare offline, così come con il transponder simulato e durante la
-riproduzione di registrazioni I/Q. StyXmtr non invia mai il locator, indirizzi o la
-sua registrazione.
-
-Sotto la casella c'è lo stato. *In attesa* significa che un altro StyXmtr sta
-segnalando lo stesso apparato. Dopo un arresto anomalo dura fino a 15 secondi.
-
-**Disconnetti** annulla l'abbinamento e cancella la chiave su questo computer. Se
-rigmirror.de non era raggiungibile, blocchi la chiave nel suo account RigMirror. La
-chiave si trova nel file `rigmirror.key` nella cartella dei dati. Non ceda questo
-file a nessuno.
-
-### 9.9 Che cosa cambia in USB-D, LSB-D, CW-D e CW-R-D
+### 9.8 Che cosa cambia in USB-D, LSB-D, CW-D e CW-R-D
 
 In USB, LSB e CW, StyXmtr prepara l'audio per il Suo orecchio e la Sua voce. A un
 decodificatore serve il contrario. Valuta proprio i dettagli fini che una
@@ -3154,7 +3120,7 @@ In **User-Btn** compone l'area dietro il pulsante **User-Btn**. Il pulsante sta 
 In **Pulsanti del gruppo GPO** dà nomi propri agli otto pulsanti GPO, per esempio «Antenna 2 m». Se lascia vuoto un campo, il pulsante continua a chiamarsi GPO 1, GPO 2 e così via. I nomi valgono per tutti i layout. Quale relè commuta un pulsante si imposta in **Controllo IO**.
 
 In **Interfacce** attiva l'uscita rigctld, il server TCI e la condivisione
-con LogRunner, con indirizzo e chiave da ricopiare. Lì abbina anche RigMirror (sezione 9.8). **MIDI** configura un controller MIDI
+con LogRunner, con indirizzo e chiave da ricopiare. **MIDI** configura un controller MIDI
 (paragrafo 9.4), **Console** la Logitech MX Creative Console senza Logi
 Options+ (paragrafo 9.5.1). **Registrazione** mostra lo stato e il
 campo per la chiave.
