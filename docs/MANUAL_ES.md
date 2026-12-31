@@ -1182,13 +1182,18 @@ frecuencia, flechas, un control MIDI o la consola Logitech.
 
 En *Ajustes > Apariencia* la vista fina tiene su propio encabezado, **Vista fina**. Si no la necesita, quite allí la marca de **Mostrar al sintonizar**. De fábrica está marcada. Debajo ajusta **Nivel ref.** (−40 a +40 dB), **Rango** (20 a 120 dB) y **Reparto espectro | cascada** (15 a 85 %). En cuanto mueve uno de los tres ajustes, StyXmtr muestra la vista fina en el bandscope, también sin la marca, y así ve el efecto enseguida. Tras 10 s sin otro cambio desaparece de nuevo. Para ello el Pluto tiene que estar conectado. La marca y los tres ajustes no pertenecen a ningún layout y se pueden cambiar siempre, también en un layout estándar.
 
-**Líneas guía para los modos digitales:** En USB-D y LSB-D ve de un vistazo si una
-señal digital está en su sitio. Para RADE V1, RADE V2, HamDRM y el ALT-Modem, la
-vista fina muestra dos líneas discontinuas de un color propio. Ahí deben
-quedar los dos bordes de la señal. La franja de color alrededor de cada línea
-indica cuánto puede desviarse. Sintonice de modo que ambos bordes queden en sus
-franjas y el decodificador podrá captar la señal. Por supuesto, también tiene que
-ser lo bastante fuerte.
+**Líneas guía para los modos digitales:** Aquí ve de un vistazo si una señal
+digital está en su sitio. Para ello la vista fina muestra dos líneas
+discontinuas: ahí deben quedar los dos bordes de la señal. La franja de color
+alrededor de cada línea indica cuánto puede desviarse. Sintonice de modo que
+ambos bordes queden en sus franjas y el decodificador podrá captar la señal. Por
+supuesto, también tiene que ser lo bastante fuerte.
+
+StyXmtr solo muestra las líneas que corresponden en cada momento:
+
+* en los modos **RADE** y **RADE V2**, las de ese modo,
+* en USB-D y LSB-D, las de **HamDRM** o **ALT-Modem** mientras su panel está
+  abierto. Con los dos abiertos ve las líneas de ambos.
 
 | Modo | Señal en el audio | Desviación permitida |
 |---|---|---|
@@ -1197,15 +1202,12 @@ ser lo bastante fuerte.
 | HamDRM | 350 a 2830 Hz | ±140 Hz |
 | ALT-Modem | 290 a 2810 Hz | ±70 Hz |
 
-Los modos que quiere ver se eligen en *Ajustes > Apariencia > Vista fina* con
-cuatro marcas. El color figura al lado de cada una y de fábrica están todas
-puestas. La vista fina solo muestra lo que deja pasar el filtro. Con FIL 0, que
-StyXmtr pone al cambiar a USB-D o LSB-D, caben los cuatro modos. Con un filtro
-más estrecho pueden faltar las líneas superiores.
+La vista fina solo muestra lo que deja pasar el filtro. Con FIL 0, que StyXmtr
+pone al cambiar a USB-D o LSB-D, cabe todo. Con un filtro más estrecho puede
+faltar la línea superior.
 
 En HamDRM, guíese por el borde inferior. Está siempre casi en el mismo sitio,
-mientras que una señal más estrecha termina arriba hasta 350 Hz antes. StyXmtr no
-decodifica RADE en USB-D, sino en los modos RADE y RADE V2.
+mientras que una señal más estrecha termina arriba hasta 350 Hz antes.
 
 ### 6.2 VFO A y B, RIT y XIT
 

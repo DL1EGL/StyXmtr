@@ -1196,13 +1196,19 @@ Frequenzanzeige, Pfeiltasten, MIDI-Regler oder Logitech-Konsole.
 
 Unter *Einstellungen > Darstellung* hat die Feinansicht eine eigene Überschrift **Feinansicht**. Brauchen Sie sie nicht, nehmen Sie dort den Haken bei **Beim Abstimmen einblenden** weg. Ab Werk ist er gesetzt. Darunter stellen Sie **Ref.-Pegel** (−40 bis +40 dB), **Umfang** (20 bis 120 dB) und **Aufteilung Spektrum | Wasserfall** (15 bis 85 %) ein. Sobald Sie einen der drei Einsteller bewegen, blendet StyXmtr die Feinansicht im Bandscope ein, auch ohne Haken. So sehen Sie die Wirkung gleich. Nach 10 s ohne weitere Änderung verschwindet sie wieder. Dafür muss der Pluto verbunden sein. Der Haken und die drei Einsteller gehören zu keinem Layout und lassen sich immer ändern, auch in einem Standard-Layout.
 
-**Hilfslinien für digitale Verfahren:** In USB-D und LSB-D sehen Sie auf einen
-Blick, ob ein digitales Signal richtig liegt. Für RADE V1, RADE V2, HamDRM und
-das ALT-Modem zeigt die Feinansicht je zwei gestrichelte Linien in einer
-eigenen Farbe. Dort gehören die beiden Ränder des Signals hin. Der farbige
-Streifen um jede Linie zeigt, wie weit es danebenliegen darf. Stimmen Sie so ab,
-dass beide Ränder in ihren Streifen liegen, dann kann der Decoder das Signal
-fangen. Stark genug muss es natürlich trotzdem sein.
+**Hilfslinien für digitale Verfahren:** Hier sehen Sie auf einen Blick, ob ein
+digitales Signal richtig liegt. Die Feinansicht zeigt dafür zwei gestrichelte
+Linien, dort gehören die beiden Ränder des Signals hin. Der farbige Streifen um
+jede Linie zeigt, wie weit es danebenliegen darf. Stimmen Sie so ab, dass beide
+Ränder in ihren Streifen liegen, dann kann der Decoder das Signal fangen. Stark
+genug muss es natürlich trotzdem sein.
+
+StyXmtr zeigt nur die Linien, die gerade passen:
+
+* in den Betriebsarten **RADE** und **RADE V2** die des jeweiligen Verfahrens,
+* in USB-D und LSB-D die von **HamDRM** oder **ALT-Modem**, solange der
+  zugehörige Bereich geöffnet ist. Sind beide offen, sehen Sie die Linien von
+  beiden.
 
 | Verfahren | Signal im Ton | Erlaubte Ablage |
 |---|---|---|
@@ -1211,16 +1217,13 @@ fangen. Stark genug muss es natürlich trotzdem sein.
 | HamDRM | 350 bis 2830 Hz | ±140 Hz |
 | ALT-Modem | 290 bis 2810 Hz | ±70 Hz |
 
-Welche Verfahren Sie sehen, wählen Sie unter *Einstellungen > Darstellung >
-Feinansicht* mit vier Haken. Die Farbe steht jeweils daneben, ab Werk sind alle
-an. Die Feinansicht zeigt nur so viel, wie das Filter durchlässt. Mit FIL 0, das
-StyXmtr beim Wechsel in USB-D oder LSB-D einstellt, passen alle vier Verfahren
-hinein. Bei einem schmaleren Filter können die oberen Linien fehlen.
+Die Feinansicht zeigt nur so viel, wie das Filter durchlässt. Mit FIL 0, das
+StyXmtr beim Wechsel in USB-D oder LSB-D einstellt, passt alles hinein. Bei einem
+schmaleren Filter kann die obere Linie fehlen.
 
 Bei HamDRM richten Sie sich am besten nach dem unteren Rand. Er liegt immer fast
 an derselben Stelle, während ein schmaleres Signal oben bis zu 350 Hz früher
-aufhört. RADE dekodiert StyXmtr nicht in USB-D, sondern in den Betriebsarten
-RADE und RADE V2.
+aufhört.
 
 ### 6.2 VFO A und B, RIT und XIT
 

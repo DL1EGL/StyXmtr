@@ -822,21 +822,6 @@ ApplicationWindow {
                         valueText: v => Math.round(v) + " | " + (100 - Math.round(v)) + " %"
                         onMoved: v => { Theme.store.fineTuneSplit = v / 100; Theme.fineTunePreview() }
                     }
-                    // Where the signals of the digital modes have to lie to be decoded,
-                    // each switched on by itself (requested by the author, 30 Dec 2026).
-                    Label { text: qsTr("Hilfslinien in USB-D und LSB-D"); color: Theme.dim; objectName: "fineTuneGuidesLabel" }
-                    Repeater {
-                        model: dialog.radio.digitalGuides
-                        delegate: GuideBox {
-                            required property var modelData
-                            objectName: "fineTuneGuide_" + modelData.key
-                            text: modelData.label
-                            lineColor: Theme.guideColors[modelData.key]
-                            checked: Theme.guidesHidden.indexOf(modelData.key) < 0
-                            onToggled: on => { Theme.showGuide(modelData.key, on); Theme.fineTunePreview() }
-                            toolTip: qsTr("Signalränder in die Streifen legen (±%1 Hz)").arg(modelData.reachHz)
-                        }
-                    }
                     Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
                     // The layouts (requested by the author, 18 Dec 2026): the base forms
                 // Layout 1 and Layout 2, fixed, then the own ones. Name, Speichern and

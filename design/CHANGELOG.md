@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Hilfslinien nur noch für das, was gerade läuft
+
+- **Was**: Die Feinansicht zeigt in RADE und RADE V2 nur die Hilfslinien des jeweiligen Verfahrens, in USB-D und LSB-D nur die von HamDRM oder ALT-Modem, solange deren Bereich offen ist (K11d). Eine Farbe für alle: `guideLine` ersetzt guideRade1, guideRade2, guideHamdrm und guideAlt. Die vier Haken unter Einstellungen > Darstellung > Feinansicht und die Komponente K29 (GuideBox) entfallen.
+- **Warum**: Wunsch des Nutzers: Nur die Linien zeigen, die gerade relevant sind. Dann braucht es weder Auswahl noch mehrere Farben.
+
 ## 31.12.2026: Betriebsart und PTT-Ausgang des Radios
 
 - **Was**: In TRX-Steuerung steht unter den Feldern des Radios eine zweite HintRow mit „Betriebsart“ (Duplex, Simplex) und „PTT-Ausgang“ (Firmware, MIO0), dazu der Knopf „PTT prüfen“ mit dem Ergebnis daneben (4.12). Im Simplex ist „Selbsttest“ in HamDRM und ALT-Modem ausgegraut. Kein neues Token, keine neue Komponente.

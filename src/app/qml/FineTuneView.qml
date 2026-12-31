@@ -100,11 +100,22 @@ Rectangle {
     readonly property real scopeRef: Theme.store.fineTuneRef
     readonly property real scopeRange: Theme.store.fineTuneRange
 
-    // Guide lines in USB-D and LSB-D (mirrored): where the signal of a digital mode has
-    // to lie so that its decoder catches it. Chosen under Settings > Darstellung > Feinansicht.
+    // Guide lines: where the signal has to lie so that its decoder catches it. Only of
+    // what is in use (requested by the author, 31 Dec 2026): in RADE and RADE2 of that
+    // mode, in USB-D and LSB-D (mirrored) of HamDRM and ALT-Modem while their panel is open.
+    property bool hamdrmOpen: false
+    property bool altOpen: false
     readonly property bool lsb: radio.mode === "LSB-D"
-    readonly property var guides: lsb || radio.mode === "USB-D"
-                                  ? radio.digitalGuides.filter(g => Theme.guidesHidden.indexOf(g.key) < 0) : []
+    readonly property var guideKeys: {
+        if (radio.mode === "RADE")
+            return ["rade1"]
+        if (radio.mode === "RADE2")
+            return ["rade2"]
+        if (lsb || radio.mode === "USB-D")
+            return (hamdrmOpen ? ["hamdrm"] : []).concat(altOpen ? ["alt"] : [])
+        return []
+    }
+    readonly property var guides: radio.digitalGuides.filter(g => guideKeys.indexOf(g.key) >= 0)
 
     Trace {
         id: trace
@@ -132,7 +143,7 @@ Rectangle {
         guides: root.guides.map(g => {
             const at = hz => 0.5 + (root.lsb ? -hz : hz) / (2 * root.dataSpan)
             return { low: at(g.lowHz), high: at(g.highHz), reach: g.reachHz / (2 * root.dataSpan),
-                     color: Theme.guideColors[g.key] }
+                     color: "#ff8cf0" }
         })
         spanHz: 0
         viewFrom: 0.5 + root.lowHz / (2 * root.dataSpan)

@@ -225,7 +225,7 @@ class Radio : public QObject {
     // RADE V2: one jump of the reception by 60 Hz towards a signal that is too far off.
     Q_PROPERTY(bool radeCatch READ radeCatch WRITE setRadeCatch NOTIFY radeCatchChanged)
     // Where the signals of the digital modes have to lie to be decoded, for the guide
-    // lines of the fine tuning view: [{key, label, lowHz, highHz, reachHz}] in audio
+    // lines of the fine tuning view: [{key, lowHz, highHz, reachHz}] in audio
     // frequency (dsp/catch_range.h). RADE V2 reaches further with the catching aid.
     Q_PROPERTY(QVariantList digitalGuides READ digitalGuides NOTIFY radeCatchChanged)
     // RADE and RADE V2 on the whole NB transponder instead of only in the DIGI

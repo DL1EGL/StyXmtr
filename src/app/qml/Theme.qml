@@ -61,9 +61,6 @@ QtObject {
         property real fineTuneRef: 0
         property real fineTuneRange: 60
         property real fineTuneSplit: 0.5
-        // Digital modes without guide lines in the fine tuning view (keys of
-        // Radio::digitalGuides, comma-separated); a new one appears by itself.
-        property string fineTuneGuidesHidden: ""
         property real memoryRxRef: 0
         property real memoryRxRange: 60
         property real memoryRxSplit: 0.38
@@ -644,15 +641,5 @@ QtObject {
     readonly property var onScope: ({
         pane: "#24242c", border: "#34343f", text: "#e8e8f0", dim: "#9696a5",
         meter: "#5b8cff", good: "#3ba55d", warn: "#c98a1e", bad: "#e5484d"
-    })
-    // The guide lines of the digital modes in the fine tuning view (Radio::digitalGuides)
-    // and the background they stand on, the same in both themes.
-    readonly property var guidesHidden: store.fineTuneGuidesHidden.split(",").filter(k => k !== "")
-    function showGuide(key, on) {
-        store.fineTuneGuidesHidden = guidesHidden.filter(k => k !== key).concat(on ? [] : [key]).join(",")
-    }
-    readonly property var guideColors: ({
-        rade1: "#78d2ff", rade2: "#78e6a0", hamdrm: "#f5f5fa", alt: "#ff8cf0",
-        background: "#060a1a"
     })
 }

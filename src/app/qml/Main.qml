@@ -2571,6 +2571,8 @@ ApplicationWindow {
                                 radio: window.radio
                                 allowed: Theme.store.fineTuneShown
                                 boxHeight: scopeInstrumentsBox.height
+                                hamdrmOpen: window.panelShown("hamdrmPanel")
+                                altOpen: window.panelShown("altPanel")
                                 Connections {
                                     target: window.radio
                                     function onFineTuning() { fineTuneView.touch() }

@@ -108,10 +108,7 @@
   --sx-passband: rgba(255, 255, 255, 0.102);
   --sx-vfo-marker: #ff503c;
   --sx-marker-label-bg: rgba(4, 6, 18, 0.706);
-  --sx-guide-rade1: #78d2ff;
-  --sx-guide-rade2: #78e6a0;
-  --sx-guide-hamdrm: #f5f5fa;
-  --sx-guide-alt: #ff8cf0;
+  --sx-guide-line: #ff8cf0;
   --sx-trace-background: #0a0c14;
   --sx-trace-grid: rgba(255, 255, 255, 0.078);
   --sx-trace-divider: #dce1eb;

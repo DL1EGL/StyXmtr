@@ -1160,13 +1160,17 @@ the Logitech console.
 
 Under *Settings > Appearance* the fine view has a heading of its own, **Fine view**. If you do not need it, untick **Show while tuning** there. It is ticked by default. Below it you set **Ref. level** (−40 to +40 dB), **Range** (20 to 120 dB) and **Split spectrum | waterfall** (15 to 85 %). As soon as you move one of the three controls, StyXmtr shows the fine view on the band scope, even without the tick, so you see the effect right away. It goes away again after 10 s without another change. The Pluto has to be connected for this. The tick and the three controls belong to no layout and can always be changed, in a standard layout too.
 
-**Guide lines for digital modes:** In USB-D and LSB-D you see at a glance whether
-a digital signal is in the right place. For RADE V1, RADE V2, HamDRM and the
-ALT-Modem, the fine view shows two dashed lines each, in a color of their own.
-That is where the two edges of the signal belong. The colored strip around each
-line shows how far off it may be. Tune so that both edges lie in their strips,
-and the decoder can catch the signal. It still has to be strong enough, of
-course.
+**Guide lines for digital modes:** Here you see at a glance whether a digital
+signal is in the right place. The fine view shows two dashed lines for this; that
+is where the two edges of the signal belong. The colored strip around each line
+shows how far off it may be. Tune so that both edges lie in their strips, and the
+decoder can catch the signal. It still has to be strong enough, of course.
+
+StyXmtr only shows the lines that fit what you are doing:
+
+* in the modes **RADE** and **RADE V2**, those of that mode,
+* in USB-D and LSB-D, those of **HamDRM** or **ALT-Modem** while its panel is
+  open. With both open you see the lines of both.
 
 | Mode | Signal in the audio | May be off by |
 |---|---|---|
@@ -1175,15 +1179,12 @@ course.
 | HamDRM | 350 to 2830 Hz | ±140 Hz |
 | ALT-Modem | 290 to 2810 Hz | ±70 Hz |
 
-You choose which modes to see under *Settings > Appearance > Fine view* with four
-ticks. The color stands next to each, and all are on by default. The fine view
-only shows as much as the filter lets through. With FIL 0, which StyXmtr sets
-when you switch to USB-D or LSB-D, all four modes fit in. With a narrower filter,
-the upper lines may be missing.
+The fine view only shows as much as the filter lets through. With FIL 0, which
+StyXmtr sets when you switch to USB-D or LSB-D, everything fits in. With a
+narrower filter, the upper line may be missing.
 
 For HamDRM, go by the lower edge. It is always in nearly the same place, while a
-narrower signal ends up to 350 Hz earlier at the top. StyXmtr does not decode
-RADE in USB-D but in the modes RADE and RADE V2.
+narrower signal ends up to 350 Hz earlier at the top.
 
 ### 6.2 VFO A and B, RIT and XIT
 

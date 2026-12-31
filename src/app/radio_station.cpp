@@ -250,17 +250,16 @@ void Radio::setRadeCatch(bool on) {
 }
 
 QVariantList Radio::digitalGuides() const {
-    const auto entry = [](const char* key, const char* label, const dsp::CatchRange& range, double reachHz) {
+    const auto entry = [](const char* key, const dsp::CatchRange& range, double reachHz) {
         return QVariant(QVariantMap{{QStringLiteral("key"), QString::fromLatin1(key)},
-                                    {QStringLiteral("label"), QString::fromLatin1(label)},
                                     {QStringLiteral("lowHz"), range.lowHz},
                                     {QStringLiteral("highHz"), range.highHz},
                                     {QStringLiteral("reachHz"), reachHz}});
     };
-    return {entry("rade1", "RADE V1", dsp::kCatchRade1, dsp::kCatchRade1.reachHz),
-            entry("rade2", "RADE V2", dsp::kCatchRade2, radeCatch() ? dsp::kCatchRade2AidHz : dsp::kCatchRade2.reachHz),
-            entry("hamdrm", "HamDRM", dsp::kCatchHamdrm, dsp::kCatchHamdrm.reachHz),
-            entry("alt", "ALT-Modem", dsp::kCatchDatalink, dsp::kCatchDatalink.reachHz)};
+    return {entry("rade1", dsp::kCatchRade1, dsp::kCatchRade1.reachHz),
+            entry("rade2", dsp::kCatchRade2, radeCatch() ? dsp::kCatchRade2AidHz : dsp::kCatchRade2.reachHz),
+            entry("hamdrm", dsp::kCatchHamdrm, dsp::kCatchHamdrm.reachHz),
+            entry("alt", dsp::kCatchDatalink, dsp::kCatchDatalink.reachHz)};
 }
 
 // -- Clock correction -------------------------------------------------------------
