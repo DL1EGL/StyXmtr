@@ -14,6 +14,7 @@
 #include "core/config.h"
 #include "core/pluto_uri.h"
 #include "device/airspyhf_backend.h"
+#include "device/calibrate.h"
 #include "device/startup.h"
 #include "rig/pluto_rig.h"
 #include "rig/rig.h"
@@ -273,6 +274,22 @@ private Q_SLOTS:
         QVERIFY(!airspy->run);
     }
 
+    // Calibrating needs QO-100, which the receiver does not reach: said so, and not that its
+    // input is overdriven (reported 31 Dec 2026).
+    void calibrationSaysWhatIsMissing() {
+        Value values = Value::map();
+        values.set("uri", Value::string("airspyhf:0"));
+        values.set("rx_sample_rate_hz", Value::number(768'000.0));
+        const core::Config config = core::Config::fromDict(values);
+        const std::string before = errorOf([&] { device::calibrateDevice(config); });
+        QVERIFY2(before.find("QO-100") != std::string::npos, before.c_str());
+        QVERIFY2(before.find("31 MHz") != std::string::npos, before.c_str());
+        const auto backend = AirspyHfBackend::open("airspyhf:0", fakeApi());
+        const std::string during = errorOf([&] { device::calibrate(*backend, config); });
+        QVERIFY2(during.find("Keine Messung möglich") != std::string::npos, during.c_str());
+        QVERIFY2(during.find("überfahren") == std::string::npos, during.c_str());
+    }
+
     // The whole receive chain: the start within the range, HF, the lowest end, the gap, and no key.
     void rigReceives() {
         Value values = Value::map();
@@ -302,6 +319,7 @@ private Q_SLOTS:
                                                                                        {3'850'000, "general"},
                                                                                        {14'200'000, "20m"},
                                                                                        {30'990'000, "general"},
+                                                                                       {31'000'000, "general"},
                                                                                        {60'000'000, "general"},
                                                                                        {70'200'000, "4m"},
                                                                                        {144'300'000, "2m"},

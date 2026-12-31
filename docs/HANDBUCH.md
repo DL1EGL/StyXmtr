@@ -471,6 +471,8 @@ Das ist anders als beim Pluto:
 
 * Er empfängt von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz. Dazwischen und
   darüber geht nichts, auch QO-100 mit einem üblichen LNB nicht.
+  Drehen Sie den VFO in die Lücke, springt er auf ihre andere Seite. Eine
+  eingetippte Frequenz darin lehnt StyXmtr ab.
 * Die Abtastrate ist immer 0,768 MS/s.
 * Ab Werk ist er abgeglichen. Ihre Taktkorrektur kommt zum Werkswert dazu, im
   Gerät ändert StyXmtr nichts dauerhaft.
@@ -2940,6 +2942,9 @@ hin abfällt, denn dort ist er weniger empfindlich. S/N rechnet so überall gege
 das Rauschen an der eingestellten Frequenz, und ein freier Kanal zeigt auch am
 Rand etwa 0 dB. Haben Sie zuletzt mit einer älteren Version kalibriert,
 kalibrieren Sie einmal neu.
+Gemessen wird immer auf dem QO-100-Transponder. Der Airspy HF+ erreicht ihn mit
+einem üblichen LNB nicht, StyXmtr sagt das dann. Bei einem RTL-SDR gilt die Messung
+nur, wenn der Stick am LNB Ihrer QO-100-Schüssel hängt.
 Die Messung gilt nur für die Abtastrate, mit der Sie kalibriert haben. Der
 Rauschboden je Hertz verschiebt sich mit den Filtern einer anderen Rate.
 Wechseln Sie die Abtastrate, kalibrieren Sie deshalb neu. Bis dahin steht unter

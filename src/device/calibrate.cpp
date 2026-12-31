@@ -4,6 +4,7 @@
 #include <cmath>
 #include <memory>
 
+#include "core/bands.h"
 #include "core/numtext.h"
 #include "device/rtl_backend.h"
 #include "device/safety.h"
@@ -108,6 +109,7 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
     double gain = 0.0;
     double headroom = 0.0;
     if (!options.gainDb) {
+        std::string failure;
         for (const double g : options.gainsDb) {
             say("Verstärkung " + numtext::fixed(g, 0) + " dB");
             try {
@@ -122,7 +124,11 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
                 result.steps.push_back(step);
             } catch (const DeviceError& error) {
                 log::warning(log::kRig, "Kalibrierung: " + numtext::fixed(g, 0) + " dB nicht messbar: " + error.what());
+                failure = error.what();
             }
+        }
+        if (result.steps.empty() && !failure.empty()) {
+            throw CalibrationFailed("Keine Messung möglich: " + failure);
         }
         const GainStep* chosen = nullptr;
         for (const GainStep& s : result.steps) {
@@ -214,6 +220,12 @@ Calibration calibrateDevice(const core::Config& config, const CalibrationOptions
     if (synth || config.uri().rfind("synth:", 0) == 0) {
         backend = std::make_unique<SynthBackend>();
     } else {
+        const bands::Reach reach = bands::reachOf(config.uri());
+        if (const double lo = config.effectiveRxLoHz(); !reach.contains(lo)) {
+            throw CalibrationFailed("Diese Messung braucht den QO-100-Transponder. Er liegt am Gerät bei " +
+                                    numtext::fixed(lo / 1e6, 0) + " MHz, und dieses Radio empfängt nur " +
+                                    reach.text() + ". Den Pegel stellen Sie hier unter „Pegel ohne Bake“ ein.");
+        }
         backend = openBackend(config.uri(), 5.0, config.text("libiio_dir"));
         // Mute first, then the target state - like open_backend in Python.
         if (backend->isPluto()) {

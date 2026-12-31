@@ -766,7 +766,7 @@ ApplicationWindow {
     }
     function tuneSteps(count) {
         if (radio.connected && radio.frequencyHz > 0) {
-            radio.setFrequency(radio.frequencyHz + count * Math.max(1, radio.stepHz))
+            radio.turnTo(radio.frequencyHz + count * Math.max(1, radio.stepHz))
             radio.noteTuningStep(Math.max(1, radio.stepHz))
         }
     }
@@ -3186,6 +3186,12 @@ ApplicationWindow {
                             roleLabel: view.roleLabel
                             // digitStep comes first, so stepHz is the step of the digit.
                             onDigitTuned: function (newHz) {
+                                if (!view.tunable)
+                                    return
+                                window.radio.turnTo(newHz)
+                                window.radio.noteTuningStep(window.radio.stepHz)
+                            }
+                            onEntered: function (newHz) {
                                 if (!view.tunable)
                                     return
                                 window.radio.setFrequency(newHz)

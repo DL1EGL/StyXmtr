@@ -721,7 +721,7 @@ void Engine::tuneBy(int steps, int stepHz) {
     if (!reading.connected || !reading.freqHz || *reading.freqHz <= 0 || steps == 0) {
         return;
     }
-    rig_.setFrequency(tuneTarget(*reading.freqHz, steps, stepHz));
+    rig_.turnTo(tuneTarget(*reading.freqHz, steps, stepHz));
     rig_.tunedByStep(stepHz);
 }
 

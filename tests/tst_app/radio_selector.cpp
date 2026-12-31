@@ -320,6 +320,11 @@ void TstApp::radioStickAtTheBridge() {
     QVERIFY(change("link", QStringLiteral("bridge")));
     QCOMPARE(now(radio, "link").toString(), QStringLiteral("usb"));
     QCOMPARE(radio.uri(), QStringLiteral("airspyhf:0"));
+    // Turning passes over the gap of the Airspy, unless the receive range ends before it.
+    QCOMPARE(radio.turnTo(40e6), 60e6);
+    QCOMPARE(radio.turnTo(20e6), 20e6);
+    QVERIFY(change("high_mhz", 31.0));
+    QCOMPARE(radio.turnTo(40e6), 40e6);
 }
 
 // An RTL-SDR stick at the computer of the service. Without one the service has to look for it

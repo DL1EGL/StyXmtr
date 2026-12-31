@@ -546,6 +546,15 @@ private Q_SLOTS:
         QCOMPARE(hf.startHz(0.0), 500.0);
         QCOMPARE(hf.startHz(40e6), 60e6);
         QCOMPARE(hf.startHz(144e6), 144e6);
+        // Turning passes over the gap, both ways, and goes on from its edge.
+        QCOMPARE(hf.turnedHz(31e6, 31.001e6), 60e6);
+        QCOMPARE(hf.turnedHz(60e6, 59.999e6), 31e6);
+        QCOMPARE(hf.turnedHz(60.4e6, 59.4e6), 31e6);
+        QCOMPARE(hf.turnedHz(25e6, 35e6), 60e6);
+        QCOMPARE(hf.turnedHz(31e6, 30e6), 30e6);
+        QCOMPARE(hf.turnedHz(60e6, 61e6), 61e6);
+        QCOMPARE(hf.turnedHz(20e6, 120e6), 120e6);
+        QCOMPARE(bands::reachOf("ip:192.0.2.1").turnedHz(80e6, 70e6), 70e6);
         QVERIFY(data.get("lo").items().size() > 50);
         for (const Value& c : data.get("lo").items()) {
             const std::string key = c.get("band").asString();

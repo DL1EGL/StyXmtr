@@ -44,6 +44,8 @@ struct Reach {
     bool touches(double fromHz, double toHz) const;
     // The first frequency from fromHz on that is received.
     double startHz(double fromHz) const;
+    // Turning the VFO from fromHz to toHz: into the gap means to its other side.
+    double turnedHz(double fromHz, double toHz) const;
     std::string text() const; // "von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz"
 };
 // By the address: rtl:, airspyhf:, otherwise a Pluto.

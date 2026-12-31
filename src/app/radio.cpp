@@ -2108,6 +2108,15 @@ void Radio::setFrequency(double hz, bool jump) {
     }
 }
 
+double Radio::turnTo(double hz) {
+    const RadioProfile& radio = profiles_.active();
+    const double over = bands::reachOf(uri().toStdString()).turnedHz(frequencyHz_, hz);
+    // Not to a side that the receive range of the radio leaves out.
+    const double to = radio.lowMhz * 1e6 <= over && over <= radio.highMhz * 1e6 ? over : hz;
+    setFrequency(to);
+    return to;
+}
+
 void Radio::tuneSteps(int steps) {
     if (steps == 0 || frequencyHz_ <= 0.0) {
         return;
@@ -2116,7 +2125,7 @@ void Radio::tuneSteps(int steps) {
     // Off the grid, the first step goes to the next grid point in the
     // direction of rotation - like a VFO knob.
     const double base = steps > 0 ? std::floor(frequencyHz_ / step) : std::ceil(frequencyHz_ / step);
-    setFrequency((base + double(steps)) * step);
+    turnTo((base + double(steps)) * step);
     noteTuningStep(step);
 }
 

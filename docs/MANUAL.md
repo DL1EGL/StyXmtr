@@ -457,6 +457,8 @@ What differs from the Pluto:
 
 * It receives from 0.5 kHz to 31 MHz and from 60 to 260 MHz. Nothing works in
   between or above, not even QO-100 with a common LNB.
+  Turn the VFO into the gap and it jumps to the other side. StyXmtr refuses a
+  frequency typed in there.
 * The sample rate is always 0.768 MS/s.
 * It is calibrated at the factory. Your clock correction is added to the factory
   value, StyXmtr changes nothing in the device permanently.
@@ -2847,6 +2849,9 @@ it. The measurement also records how the noise falls off towards the edges of
 the transponder, which is less sensitive there. So S/N works against the noise
 at the tuned frequency everywhere, and a free channel reads about 0 dB near the
 edge too. If you last calibrated with an older version, calibrate once more.
+The measurement is always made on the QO-100 transponder. The Airspy HF+ does not
+reach it with a common LNB, and StyXmtr then says so. With an RTL-SDR it only counts
+if the stick is connected to the LNB of your QO-100 dish.
 The measurement only holds for the sample rate you calibrated at. The noise
 floor per hertz shifts with the filters of another rate. So after changing the
 sample rate, calibrate again. Until then a note with both rates sits below the

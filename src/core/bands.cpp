@@ -73,6 +73,13 @@ double Reach::startHz(double fromHz) const {
     return double(gapLowHz) < hz && hz < double(gapHighHz) ? double(gapHighHz) : hz;
 }
 
+double Reach::turnedHz(double fromHz, double toHz) const {
+    if (!(double(gapLowHz) < toHz && toHz < double(gapHighHz))) {
+        return toHz;
+    }
+    return toHz > fromHz ? double(gapHighHz) : double(gapLowHz);
+}
+
 std::string Reach::text() const {
     const auto one = [](long long hz) {
         return hz < 1'000'000 ? gText(double(hz) / 1e3) + " kHz" : gText(double(hz) / 1e6) + " MHz";

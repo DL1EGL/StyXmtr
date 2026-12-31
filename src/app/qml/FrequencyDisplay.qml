@@ -10,6 +10,8 @@ Row {
     property int pixelSize: 40
     // Mouse wheel on digit n (units = 0): change the frequency by 10^n.
     signal digitTuned(double newHz)
+    // Typed on the ten-key pad.
+    signal entered(double newHz)
     // The digit last turned, as a step (10^n Hz) - for the mouse wheel on the
     // waterfall.
     signal digitStep(double stepHz)
@@ -44,7 +46,7 @@ Row {
         id: keypad
         vfoHz: root.hz
         lowestHz: root.lowestHz
-        onEntered: hz => root.digitTuned(hz)
+        onEntered: hz => root.entered(hz)
     }
 
     // The baseline of the digits, for the two labels.

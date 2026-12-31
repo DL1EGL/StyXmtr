@@ -460,6 +460,8 @@ O que muda em relação ao Pluto:
 
 * Recebe de 0,5 kHz a 31 MHz e de 60 a 260 MHz. Entre eles e acima não recebe
   nada, nem o QO-100 com um LNB comum.
+  Se rodar o VFO para dentro desse intervalo, ele salta para o outro lado. O
+  StyXmtr recusa uma frequência escrita dentro dele.
 * A taxa de amostragem é sempre 0,768 MS/s.
 * Vem calibrado de fábrica. A sua correção do relógio soma-se ao valor de
   fábrica, o StyXmtr não altera nada no equipamento de forma permanente.
@@ -2859,6 +2861,9 @@ mais uma vez. A medição só vale para a taxa de amostragem com que calibrou. O
 nível de ruído por hertz desloca-se com os filtros de outra taxa. Por isso,
 se mudar a taxa de amostragem, calibre de novo. Até lá aparece por baixo do
 botão um aviso com as duas taxas, e o registo indica-o ao ligar.
+A medição é sempre feita no transponder do QO-100. O Airspy HF+ não o alcança com um
+LNB comum, e o StyXmtr indica-o. Com um RTL-SDR só vale se o stick estiver ligado ao
+LNB da sua parabólica para o QO-100.
 Também funciona através da StyXmtr-Bridge. Nesse caso mede o computador junto
 ao Pluto, e este PC guarda os valores e envia-os em cada ligação. Para isso,
 ambos os computadores precisam pelo menos da versão 0.8.4b6.

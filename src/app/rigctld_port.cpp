@@ -55,11 +55,22 @@ public:
         radio_.noteTuningStep(double(stepHz));
     }
 
+    std::string turnTo(std::int64_t hz) override {
+        if (!radio_.connected()) {
+            return "Das Rig ist nicht offen.";
+        }
+        return tuned(std::llround(radio_.turnTo(double(hz))));
+    }
+
     std::string setFrequency(std::int64_t hz) override {
         if (!radio_.connected()) {
             return "Das Rig ist nicht offen.";
         }
         radio_.setFrequency(double(hz));
+        return tuned(hz);
+    }
+
+    std::string tuned(std::int64_t hz) {
         if (!radio_.errorText().isEmpty() && std::llround(radio_.frequencyHz()) != hz) {
             return radio_.errorText().toStdString();
         }

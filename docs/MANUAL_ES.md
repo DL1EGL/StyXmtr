@@ -467,6 +467,8 @@ Lo que cambia respecto al Pluto:
 
 * Recibe de 0,5 kHz a 31 MHz y de 60 a 260 MHz. Entre medias y por encima no
   recibe nada, tampoco QO-100 con un LNB habitual.
+  Si gira el VFO hacia ese hueco, salta al otro lado. StyXmtr rechaza una
+  frecuencia tecleada dentro de él.
 * La frecuencia de muestreo es siempre 0,768 MS/s.
 * Viene calibrado de fábrica. Su corrección de reloj se suma al valor de
   fábrica, StyXmtr no cambia nada en el equipo de forma permanente.
@@ -2918,6 +2920,9 @@ frecuencia de muestreo con la que calibró. El suelo de ruido por hercio se
 desplaza con los filtros de otra frecuencia. Por eso, si cambia la frecuencia
 de muestreo, calibre de nuevo. Hasta entonces aparece bajo el botón un aviso
 con ambas frecuencias, y el registro lo indica al conectar.
+Siempre se mide en el transpondedor de QO-100. El Airspy HF+ no lo alcanza con un LNB
+habitual, y StyXmtr lo indica. Con un RTL-SDR la medición solo vale si está conectado
+al LNB de su parábola para QO-100.
 También funciona a través de la StyXmtr-Bridge. Entonces mide el ordenador
 junto al Pluto, y este PC guarda los valores y los envía en cada conexión.
 Para ello, ambos ordenadores necesitan al menos la versión 0.8.4b6.

@@ -624,6 +624,10 @@ public Q_SLOTS:
     // jump: a memory recall; a zoomed bandscope then follows the VFO like after
     // a VFO button. Tuning (wheel, arrows, click) leaves the section where it is.
     void setFrequency(double hz, bool jump = false);
+    // The same by turning (wheel, digits, arrow keys, encoder): passes over a gap in what
+    // the device receives. A frequency typed or set from outside is refused there instead.
+    // Returns where it tuned to.
+    double turnTo(double hz);
     // Tune by whole steps, rounded to the grid of the step.
     void tuneSteps(int steps);
     // The operator tuned by this step (wheel, arrow keys, frequency display,

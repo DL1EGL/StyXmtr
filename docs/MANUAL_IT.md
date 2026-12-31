@@ -471,6 +471,8 @@ Che cosa cambia rispetto al Pluto:
 
 * Riceve da 0,5 kHz a 31 MHz e da 60 a 260 MHz. In mezzo e più in alto non
   riceve nulla, nemmeno QO-100 con un comune LNB.
+  Se gira il VFO in questo intervallo, salta dall'altra parte. StyXmtr rifiuta una
+  frequenza digitata al suo interno.
 * La frequenza di campionamento è sempre 0,768 MS/s.
 * È tarato in fabbrica. La Sua correzione del clock si aggiunge al valore di
   fabbrica, StyXmtr non cambia nulla in modo permanente nell'apparato.
@@ -2914,6 +2916,9 @@ campionamento con cui avete calibrato. Il rumore di fondo per hertz si sposta
 con i filtri di un'altra frequenza. Se cambiate la frequenza di campionamento,
 calibrate quindi di nuovo. Fino ad allora sotto il pulsante compare un avviso
 con entrambe le frequenze, e il registro lo segnala alla connessione.
+Si misura sempre sul transponder di QO-100. L'Airspy HF+ non lo raggiunge con un
+comune LNB, e StyXmtr lo segnala. Con un RTL-SDR la misura vale solo se la chiavetta è
+collegata all'LNB della parabola per QO-100.
 Funziona anche tramite la StyXmtr-Bridge. In quel caso misura il computer
 accanto al Pluto, mentre questo PC conserva i valori e li invia a ogni
 connessione. Su entrambi i computer serve almeno la versione 0.8.4b6.

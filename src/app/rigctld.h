@@ -72,6 +72,8 @@ public:
     // The radio is a receiver: whatever only serves transmitting does not exist.
     virtual bool receiveOnly() const { return false; }
     virtual std::string setFrequency(std::int64_t hz) = 0;
+    // The same for a turn of the VFO, which may pass over a gap in the receive range.
+    virtual std::string turnTo(std::int64_t hz) { return setFrequency(hz); }
     // The last setFrequency was a turn by this step (VFO encoder of MIDI or
     // the console), not a frequency set from outside.
     virtual void tunedByStep(int /*stepHz*/) {}

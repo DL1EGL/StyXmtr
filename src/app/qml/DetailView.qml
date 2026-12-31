@@ -192,7 +192,7 @@ RowLayout {
                     // Mouse wheel and Magic Mouse in whole notches (StepWheel).
                     StepWheel {
                         enabled: tuneArea.enabled
-                        onSteps: count => root.radio.setFrequency(Math.round(root.radio.frequencyHz / 10) * 10 + count * 10)
+                        onSteps: count => root.radio.turnTo(Math.round(root.radio.frequencyHz / 10) * 10 + count * 10)
                     }
                     ToolTip.visible: enabled && containsMouse && !vfoDrag.active
                     ToolTip.delay: 800
