@@ -2811,6 +2811,48 @@ c'est vous ou le programme qui commandez le PTT.
   le programme et dans les réglages de son de l'ordinateur. StyXmtr n'a aucune
   influence dessus.
 
+### 9.9 SSTV analogique avec QSSTV
+
+Pour les images numériques, HamDRM est déjà intégré (section 7.8). Les images SSTV
+analogiques s'envoient et se reçoivent avec un programme séparé, par exemple
+QSSTV. Comme pour WSJT-X, la commande passe par la sortie rigctld et le son par
+des câbles virtuels. Les noms ci-dessous sont ceux de QSSTV-Experimental 10.3.1.
+
+Dans StyXmtr :
+
+1. Activez la sortie rigctld dans *Paramètres > Interfaces*.
+2. Dans *Paramètres > Audio*, choisissez un câble virtuel pour *Sortie vers le
+   programme de données* et un autre pour *Entrée depuis le programme de
+   données*. Prenez deux câbles séparés, un pour chaque sens.
+3. Choisissez le mode **USB-D**, ou **LSB-D** dans les segments de bande en LSB.
+   StyXmtr n'utilise ces câbles que dans les modes de données.
+
+Dans QSSTV, ouvrez *Options > Configuration* :
+
+1. À la page *CAT*, cochez **Enable Hamlib Cat Interface**.
+2. Choisissez **Hamlib NET rigctl** comme *Radio Model*.
+3. Dans *Serial Port/Host*, effacez ce qui s'y trouve et tapez `127.0.0.1:4532`,
+   sans `http://`. Le champ ressemble à une liste déroulante, mais on peut y
+   écrire. Le débit, la parité et le handshake n'ont pas d'importance ici.
+4. Réglez *PTT Control via* sur **CAT (Data port)**.
+5. Appuyez sur **Restart CAT Interface**.
+6. À la page *Sound*, choisissez les mêmes câbles que dans StyXmtr. La sortie de
+   StyXmtr est l'entrée de QSSTV et inversement.
+
+Les entrées de la page *Frequencies* de QSSTV changent aussi le mode. Choisissez-y
+`PKTUSB`, qui correspond à USB-D dans StyXmtr, et `PKTLSB` pour LSB-D. Avec `USB`,
+StyXmtr quitte le mode de données et reprend le microphone.
+
+#### Si QSSTV ne se connecte pas
+
+* **Invalid parameter :** *Serial Port/Host* contient encore un port série, `COM1`
+  par défaut sous Windows, ou l'adresse contient une barre oblique. Saisissez
+  `127.0.0.1:4532`.
+* **failed to connect :** la sortie rigctld est désactivée, ou StyXmtr utilise un
+  autre port.
+* QSSTV doit tourner sur le même ordinateur que StyXmtr. La sortie n'accepte
+  aucune connexion venant d'autres ordinateurs.
+
 ## 10. Paramètres
 
 *Settings*, à gauche de la barre d'état à côté de *Connect*, ouvre une fenêtre à part.

@@ -2667,6 +2667,48 @@ pelo programa.
   programa e nas definições de som do computador. O StyXmtr não tem influência
   sobre isso.
 
+### 9.9 SSTV analógica com o QSSTV
+
+Para imagens digitais, o HamDRM já vem integrado (secção 7.8). As imagens de SSTV
+analógica enviam-se e recebem-se com um programa à parte, por exemplo o QSSTV.
+Como no WSJT-X, o comando passa pela saída rigctld e o áudio por cabos virtuais.
+Os nomes abaixo são os do QSSTV-Experimental 10.3.1.
+
+No StyXmtr:
+
+1. Ligue a saída rigctld em *Definições > Interfaces*.
+2. Em *Definições > Áudio*, escolha um cabo virtual para *Saída para o programa
+   de dados* e outro para *Entrada do programa de dados*. Use dois cabos
+   separados, um para cada sentido.
+3. Escolha o modo **USB-D**, ou **LSB-D** nos segmentos de banda em LSB. O
+   StyXmtr só usa estes cabos nos modos de dados.
+
+No QSSTV, abra *Options > Configuration*:
+
+1. Na página *CAT*, marque **Enable Hamlib Cat Interface**.
+2. Escolha **Hamlib NET rigctl** como *Radio Model*.
+3. Em *Serial Port/Host*, apague o que lá estiver e escreva `127.0.0.1:4532`, sem
+   `http://`. O campo parece uma lista pendente, mas pode escrever nele. A
+   velocidade, a paridade e o handshake não importam aqui.
+4. Ponha *PTT Control via* em **CAT (Data port)**.
+5. Prima **Restart CAT Interface**.
+6. Na página *Sound*, escolha os mesmos cabos que no StyXmtr. A saída do StyXmtr
+   é a entrada do QSSTV e vice-versa.
+
+As entradas da página *Frequencies* do QSSTV também mudam o modo. Escolha lá
+`PKTUSB`, que no StyXmtr é USB-D, e `PKTLSB` para LSB-D. Com `USB`, o StyXmtr sai
+do modo de dados e volta ao microfone.
+
+#### Se o QSSTV não se ligar
+
+* **Invalid parameter:** em *Serial Port/Host* ainda está uma porta série, no
+  Windows `COM1` de fábrica, ou o endereço contém uma barra. Introduza
+  `127.0.0.1:4532`.
+* **failed to connect:** a saída rigctld está desligada, ou o StyXmtr usa outra
+  porta.
+* O QSSTV tem de correr no mesmo computador que o StyXmtr. A saída não aceita
+  ligações de outros computadores.
+
 ## 10. Definições
 
 *Settings*, à esquerda na barra de estado junto a *Connect*, abre uma janela

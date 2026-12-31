@@ -2660,6 +2660,47 @@ PTT.
 * Check that noise reduction and sound effects are also off in the program and in
   the computer's sound settings. StyXmtr has no influence on those.
 
+### 9.9 Analog SSTV with QSSTV
+
+For digital pictures HamDRM is already built in (section 7.8). Analog SSTV
+pictures you send and receive with a separate program, QSSTV for example. As
+with WSJT-X, control runs over the rigctld output and the audio over virtual
+cables. The names below are those of QSSTV-Experimental 10.3.1.
+
+In StyXmtr:
+
+1. Turn on the rigctld output under *Settings > Interfaces*.
+2. Under *Settings > Audio*, choose a virtual cable each for *Output to the data
+   program* and *Input from the data program*. Use two separate cables, one for
+   each direction.
+3. Choose the mode **USB-D**, or **LSB-D** in LSB band segments. StyXmtr uses
+   these cables in the data modes only.
+
+In QSSTV, open *Options > Configuration*:
+
+1. On the *CAT* page, tick **Enable Hamlib Cat Interface**.
+2. Choose **Hamlib NET rigctl** as the *Radio Model*.
+3. In *Serial Port/Host*, delete the existing entry and type `127.0.0.1:4532`,
+   without `http://`. The field looks like a drop-down list, but you can type
+   into it. Baud rate, parity and handshake do not matter here.
+4. Set *PTT Control via* to **CAT (Data port)**.
+5. Press **Restart CAT Interface**.
+6. On the *Sound* page, choose the same cables as in StyXmtr. The output of
+   StyXmtr is the input of QSSTV and vice versa.
+
+The entries on the *Frequencies* page of QSSTV also switch the mode. Choose
+`PKTUSB` there, which is USB-D in StyXmtr, and `PKTLSB` for LSB-D. With `USB`,
+StyXmtr leaves the data mode and goes back to the microphone.
+
+#### If QSSTV does not connect
+
+* **Invalid parameter:** *Serial Port/Host* still holds a serial port, `COM1` by
+  default on Windows, or the address contains a slash. Enter `127.0.0.1:4532`.
+* **failed to connect:** The rigctld output is off, or StyXmtr uses a different
+  port.
+* QSSTV has to run on the same computer as StyXmtr. The output accepts no
+  connections from other computers.
+
 ## 10. Settings
 
 *Settings* at the left of the status bar, right next to *Connect*, opens a window of its own. The

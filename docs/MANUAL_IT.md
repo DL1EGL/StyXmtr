@@ -2710,6 +2710,48 @@ o il programma.
   programma e nelle impostazioni audio del computer. StyXmtr non può influire su
   di essi.
 
+### 9.9 SSTV analogica con QSSTV
+
+Per le immagini digitali HamDRM è già integrato (sezione 7.8). Le immagini SSTV
+analogiche si inviano e si ricevono con un programma a parte, per esempio QSSTV.
+Come per WSJT-X, il comando passa per l'uscita rigctld e l'audio per cavi
+virtuali. I nomi qui sotto sono quelli di QSSTV-Experimental 10.3.1.
+
+In StyXmtr:
+
+1. Attivi l'uscita rigctld in *Impostazioni > Interfacce*.
+2. In *Impostazioni > Audio* scelga un cavo virtuale per *Uscita verso il
+   programma dati* e un altro per *Ingresso dal programma dati*. Usi due cavi
+   separati, uno per ogni direzione.
+3. Scelga il modo **USB-D**, oppure **LSB-D** nei segmenti di banda in LSB.
+   StyXmtr usa questi cavi solo nei modi dati.
+
+In QSSTV apra *Options > Configuration*:
+
+1. Nella pagina *CAT* spunti **Enable Hamlib Cat Interface**.
+2. Scelga **Hamlib NET rigctl** come *Radio Model*.
+3. In *Serial Port/Host* cancelli quello che c'è e scriva `127.0.0.1:4532`, senza
+   `http://`. Il campo sembra un elenco a discesa, ma ci si può scrivere. Baud
+   rate, parità e handshake qui non contano.
+4. Imposti *PTT Control via* su **CAT (Data port)**.
+5. Prema **Restart CAT Interface**.
+6. Nella pagina *Sound* scelga gli stessi cavi di StyXmtr. L'uscita di StyXmtr è
+   l'ingresso di QSSTV e viceversa.
+
+Le voci della pagina *Frequencies* di QSSTV cambiano anche il modo. Vi scelga
+`PKTUSB`, che in StyXmtr è USB-D, e `PKTLSB` per LSB-D. Con `USB` StyXmtr lascia
+il modo dati e torna al microfono.
+
+#### Se QSSTV non si collega
+
+* **Invalid parameter:** in *Serial Port/Host* c'è ancora una porta seriale, in
+  Windows `COM1` di fabbrica, oppure l'indirizzo contiene una barra. Inserisca
+  `127.0.0.1:4532`.
+* **failed to connect:** l'uscita rigctld è spenta, oppure StyXmtr usa un'altra
+  porta.
+* QSSTV deve girare sullo stesso computer di StyXmtr. L'uscita non accetta
+  collegamenti da altri computer.
+
 ## 10. Impostazioni
 
 *Settings*, a sinistra nella barra di stato accanto a *Connect*, apre una finestra propria.
