@@ -6071,8 +6071,8 @@ void TstApp::mainWindowSettingsTrxControl() {
             QCOMPARE(hint->mapToScene(QPointF(0, 0)).x(), other->mapToScene(QPointF(0, 0)).x());
             note->setProperty("visible", false);
         }
-        // Two groups below the connection: "Pluto" with the clock correction,
-        // then "StyXmtr" with the beacon correction.
+        // Three groups below the connection: "Pluto" with the clock correction, "StyXmtr"
+        // with the beacon correction, at the end what is the same for every radio.
         {
             QQuickItem* pluto = findItem(window->contentItem(), QStringLiteral("plutoGroupHeading"));
             QQuickItem* styx = findItem(window->contentItem(), QStringLiteral("styxmtrGroupHeading"));
@@ -6083,6 +6083,29 @@ void TstApp::mainWindowSettingsTrxControl() {
             QVERIFY(y(pluto) < y(xo));
             QVERIFY(y(xo) < y(styx));
             QVERIFY(y(styx) < y(beacon));
+            QQuickItem* all = findItem(window->contentItem(), QStringLiteral("allRadiosGroupHeading"));
+            QQuickItem* level = findItem(window->contentItem(), QStringLiteral("levelOffsetField"));
+            QVERIFY(all && level);
+            QVERIFY(y(beacon) < y(level));
+            QVERIFY(y(level) < y(all));
+            double above = y(all);
+            for (const char* name :
+                 {"lowLoadPreset", "stationCallsignField", "pttMaxMinutes", "fmDeviationChoice", "radeWholeNb"}) {
+                QQuickItem* item = findItem(window->contentItem(), QString::fromLatin1(name));
+                QVERIFY2(item != nullptr, name);
+                QVERIFY2(y(item) > above, name);
+                above = y(item);
+            }
+            if (!shots.isEmpty()) { // the end of the page
+                QQuickItem* page = findItem(window->contentItem(), QStringLiteral("trxPage"));
+                auto* flick = qobject_cast<QQuickItem*>(page->property("contentItem").value<QObject*>());
+                QVERIFY(flick != nullptr);
+                flick->setProperty("contentY", flick->property("contentHeight").toDouble() - flick->height());
+                QTest::qWait(300);
+                qobject_cast<QQuickWindow*>(settings)->grabWindow().save(
+                    shots + QStringLiteral("/settings_trx_all_radios.png"));
+                flick->setProperty("contentY", 0.0);
+            }
         }
         // Offset compensation: both check boxes and fields present, off by default.
         {

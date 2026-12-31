@@ -1417,26 +1417,6 @@ ApplicationWindow {
                         onRadioSwitched: dialog.trackControls()
                     }
 
-                    // Weak computers: one button that sets the least load. The label
-                    // "Preset" is the same in every language.
-                    Label {
-                        objectName: "lowLoadHeading"
-                        text: qsTr("Leistungsschwache Rechner")
-                        color: Theme.text
-                        font.bold: true
-                        font.pixelSize: 13 // as the group headings below
-                        topPadding: 16
-                    }
-                    HintRow {
-                        objectName: "lowLoadRow"
-                        hint: qsTr("Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription, CW Decoder, HamDRM, ALT-Modem und Mic NR aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.")
-                        Button {
-                            objectName: "lowLoadPreset"
-                            text: "Preset"
-                            onClicked: dialog.radio.applyLowLoadPreset()
-                        }
-                    }
-
                     // Pluto: everything that is set in the device itself, one after the
                     // other under a heading of its own, right below the connection.
                     Label {
@@ -1748,8 +1728,8 @@ ApplicationWindow {
                         }
                     }
 
-                    // StyXmtr: what works only in StyXmtr or through the LO frequency it
-                    // gives the Pluto, under a heading of its own like the Pluto group.
+                    // StyXmtr: what each radio keeps too, but works only in StyXmtr or through the
+                    // LO frequency it gives the Pluto, under a heading of its own like the Pluto group.
                     Label {
                         objectName: "styxmtrGroupHeading"
                         text: qsTr("StyXmtr")
@@ -1830,34 +1810,6 @@ ApplicationWindow {
                         }
                     }
 
-                    // The station's callsign: the measuring frame of QTOC carries it.
-                    // Empty: the registered callsign serves, if there is one.
-                    Label { text: qsTr("Rufzeichen"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        hint: qsTr("Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen.")
-                        ColumnLayout {
-                            spacing: 4
-                            TextField {
-                                id: callsignField
-                                objectName: "stationCallsignField"
-                                implicitWidth: 150
-                                placeholderText: dialog.radio.txCallsign
-                                text: dialog.radio.stationCallsign
-                                font.capitalization: Font.AllUppercase
-                                validator: RegularExpressionValidator { regularExpression: /^$|^[A-Za-z0-9\/-]{3,10}$/ }
-                                onEditingFinished: {
-                                    callsignError.text = dialog.radio.setStationCallsign(text)
-                                    text = Qt.binding(() => dialog.radio.stationCallsign)
-                                }
-                            }
-                            Label {
-                                id: callsignError
-                                visible: text !== ""
-                                color: Theme.warn
-                            }
-                        }
-                    }
-
                     // Offset compensation (as in SDR Console): fixed correction for
                     // receive and transmit, each with a check box.
                     Label { text: qsTr("Offset-Kompensation"); color: Theme.text; font.bold: true; topPadding: 8 }
@@ -1921,6 +1873,90 @@ ApplicationWindow {
                         }
                     }
 
+                    // Level reference without a beacon: S9 = -93 dBm per IARU Region 1
+                    // from 144 MHz, the Pluto level via an unverified nominal value; the
+                    // correction compensates for the individual device.
+                    Label { text: qsTr("Pegel ohne Bake"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: dialog.airspy
+                              ? qsTr("S-Meter-Korrektur für alles ohne Bake. Nach IARU Region 1 ist S9 bis 30 MHz −73 dBm, ab 144 MHz −93 dBm. Der Bezug stammt vom Pluto, beim Airspy ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
+                              : dialog.usbReceiver
+                              ? qsTr("S-Meter-Korrektur für alles ohne Bake (S9 = −93 dBm nach IARU Region 1). Der Bezug stammt vom Pluto, beim Stick ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
+                              : qsTr("S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
+                        RowLayout {
+                            id: levelOffsetRow
+                            spacing: 8
+                            readonly property var current: dialog.radio.rx ? dialog.radio.rx.level_offset_db : undefined
+                            TextField {
+                                objectName: "levelOffsetField"
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                enabled: dialog.radio.connected && levelOffsetRow.current !== undefined
+                                text: levelOffsetRow.current !== undefined
+                                      ? Theme.num(levelOffsetRow.current, 1) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^[-+]?\d{1,2}([.,]\d)?$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim().replace(",", ".")
+                                    if (raw !== "")
+                                        dialog.radio.setRx("level_offset_db", Number(raw))
+                                    text = Qt.binding(() => levelOffsetRow.current !== undefined
+                                                            ? Theme.num(levelOffsetRow.current, 1) : "")
+                                }
+                            }
+                            Label { text: "dB"; color: Theme.dim }
+                        }
+                    }
+
+                    // All radios: what is the same for every radio, at the end of the page.
+                    Label {
+                        objectName: "allRadiosGroupHeading"
+                        text: qsTr("Radio-Übergreifend")
+                        color: Theme.text
+                        font.bold: true
+                        font.pixelSize: 13 // as the group headings above
+                        topPadding: 16
+                    }
+                    // Weak computers: one button that sets the least load. The label
+                    // "Preset" is the same in every language.
+                    Label { text: qsTr("Leistungsschwache Rechner"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "lowLoadRow"
+                        hint: qsTr("Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription, CW Decoder, HamDRM, ALT-Modem und Mic NR aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.")
+                        Button {
+                            objectName: "lowLoadPreset"
+                            text: "Preset"
+                            onClicked: dialog.radio.applyLowLoadPreset()
+                        }
+                    }
+
+                    // The station's callsign: the measuring frame of QTOC carries it.
+                    // Empty: the registered callsign serves, if there is one.
+                    Label { text: qsTr("Rufzeichen"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen.")
+                        ColumnLayout {
+                            spacing: 4
+                            TextField {
+                                id: callsignField
+                                objectName: "stationCallsignField"
+                                implicitWidth: 150
+                                placeholderText: dialog.radio.txCallsign
+                                text: dialog.radio.stationCallsign
+                                font.capitalization: Font.AllUppercase
+                                validator: RegularExpressionValidator { regularExpression: /^$|^[A-Za-z0-9\/-]{3,10}$/ }
+                                onEditingFinished: {
+                                    callsignError.text = dialog.radio.setStationCallsign(text)
+                                    text = Qt.binding(() => dialog.radio.stationCallsign)
+                                }
+                            }
+                            Label {
+                                id: callsignError
+                                visible: text !== ""
+                                color: Theme.warn
+                            }
+                        }
+                    }
+
                     // PTT timer: one limit for every transmission. 0 = no limit at all.
                     Label { visible: !dialog.receiveOnly; text: qsTr("PTT-Timer"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
@@ -1954,40 +1990,6 @@ ApplicationWindow {
                             currentIndex: dialog.radio.rx ? keys.indexOf(Number(dialog.radio.rx.fm_deviation)) : -1
                             enabled: dialog.radio.connected && !!dialog.radio.rx && dialog.radio.rx.fm_deviation !== undefined
                             onActivated: index => dialog.radio.setRx("fm_deviation", keys[index])
-                        }
-                    }
-
-                    // Level reference without a beacon: S9 = -93 dBm per IARU Region 1
-                    // from 144 MHz, the Pluto level via an unverified nominal value; the
-                    // correction compensates for the individual device.
-                    Label { text: qsTr("Pegel ohne Bake"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        hint: dialog.airspy
-                              ? qsTr("S-Meter-Korrektur für alles ohne Bake. Nach IARU Region 1 ist S9 bis 30 MHz −73 dBm, ab 144 MHz −93 dBm. Der Bezug stammt vom Pluto, beim Airspy ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
-                              : dialog.usbReceiver
-                              ? qsTr("S-Meter-Korrektur für alles ohne Bake (S9 = −93 dBm nach IARU Region 1). Der Bezug stammt vom Pluto, beim Stick ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
-                              : qsTr("S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
-                        RowLayout {
-                            id: levelOffsetRow
-                            spacing: 8
-                            readonly property var current: dialog.radio.rx ? dialog.radio.rx.level_offset_db : undefined
-                            TextField {
-                                objectName: "levelOffsetField"
-                                implicitWidth: 120
-                                horizontalAlignment: Text.AlignRight
-                                enabled: dialog.radio.connected && levelOffsetRow.current !== undefined
-                                text: levelOffsetRow.current !== undefined
-                                      ? Theme.num(levelOffsetRow.current, 1) : ""
-                                validator: RegularExpressionValidator { regularExpression: /^[-+]?\d{1,2}([.,]\d)?$/ }
-                                onEditingFinished: {
-                                    const raw = text.trim().replace(",", ".")
-                                    if (raw !== "")
-                                        dialog.radio.setRx("level_offset_db", Number(raw))
-                                    text = Qt.binding(() => levelOffsetRow.current !== undefined
-                                                            ? Theme.num(levelOffsetRow.current, 1) : "")
-                                }
-                            }
-                            Label { text: "dB"; color: Theme.dim }
                         }
                     }
 

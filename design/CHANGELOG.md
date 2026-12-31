@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Seite „Radio“, Gruppe „Radio-Übergreifend“
+
+- **Was**: Am Ende von Einstellungen > Radio steht die neue Gruppenüberschrift „Radio-Übergreifend“ (13 px fett, wie „Pluto“ und „StyXmtr“). Darunter liegen jetzt Leistungsschwache Rechner, Rufzeichen, PTT-Timer, FM-Hub und FreeDV. „Leistungsschwache Rechner“ ist damit eine Unterüberschrift (12 px) statt einer eigenen Gruppe. In „StyXmtr“ bleiben Bänder und Konverter, Offset-Kompensation, Bakenkorrektur und Pegel ohne Bake. Kein neues Token.
+- **Warum**: Vorgabe des Nutzers: Diese Werte gelten für alle Radios, alles darüber merkt sich StyXmtr je Radio.
+
 ## 31.12.2026: RigMirror in öffentlichen Bauten ausgeblendet
 
 - **Was**: Die beiden Zeilen „RigMirror“ auf der Seite „Schnittstellen“ erscheinen nur noch in Bauten mit der CMake-Option `STYXMTR_RIGMIRROR`. Ohne sie bleibt kein Leerraum. Kein neues Token.

@@ -2898,27 +2898,12 @@ avec sa connexion (paragraphe 3.1).
 
 ![Paramètres, page Radio, avec la radio en haut.](images/fr/settings_trx.png)
 
-Juste sous le bouton **Connecter** se trouve **Ordinateurs peu puissants** avec
-le bouton **Preset**. Il est prévu pour les ordinateurs que StyXmtr pousse à
-leur limite, un ancien portable par exemple. Un clic règle tout sur la charge
-de calcul la plus faible : fréquence d'échantillonnage 0,768 MS/s, Resolution
-coarse, tous les Memory-Receiver éteints, ainsi que QTOC-Decode,
-Transcription, CW Decoder, HamDRM, ALT-Modem et Mic NR. Mic NR ne s'éteint que dans l'AF-Set choisi. Le tampon d'émission passe à 500 ms. Cela n'économise pas de calcul,
-mais donne à un ordinateur lent une réserve contre les trous à l'émission ; en
-contrepartie, les autres vous entendent un peu plus tard. Comme la fréquence
-d'échantillonnage change, StyXmtr se reconnecte
-brièvement. Les Memory-Receiver gardent leur fréquence et leurs réglages ; un
-clic sur MR1 à MR8 les rallume. Il n'y a pas de bouton pour revenir en arrière.
-Ce que vous voulez retrouver, vous le réglez à nouveau à la main. Le preset ne
-touche pas au mode, pour ne pas perturber un QSO en cours. RADE demande
-toutefois de la puissance de calcul en plus.
-
-En dessous se trouve le groupe **Pluto**. Il réunit
-ce que StyXmtr règle dans l'appareil lui-même, dans cet ordre : correction de
-l'horloge, fréquence d'échantillonnage, puissance maximale, mode 2R2T, calibrer
-la réception et tampon d'émission. En dessous se trouve le groupe **StyXmtr**.
-Ce qu'il contient n'agit que dans StyXmtr ou par la fréquence du LO que StyXmtr
-donne au Pluto.
+En dessous se trouve le groupe **Pluto**. Il réunit ce que StyXmtr règle dans
+l'appareil lui-même, dans cet ordre : correction de l'horloge, fréquence
+d'échantillonnage, puissance maximale, mode 2R2T, calibrer la réception et tampon
+d'émission. En dessous se trouve le groupe **StyXmtr**. Ce qu'il contient n'agit
+que dans StyXmtr ou par la fréquence du LO que StyXmtr donne au Pluto. StyXmtr
+retient toutes les valeurs de ces deux groupes pour chaque radio séparément.
 
 La **correction de l'horloge** règle l'horloge de référence du Pluto. Le Pluto
 tire de cette seule horloge la réception, l'émission et la fréquence
@@ -3061,11 +3046,6 @@ par +12 V sur la ligne FI, cette tension ne doit pas atteindre le Pluto. La corr
 par balise ne compense que la réception. Si l'oscillateur du convertisseur est décalé,
 corrigez-le avec l'offset TX ou avec QTOC.
 
-**Indicatif** est votre propre indicatif, 3 à 10 caractères parmi lettres,
-chiffres, / et -. QTOC l'envoie dans le signal de mesure (section 7.1). Si le
-champ reste vide, StyXmtr prend l'indicatif enregistré, qui s'affiche alors en
-gris dans le champ.
-
 La **Compensation d'offset** aide les stations dont la réception ou l'émission
 est décalée d'une valeur fixe, comme dans SDR Console. Vous entrez l'**Offset
 RX** et l'**Offset TX** en Hz, chacun avec sa case, de −100000 à +100000 Hz.
@@ -3103,15 +3083,6 @@ balise MM continue de tourner. La coche s'applique aussitôt, et seulement à la
 radio choisie. Au lieu de « accrochée », la balise affiche alors « Correction
 désactivée », avec un point gris.
 
-Vient ensuite la **minuterie PTT**, de 0 à 15 minutes, 5 en usine. StyXmtr émet
-au plus cette durée d'affilée, quel que soit ce qui enclenche le PTT : le
-bouton, la touche **^**, le VOX, la pédale, le MIDI, la console, rigctld ou le
-Tune. Ensuite il revient en réception, et l'appui suivant émet à nouveau. La
-barre **PTT** sous les instruments montre le temps restant. Avec 0, la
-minuterie PTT est désactivée. StyXmtr ne surveille alors plus du tout la durée
-d'émission, et la responsabilité vous revient. Un changement prend effet
-aussitôt, sans reconnexion au Pluto, même pour une émission en cours.
-
 En dessous se trouve **Niveau sans balise**. Sur 2 m, 70 cm, 23 cm et 13 cm,
 aucune balise ne sert de référence. On y applique S9 = −93 dBm selon la
 Recommandation R.1 de l'IARU Région 1. StyXmtr estime le niveau d'entrée à
@@ -3120,6 +3091,40 @@ pas été mesurée, et chaque Pluto s'en écarte un peu. Si vous disposez d'un
 signal de niveau connu, ajustez ici l'affichage en dB : si StyXmtr affiche
 trop peu, augmentez la valeur, sinon diminuez-la. La correction s'applique
 immédiatement, de −30 à +30 dB.
+
+À la fin de la page se trouve le groupe **Pour toutes les radios**. Ce qu'il
+contient vaut pour toutes les radios : ordinateurs peu puissants, indicatif,
+minuterie PTT, excursion FM et FreeDV. L'excursion FM est expliquée au paragraphe
+5.5.
+
+**Ordinateurs peu puissants** n'a qu'un bouton, **Preset**. Il est prévu pour les
+ordinateurs que StyXmtr pousse à leur limite, un ancien portable par exemple. Un
+clic règle tout sur la charge de calcul la plus faible : fréquence
+d'échantillonnage 0,768 MS/s, Resolution coarse, tous les Memory-Receiver éteints,
+ainsi que QTOC-Decode, Transcription, CW Decoder, HamDRM, ALT-Modem et Mic NR. Mic
+NR ne s'éteint que dans l'AF-Set choisi. Le tampon d'émission passe à 500 ms. Cela
+n'économise pas de calcul, mais donne à un ordinateur lent une réserve contre les
+trous à l'émission ; en contrepartie, les autres vous entendent un peu plus tard.
+Comme la fréquence d'échantillonnage change, StyXmtr se reconnecte brièvement. Les
+Memory-Receiver gardent leur fréquence et leurs réglages ; un clic sur MR1 à MR8
+les rallume. Il n'y a pas de bouton pour revenir en arrière. Ce que vous voulez
+retrouver, vous le réglez à nouveau à la main. Le preset ne touche pas au mode,
+pour ne pas perturber un QSO en cours. RADE demande toutefois de la puissance de
+calcul en plus.
+
+**Indicatif** est votre propre indicatif, 3 à 10 caractères parmi lettres,
+chiffres, / et -. QTOC l'envoie dans le signal de mesure (section 7.1). Si le
+champ reste vide, StyXmtr prend l'indicatif enregistré, qui s'affiche alors en
+gris dans le champ.
+
+Vient ensuite la **minuterie PTT**, de 0 à 15 minutes, 5 en usine. StyXmtr émet
+au plus cette durée d'affilée, quel que soit ce qui enclenche le PTT : le
+bouton, la touche **^**, le VOX, la pédale, le MIDI, la console, rigctld ou le
+Tune. Ensuite il revient en réception, et l'appui suivant émet à nouveau. La
+barre **PTT** sous les instruments montre le temps restant. Avec 0, la
+minuterie PTT est désactivée. StyXmtr ne surveille alors plus du tout la durée
+d'émission, et la responsabilité vous revient. Un changement prend effet
+aussitôt, sans reconnexion au Pluto, même pour une émission en cours.
 
 Tout en bas se trouve **FreeDV**. Par défaut, RADE et RADE V2 restent dans le
 segment DIGI du plan de bande, de 10489,580 à 10489,650 MHz. Si le VFO en

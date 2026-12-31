@@ -2796,27 +2796,12 @@ In **Radio** in cima c'è la **radio** in uso con il suo collegamento
 
 ![Impostazioni, pagina Radio, con la radio in alto.](images/it/settings_trx.png)
 
-Subito sotto il pulsante **Connetti** c'è **Computer poco potenti** con il
-pulsante **Preset**. È pensato per i computer che StyXmtr porta al limite, per
-esempio un vecchio portatile. Un clic imposta tutto sul carico di calcolo
-minimo: frequenza di campionamento 0,768 MS/s, Resolution coarse, tutti i
-Memory-Receiver spenti, e così anche QTOC-Decode, Transcription, CW Decoder,
-HamDRM, ALT-Modem e Mic NR. Mic NR si spegne solo nell'AF-Set scelto. Il buffer di
-trasmissione passa a 500 ms. Non fa risparmiare calcolo, ma dà a un computer
-lento una riserva contro i vuoti in trasmissione; in cambio gli altri La
-sentono un po' più tardi. Poiché la
-frequenza di campionamento cambia, StyXmtr si riconnette per un attimo. I
-Memory-Receiver conservano frequenza e impostazioni; un clic su MR1 a MR8 li
-riaccende. Non c'è un pulsante per tornare indietro. Ciò che vuole riavere, lo
-reimposti a mano. Il preset non tocca il modo, per non interferire con un QSO
-in corso. RADE richiede però potenza di calcolo aggiuntiva.
-
-Sotto c'è il gruppo **Pluto**. Raccoglie ciò
-che StyXmtr imposta nell'apparecchio stesso, in quest'ordine: correzione del
-clock, frequenza di campionamento, potenza massima, modalità 2R2T, calibrare la
-ricezione e buffer di trasmissione. Sotto c'è il gruppo **StyXmtr**. Ciò che
-contiene agisce solo dentro StyXmtr o tramite la frequenza del LO che StyXmtr dà
-al Pluto.
+Sotto c'è il gruppo **Pluto**. Raccoglie ciò che StyXmtr imposta nell'apparecchio
+stesso, in quest'ordine: correzione del clock, frequenza di campionamento, potenza
+massima, modalità 2R2T, calibrare la ricezione e buffer di trasmissione. Sotto c'è
+il gruppo **StyXmtr**. Ciò che contiene agisce solo dentro StyXmtr o tramite la
+frequenza del LO che StyXmtr dà al Pluto. StyXmtr conserva tutti i valori di
+questi due gruppi per ogni radio separatamente.
 
 La **correzione del clock** regola il clock di riferimento del Pluto. Da questo
 unico clock il Pluto ricava ricezione, trasmissione e frequenza di
@@ -2956,10 +2941,6 @@ linea IF, questa tensione non deve arrivare al Pluto. La correzione con il beaco
 compensa solo la ricezione. Se l'oscillatore del convertitore è spostato, lo corregga
 con l'offset TX o con QTOC.
 
-**Nominativo** è il suo nominativo, da 3 a 10 caratteri tra lettere, cifre, / e
--. QTOC lo invia nel segnale di misura (sezione 7.1). Se il campo resta vuoto,
-StyXmtr prende il nominativo registrato, che compare allora in grigio nel campo.
-
 La **Compensazione offset** aiuta le stazioni la cui ricezione o trasmissione è
 spostata di un valore fisso, come in SDR Console. L'**Offset RX** e l'**Offset
 TX** si inseriscono in Hz, ciascuno con la sua casella, da −100000 a +100000 Hz.
@@ -2997,6 +2978,36 @@ funzionare. La spunta vale subito e solo per la radio scelta. Al posto di
 «agganciato» il beacon mostra allora «Correzione disattivata», con un punto
 grigio.
 
+Sotto c'è **Livello senza faro**. Su 2 m, 70 cm, 23 cm e 13 cm non c'è un
+faro come riferimento. Lì vale S9 = −93 dBm secondo la Raccomandazione R.1
+della IARU Regione 1. StyXmtr stima il livello d'ingresso dal guadagno RF e da
+un valore nominale del Pluto. Questo valore nominale non è stato misurato, e
+ogni Pluto se ne discosta un po'. Se ha un segnale di livello noto, regoli qui
+l'indicazione in dB: se StyXmtr mostra troppo poco, aumenti il valore,
+altrimenti lo diminuisca. La correzione vale subito, da −30 a +30 dB.
+
+Alla fine della pagina c'è il gruppo **Per tutte le radio**. Ciò che contiene vale
+per tutte le radio: computer poco potenti, nominativo, timer PTT, deviazione FM e
+FreeDV. La deviazione FM è spiegata nel paragrafo 5.5.
+
+**Computer poco potenti** ha un solo pulsante, **Preset**. È pensato per i
+computer che StyXmtr porta al limite, per esempio un vecchio portatile. Un clic
+imposta tutto sul carico di calcolo minimo: frequenza di campionamento 0,768 MS/s,
+Resolution coarse, tutti i Memory-Receiver spenti, e così anche QTOC-Decode,
+Transcription, CW Decoder, HamDRM, ALT-Modem e Mic NR. Mic NR si spegne solo
+nell'AF-Set scelto. Il buffer di trasmissione passa a 500 ms. Non fa risparmiare
+calcolo, ma dà a un computer lento una riserva contro i vuoti in trasmissione; in
+cambio gli altri La sentono un po' più tardi. Poiché la frequenza di campionamento
+cambia, StyXmtr si riconnette per un attimo. I Memory-Receiver conservano
+frequenza e impostazioni; un clic su MR1 a MR8 li riaccende. Non c'è un pulsante
+per tornare indietro. Ciò che vuole riavere, lo reimposti a mano. Il preset non
+tocca il modo, per non interferire con un QSO in corso. RADE richiede però potenza
+di calcolo aggiuntiva.
+
+**Nominativo** è il suo nominativo, da 3 a 10 caratteri tra lettere, cifre, / e
+-. QTOC lo invia nel segnale di misura (sezione 7.1). Se il campo resta vuoto,
+StyXmtr prende il nominativo registrato, che compare allora in grigio nel campo.
+
 Segue il **timer PTT**, da 0 a 15 minuti, 5 di fabbrica. StyXmtr trasmette al
 massimo per questo tempo di fila, chiunque attivi il PTT: il pulsante, il tasto
 **^**, VOX, pedale, MIDI, la console, rigctld o il Tune. Poi torna in
@@ -3005,14 +3016,6 @@ gli strumenti mostra il tempo rimanente. Con 0 il timer PTT è spento. StyXmtr
 allora non sorveglia più la durata della trasmissione e la responsabilità è
 vostra. Una modifica vale subito, senza ricollegarsi al Pluto, anche per una
 trasmissione in corso.
-
-Sotto c'è **Livello senza faro**. Su 2 m, 70 cm, 23 cm e 13 cm non c'è un
-faro come riferimento. Lì vale S9 = −93 dBm secondo la Raccomandazione R.1
-della IARU Regione 1. StyXmtr stima il livello d'ingresso dal guadagno RF e da
-un valore nominale del Pluto. Questo valore nominale non è stato misurato, e
-ogni Pluto se ne discosta un po'. Se ha un segnale di livello noto, regoli qui
-l'indicazione in dB: se StyXmtr mostra troppo poco, aumenti il valore,
-altrimenti lo diminuisca. La correzione vale subito, da −30 a +30 dB.
 
 In fondo c'è **FreeDV**. Di fabbrica RADE e RADE V2 restano nel segmento DIGI
 del band plan, da 10489,580 a 10489,650 MHz. Se il VFO ne esce, StyXmtr passa

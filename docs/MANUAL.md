@@ -2742,26 +2742,11 @@ Under **Radio**, the **radio** in use and its connection come first
 
 ![Settings, Radio page, with the radio at the top.](images/en/settings_trx.png)
 
-Right below the **Connect** button is **Low-power computers** with the
-button **Preset**. It is meant for computers that StyXmtr pushes to their
-limit, an older notebook for example. One click sets everything to the lowest
-computing load: sample rate 0.768 MS/s, Resolution coarse, all memory
-receivers off, and QTOC-Decode, Transcription, CW Decoder, HamDRM, ALT-Modem
-and Mic NR off. Mic NR goes off only in the selected AF set. The preset sets the TX buffer to
-500 ms. That saves no computing time, but gives a slow computer reserve against
-gaps in the transmission; in return the others hear you a little later.
-Because the sample rate
-changes, StyXmtr reconnects briefly. The memory receivers keep their frequency
-and settings; a click on MR1 to MR8 switches them on again. There is no button
-to go back. Whatever you want back, you set again by hand. The preset leaves
-the mode alone so that it does not interfere with a QSO in progress. RADE does
-need extra computing power, though.
-
-Below that is the group **Pluto**. It gathers what
-StyXmtr sets in the device itself, in this order: clock correction, sample rate,
-maximum power, 2R2T mode, calibrate reception and TX buffer. Below it is the group
-**StyXmtr**. What it holds works only inside StyXmtr or through the LO frequency
-StyXmtr gives the Pluto.
+Below that is the group **Pluto**. It gathers what StyXmtr sets in the device
+itself, in this order: clock correction, sample rate, maximum power, 2R2T mode,
+calibrate reception and TX buffer. Below it is the group **StyXmtr**. What it
+holds works only inside StyXmtr or through the LO frequency StyXmtr gives the
+Pluto. StyXmtr keeps all values in these two groups for each radio separately.
 
 The **clock correction** adjusts the Pluto's reference clock. The Pluto derives
 reception, transmission and sample rate from this one clock, so if its crystal
@@ -2891,11 +2876,6 @@ the maximum power to suit it. If the converter is keyed by +12 V on the IF line,
 voltage must not reach the Pluto. The beacon correction only evens out reception. If
 the oscillator of the converter is off, correct that with the TX offset or with QTOC.
 
-**Callsign** is your own callsign, 3 to 10 characters of letters, digits, / and
--. QTOC sends it in the measuring signal (section 7.1). If the field stays
-empty, StyXmtr takes the registered callsign, which then shows in grey in the
-field.
-
 **Offset compensation** helps stations whose receive or transmit is off by a
 fixed amount, as in SDR Console. You enter the **RX offset** and the **TX
 offset** in Hz, each with its own box, from −100000 to +100000 Hz. The RX offset
@@ -2929,15 +2909,6 @@ beacon as its S9 reference, and the MM beacon keeps running. The tick applies at
 once, and only to the selected radio. Instead of "locked" the beacon then shows
 "Correction disabled", with a grey dot.
 
-After that comes the **PTT timer**, from 0 to 15 minutes, 5 from the factory.
-StyXmtr transmits for at most this long in a row, no matter who keys the PTT:
-the button, the key **^**, VOX, foot switch, MIDI, the console, rigctld or tune.
-Then it goes back to receive, and the next press or step transmits again. The
-**PTT** bar under the meters shows the time left. With 0 the PTT timer is off.
-StyXmtr then no longer watches the transmit time at all, and the responsibility
-is yours. A change takes effect at once, without reconnecting to the Pluto,
-also for a transmission already running.
-
 Below that is **Level without beacon**. On 2 m, 70 cm, 23 cm and 13 cm there
 is no beacon to serve as reference. There S9 = −93 dBm according to
 Recommendation R.1 of IARU Region 1. StyXmtr estimates the input level from
@@ -2946,6 +2917,37 @@ measured, and every Pluto deviates a little. If you have a signal of known
 level, adjust the display here in dB: if StyXmtr shows too little, raise the
 value, otherwise lower it. The correction takes effect immediately, from −30
 to +30 dB.
+
+At the end of the page is the group **For all radios**. What it holds applies to
+every radio alike: low-power computers, callsign, PTT timer, FM deviation and
+FreeDV. Section 5.5 explains the FM deviation.
+
+**Low-power computers** has just one button, **Preset**. It is meant for computers
+that StyXmtr pushes to their limit, an older notebook for example. One click sets
+everything to the lowest computing load: sample rate 0.768 MS/s, Resolution
+coarse, all memory receivers off, and QTOC-Decode, Transcription, CW Decoder,
+HamDRM, ALT-Modem and Mic NR off. Mic NR goes off only in the selected AF set. The
+preset sets the TX buffer to 500 ms. That saves no computing time, but gives a
+slow computer reserve against gaps in the transmission; in return the others hear
+you a little later. Because the sample rate changes, StyXmtr reconnects briefly.
+The memory receivers keep their frequency and settings; a click on MR1 to MR8
+switches them on again. There is no button to go back. Whatever you want back, you
+set again by hand. The preset leaves the mode alone so that it does not interfere
+with a QSO in progress. RADE does need extra computing power, though.
+
+**Callsign** is your own callsign, 3 to 10 characters of letters, digits, / and
+-. QTOC sends it in the measuring signal (section 7.1). If the field stays
+empty, StyXmtr takes the registered callsign, which then shows in grey in the
+field.
+
+After that comes the **PTT timer**, from 0 to 15 minutes, 5 from the factory.
+StyXmtr transmits for at most this long in a row, no matter who keys the PTT:
+the button, the key **^**, VOX, foot switch, MIDI, the console, rigctld or tune.
+Then it goes back to receive, and the next press or step transmits again. The
+**PTT** bar under the meters shows the time left. With 0 the PTT timer is off.
+StyXmtr then no longer watches the transmit time at all, and the responsibility
+is yours. A change takes effect at once, without reconnecting to the Pluto,
+also for a transmission already running.
 
 At the very bottom is **FreeDV**. By default RADE and RADE V2 stay in the
 DIGI segment of the band plan, 10489.580 to 10489.650 MHz. When the VFO

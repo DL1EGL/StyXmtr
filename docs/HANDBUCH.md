@@ -2828,26 +2828,12 @@ Unter **Radio** steht ganz oben das benutzte **Radio** mit seiner Verbindung
 
 ![Einstellungen, Seite Radio, oben das Radio.](images/de/settings_trx.png)
 
-Direkt unter der Taste **Verbinden** steht **Leistungsschwache Rechner** mit
-der Taste **Preset**. Sie ist für Rechner gedacht, die mit StyXmtr an ihre
-Grenze kommen, etwa ein älteres Notebook. Ein Klick stellt alles auf die
-geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle
-Memory-Receiver aus, dazu QTOC-Decode, Transcription, CW Decoder, HamDRM,
-ALT-Modem und Mic NR aus. Mic NR schaltet er nur im gewählten AF-Set aus. Den Sendepuffer
-setzt er auf 500 ms. Das spart keine Rechenzeit, gibt einem langsamen Rechner
-aber Reserve gegen Sendelücken. Dafür hören die anderen Sie etwas später.
-Weil sich die Abtastrate ändert, verbindet StyXmtr kurz neu. Die Memory-Receiver behalten
-Frequenz und Einstellungen, ein Klick auf MR1 bis MR8 schaltet sie wieder ein.
-Einen Rückweg per Knopf gibt es nicht. Was Sie zurückhaben möchten, stellen
-Sie von Hand wieder ein. Die Betriebsart lässt der Preset in Ruhe, damit er
-nicht in ein laufendes QSO eingreift. RADE braucht allerdings zusätzlich
-Rechenleistung.
-
-Darunter steht die Gruppe **Pluto**. Sie fasst
-zusammen, was StyXmtr im Gerät selbst einstellt, in dieser Reihenfolge:
-Taktkorrektur, Abtastrate, Höchstleistung, 2R2T-Modus, Empfang kalibrieren und
-Sendepuffer. Darunter steht die Gruppe **StyXmtr**. Was dort steht, wirkt nur
-in StyXmtr oder über die LO-Frequenz, die StyXmtr dem Pluto vorgibt.
+Darunter steht die Gruppe **Pluto**. Sie fasst zusammen, was StyXmtr im Gerät
+selbst einstellt, in dieser Reihenfolge: Taktkorrektur, Abtastrate,
+Höchstleistung, 2R2T-Modus, Empfang kalibrieren und Sendepuffer. Darunter steht
+die Gruppe **StyXmtr**. Was dort steht, wirkt nur in StyXmtr oder über die
+LO-Frequenz, die StyXmtr dem Pluto vorgibt. Alle Werte in diesen beiden Gruppen
+merkt sich StyXmtr für jedes Radio einzeln.
 
 Die **Taktkorrektur** stellt den Referenztakt des Pluto nach. Aus diesem einen
 Takt leitet der Pluto Empfang, Senden und Abtastrate ab. Weicht sein Quarz ab,
@@ -2984,11 +2970,6 @@ ZF-Leitung auf Senden, darf diese Spannung nicht an den Pluto gelangen. Die
 Bakenkorrektur gleicht nur den Empfang aus. Liegt der Oszillator des Mischers daneben,
 korrigieren Sie das mit dem TX-Offset oder mit QTOC.
 
-**Rufzeichen** ist Ihr eigenes Rufzeichen, 3 bis 10 Zeichen aus Buchstaben,
-Ziffern, / und -. QTOC sendet es im Messsignal mit (Abschnitt 7.1). Bleibt das
-Feld leer, nimmt StyXmtr das registrierte Rufzeichen, das dann grau im Feld
-steht.
-
 Die **Offset-Kompensation** hilft Stationen, bei denen Empfang oder Senden um
 einen festen Betrag daneben liegt, wie in SDR Console. Den **RX-Offset** und
 den **TX-Offset** tragen Sie in Hz ein, jeden mit eigenem Haken, von −100000
@@ -3025,6 +3006,37 @@ S9-Bezug, und die MM-Bake läuft. Der Haken gilt sofort und nur für das gewähl
 Radio. Statt „eingerastet“ steht bei der Bake dann „Korrektur deaktiviert“, mit
 grauem Punkt.
 
+Darunter steht **Pegel ohne Bake**. Auf 2 m, 70 cm, 23 cm und 13 cm fehlt die
+Bake als Bezug. Dort gilt S9 = −93 dBm nach der Empfehlung R.1 der IARU
+Region 1. Den Pegel am Eingang schätzt StyXmtr aus der HF-Verstärkung und
+einem Nennwert des Pluto. Dieser Nennwert ist nicht nachgemessen, und jeder
+Pluto weicht etwas ab. Haben Sie ein Signal mit bekanntem Pegel, gleichen Sie
+die Anzeige hier in dB ab: Zeigt StyXmtr zu wenig, erhöhen Sie den Wert, sonst
+senken Sie ihn. Die Korrektur gilt sofort, von −30 bis +30 dB.
+
+Am Ende der Seite steht die Gruppe **Radio-Übergreifend**. Was dort steht, gilt
+für alle Radios gemeinsam: Leistungsschwache Rechner, Rufzeichen, PTT-Timer,
+FM-Hub und FreeDV. Den FM-Hub erklärt Abschnitt 5.5.
+
+**Leistungsschwache Rechner** hat nur eine Taste, **Preset**. Sie ist für Rechner
+gedacht, die mit StyXmtr an ihre Grenze kommen, etwa ein älteres Notebook. Ein
+Klick stellt alles auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution
+coarse, alle Memory-Receiver aus, dazu QTOC-Decode, Transcription, CW Decoder,
+HamDRM, ALT-Modem und Mic NR aus. Mic NR schaltet er nur im gewählten AF-Set aus.
+Den Sendepuffer setzt er auf 500 ms. Das spart keine Rechenzeit, gibt einem
+langsamen Rechner aber Reserve gegen Sendelücken. Dafür hören die anderen Sie
+etwas später. Weil sich die Abtastrate ändert, verbindet StyXmtr kurz neu. Die
+Memory-Receiver behalten Frequenz und Einstellungen, ein Klick auf MR1 bis MR8
+schaltet sie wieder ein. Einen Rückweg per Knopf gibt es nicht. Was Sie
+zurückhaben möchten, stellen Sie von Hand wieder ein. Die Betriebsart lässt der
+Preset in Ruhe, damit er nicht in ein laufendes QSO eingreift. RADE braucht
+allerdings zusätzlich Rechenleistung.
+
+**Rufzeichen** ist Ihr eigenes Rufzeichen, 3 bis 10 Zeichen aus Buchstaben,
+Ziffern, / und -. QTOC sendet es im Messsignal mit (Abschnitt 7.1). Bleibt das
+Feld leer, nimmt StyXmtr das registrierte Rufzeichen, das dann grau im Feld
+steht.
+
 Danach kommt der **PTT-Timer**, von 0 bis 15 Minuten, ab Werk 5. So lange
 sendet StyXmtr höchstens am Stück, ganz gleich, wer die PTT drückt: der Knopf,
 die Taste **^**, VOX, Fußschalter, MIDI, die Konsole, rigctld oder Tune. Dann
@@ -3033,14 +3045,6 @@ verbleibende Zeit zeigt der Balken **PTT** unter den Instrumenten. Mit 0 ist
 der PTT-Timer aus. StyXmtr überwacht die Sendedauer dann gar nicht mehr, die
 Verantwortung liegt bei Ihnen. Eine Änderung gilt sofort, ohne neue Verbindung
 zum Pluto, auch für eine laufende Sendung.
-
-Darunter steht **Pegel ohne Bake**. Auf 2 m, 70 cm, 23 cm und 13 cm fehlt die
-Bake als Bezug. Dort gilt S9 = −93 dBm nach der Empfehlung R.1 der IARU
-Region 1. Den Pegel am Eingang schätzt StyXmtr aus der HF-Verstärkung und
-einem Nennwert des Pluto. Dieser Nennwert ist nicht nachgemessen, und jeder
-Pluto weicht etwas ab. Haben Sie ein Signal mit bekanntem Pegel, gleichen Sie
-die Anzeige hier in dB ab: Zeigt StyXmtr zu wenig, erhöhen Sie den Wert, sonst
-senken Sie ihn. Die Korrektur gilt sofort, von −30 bis +30 dB.
 
 Ganz unten steht **FreeDV**. Ab Werk bleiben RADE und RADE V2 im
 DIGI-Bereich des Bandplans, 10489,580 bis 10489,650 MHz. Verlässt der VFO
