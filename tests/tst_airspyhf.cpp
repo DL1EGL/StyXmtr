@@ -212,7 +212,7 @@ private Q_SLOTS:
         QVERIFY(!errorOf([&] { backend->writeAttr(device::kPhy, "xo_correction", "41000000"); }).empty());
     }
 
-    // 6 dB steps; the level in the samples follows the gain also with the preamplifier.
+    // 6 dB steps; the samples stay as they come, also with the preamplifier.
     void gainInSteps() {
         const auto backend = AirspyHfBackend::open("airspyhf:0", fakeApi());
         const auto levelAt = [&](double gainDb) {
@@ -227,7 +227,7 @@ private Q_SLOTS:
         QCOMPARE(airspy->att.load(), 0);
         QCOMPARE(airspy->lna.load(), 0);
         QCOMPARE(airspy->agc.load(), 0);
-        QVERIFY(std::abs(levelAt(70.0) - 0.4988f) < 0.001f);
+        QVERIFY(std::abs(levelAt(70.0) - 0.25f) < 0.001f);
         QCOMPARE(airspy->lna.load(), 1);
         QCOMPARE(backend->rxHardwaregainDb(), 54.0);
         backend->setRxHardwaregainDb(31.0);
@@ -370,19 +370,24 @@ private Q_SLOTS:
                 QVERIFY(std::abs(measured / 768'000.0 - 1.0) < 0.02);
                 backend->stopRx();
             }
-            backend->startRx(planFor(7'100'000.0));
-            for (const double gain : {54.0, 48.0, 36.0, 24.0, 0.0}) {
-                backend->setRxHardwaregainDb(gain);
-                std::this_thread::sleep_for(std::chrono::milliseconds(300));
-                powerDb();
-                qInfo("gain %.0f dB: %.1f dBFS", gain, powerDb());
+            for (const double lo : {7'100'000.0, 100'000'000.0}) {
+                backend->startRx(planFor(lo));
+                for (const double gain : {54.0, 48.0, 36.0, 24.0, 0.0}) {
+                    backend->setRxHardwaregainDb(gain);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+                    powerDb();
+                    qInfo("%.1f MHz, gain %.0f dB: %.1f dBFS", lo / 1e6, gain, powerDb());
+                }
+                backend->stopRx();
             }
-            backend->stopRx();
         }
         for (int run = 0; run < 20; ++run) {
-            const auto backend = AirspyHfBackend::open(uri);
-            backend->startRx(planFor(14'200'000.0));
-            backend->readRx();
+            const std::string error = errorOf([&] {
+                const auto backend = AirspyHfBackend::open(uri);
+                backend->startRx(planFor(14'200'000.0));
+                backend->readRx();
+            });
+            QVERIFY2(error.empty(), qPrintable(QStringLiteral("run %1: %2").arg(run).arg(error.c_str())));
         }
         Value values = Value::map();
         values.set("uri", Value::string(uri));

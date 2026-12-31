@@ -105,9 +105,6 @@ private:
     int gainStep_ = 0;
     double xoHz_ = 40e6;
 
-    // Its digital gain takes back what the preamplifier adds; this undoes that.
-    std::atomic<float> scale_{1.0f};
-
     std::mutex streamMutex_;
     std::condition_variable wake_;
     Samples waiting_;

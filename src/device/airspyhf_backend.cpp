@@ -320,7 +320,8 @@ void AirspyHfBackend::setClock(double xoHz) {
 }
 
 // Full gain without the preamplifier is 48 dB here: 8 steps of attenuation below it, the
-// preamplifier above. With AGC the receiver sets its attenuator itself.
+// preamplifier above. With AGC the receiver sets its attenuator itself. The samples carry the
+// 6 dB of the preamplifier (measured 31 Dec 2026, firmware R5.0.1-CD), nothing takes them back.
 double AirspyHfBackend::gainDb() const {
     return (gainMode_ == "manual" ? gainStep_ : kAttSteps) * kStepDb;
 }
@@ -336,7 +337,6 @@ void AirspyHfBackend::applyGain() {
     if (code != 0) {
         throw DeviceError("Der Airspy HF+ nimmt die Verstärkung nicht an");
     }
-    scale_ = preamp ? static_cast<float>(std::pow(10.0, kStepDb / 20.0)) : 1.0f;
 }
 
 // -- Stream --------------------------------------------------------------------
@@ -378,7 +378,6 @@ void AirspyHfBackend::startRx(const StreamPlan& plan) {
 
 int AirspyHfBackend::onSamples(AirspyHfApi::Transfer* transfer) {
     auto* self = static_cast<AirspyHfBackend*>(transfer->context);
-    const float scale = self->scale_;
     {
         std::lock_guard lock(self->streamMutex_);
         if (!self->running_) {
@@ -394,13 +393,7 @@ int AirspyHfBackend::onSamples(AirspyHfApi::Transfer* transfer) {
         if (transfer->dropped > 0) {
             ++self->stats_.overflows;
         }
-        const std::size_t before = waiting.size();
         waiting.insert(waiting.end(), transfer->samples, transfer->samples + count);
-        if (scale != 1.0f) {
-            for (std::size_t i = before; i < waiting.size(); ++i) {
-                waiting[i] *= scale;
-            }
-        }
     }
     self->wake_.notify_all();
     return 0;
