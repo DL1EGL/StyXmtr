@@ -44,7 +44,77 @@ QVariantMap Radio::activeRadio() const {
             {QStringLiteral("device"), savedLocalUri()},
             {QStringLiteral("low_mhz"), radio.lowMhz},
             {QStringLiteral("high_mhz"), radio.highMhz},
-            {QStringLiteral("stick"), RadioProfiles::isStick(radio.model)}};
+            {QStringLiteral("stick"), RadioProfiles::isStick(radio.model)},
+            {QStringLiteral("simplex"), radio.simplex},
+            {QStringLiteral("ptt_output"), pttOutput()},
+            {QStringLiteral("mio"), RadioProfiles::hasMioPtt(radio.model)}};
+}
+
+QString Radio::pttOutput() const {
+    const RadioProfile& radio = profiles_.active();
+    if (!radio.pttOutput.isEmpty()) {
+        return radio.pttOutput;
+    }
+    return QString::fromStdString(core::Config::fromDict(config_).text("ptt_output"));
+}
+
+// Simplex and the PTT output of the radio in use, into the configuration for open().
+void Radio::applyTransmitter(Value& config) const {
+    const RadioProfile& radio = profiles_.active();
+    if (!targetFromRadio_ || radio.link == Link::Synth) {
+        return;
+    }
+    config.set("simplex", Value::boolean(radio.simplex && !radio.receiver));
+    config.set("ptt_output", Value::string(radio.receiver ? std::string("power") : pttOutput().toStdString()));
+}
+
+// Switches the PTT pin of the Pluto Plus for half a second, without RF. Only while
+// disconnected: the rig holds it otherwise. Logging in at the Pluto takes seconds.
+void Radio::checkPttOutput() {
+    if (pttChecking_ || connected_ || busy_ || calibrating_ || !pttCheckPossible()) {
+        return;
+    }
+    if (pttChecker_.joinable()) {
+        pttChecker_.join();
+    }
+    pttChecking_ = true;
+    pttCheckText_.clear();
+    pttCheckGood_ = false;
+    Q_EMIT pttCheckChanged();
+    pttChecker_ = std::thread([this, config = config_, switchFor = pttPinFor_] {
+        QString error;
+        try {
+            const auto pin = switchFor(core::Config::fromDict(config));
+            pin->test(0.5);
+            pin->close();
+        } catch (const std::exception& failure) {
+            error = QString::fromStdString(failure.what());
+        }
+        QMetaObject::invokeMethod(
+            this,
+            [this, error] {
+                pttChecker_.join();
+                pttChecking_ = false;
+                pttCheckGood_ = error.isEmpty();
+                pttCheckText_ = error;
+                log::info(kLog, "PTT-Ausgang geprüft: " +
+                                    (error.isEmpty() ? std::string("in Ordnung") : error.toStdString()));
+                Q_EMIT pttCheckChanged();
+            },
+            Qt::QueuedConnection);
+    });
+}
+
+bool Radio::pttCheckPossible() const {
+    const RadioProfile& radio = profiles_.active();
+    return !radio.receiver && (radio.link == Link::Usb || radio.link == Link::Ethernet) &&
+           pttOutput() == QLatin1String("mio");
+}
+
+void Radio::forgetPttCheck() {
+    pttCheckText_.clear();
+    pttCheckGood_ = false;
+    Q_EMIT pttCheckChanged();
 }
 
 bool Radio::radioMayChange() {
@@ -52,7 +122,7 @@ bool Radio::radioMayChange() {
         setError(QStringLiteral("Während des Sendens lässt sich das Radio nicht wechseln."));
         return false;
     }
-    if (busy_ || calibrating_) {
+    if (busy_ || calibrating_ || pttChecking_) {
         setError(QStringLiteral("Das Radio lässt sich gerade nicht wechseln: StyXmtr verbindet oder misst."));
         return false;
     }
@@ -79,6 +149,7 @@ void Radio::radioWasChanged() {
     log::info(kLog, "Radio: " + (profiles_.active().link == Link::Synth
                                      ? std::string("Nachgebauter Transponder")
                                      : profiles_.nameOf(profiles_.active(), QSettings()).toStdString()));
+    forgetPttCheck();
     useActiveRadio();
     // The relays belong to the radio: none of the old one stays on.
     for (int number = 1; number <= core::kGpoCount; ++number) {
@@ -104,6 +175,10 @@ void Radio::useActiveRadio() {
     const bool bridge = radio.link == Link::Bridge;
     targetFromRadio_ = true;
     setRemote(bridge ? savedAddress() : QString(), bridge ? savedToken() : QString());
+    if (hearsNoOwnSignal()) {
+        hamdrm_->setSelfTest(false); // needs the way back from the satellite
+        altModem_->setSelfTest(false);
+    }
     Q_EMIT radiosChanged();
 }
 
@@ -168,10 +243,14 @@ bool Radio::updateRadio(const QVariantMap& change) {
     const QString model = RadioProfiles::models().contains(text("model")) ? text("model") : radio.model;
     const bool stick = RadioProfiles::isStick(model);
     const bool otherKind = stick != RadioProfiles::isStick(radio.model); // a stick instead of a Pluto, or back
-    const bool atDevice = otherKind || std::any_of(change.keyBegin(), change.keyEnd(), [](const QString& key) {
-                              return key != QLatin1String("name") && key != QLatin1String("model");
-                          });
-    if (atDevice && (connected_ || busy_ || calibrating_)) {
+    const bool atDevice = otherKind ||
+                          std::any_of(change.keyBegin(), change.keyEnd(),
+                                      [](const QString& key) {
+                                          return key != QLatin1String("name") && key != QLatin1String("model");
+                                      }) ||
+                          (RadioProfiles::hasMioPtt(radio.model) && !RadioProfiles::hasMioPtt(model) &&
+                           pttOutput() == QLatin1String("mio")); // the pin goes with the model
+    if (atDevice && (connected_ || busy_ || calibrating_ || pttChecking_)) {
         setError(QStringLiteral("Zum Ändern des Radios bitte zuerst trennen."));
         Q_EMIT radiosChanged(); // the fields show the stored values again
         return false;
@@ -192,6 +271,13 @@ bool Radio::updateRadio(const QVariantMap& change) {
     }
     if (has("link") && !stick && linkFromKey(text("link")) != Link::Synth) {
         radio.link = linkFromKey(text("link"));
+    }
+    if (has("simplex")) {
+        radio.simplex = change.value(QStringLiteral("simplex")).toBool();
+    }
+    if (const QString output = text("ptt_output");
+        output == QLatin1String("power") || (output == QLatin1String("mio") && RadioProfiles::hasMioPtt(model))) {
+        radio.pttOutput = output;
     }
     if (has("low_mhz") || has("high_mhz")) {
         const double low = change.value(QStringLiteral("low_mhz"), radio.lowMhz).toDouble();
@@ -242,6 +328,7 @@ bool Radio::updateRadio(const QVariantMap& change) {
     }
     profiles_.update(settings, radio);
     if (atDevice) {
+        forgetPttCheck();
         useActiveRadio();
     } else {
         Q_EMIT radiosChanged();

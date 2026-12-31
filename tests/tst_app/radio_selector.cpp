@@ -322,6 +322,103 @@ void TstApp::radioStickIsAReceiver() {
     QCOMPARE(radio.uri(), QStringLiteral("rtl:00000001"));
 }
 
+// Simplex and the PTT output belong to the radio and reach the rig when it opens.
+void TstApp::radioSimplexAndPttOutput() {
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    // The PTT output from the configuration file holds for the radios so far, not for new ones.
+    wire::Value file = wire::Value::map();
+    file.set("ptt_output", wire::Value::string("mio"));
+    app::Radio radio(file, {true, false, true});
+    const auto sent = [&](const char* key) {
+        wire::Value config = file;
+        radio.applyTransmitter(config);
+        return core::Config::fromDict(config).values().get(key);
+    };
+    QCOMPARE(sent("ptt_output").asString(), std::string("mio")); // --uri: nothing of a radio
+    radio.useActiveRadio();
+    QVERIFY(radio.selectRadio(idAt(radio, 1)));
+    QCOMPARE(radio.pttOutput(), QStringLiteral("mio"));
+    QVERIFY(!radio.hearsNoOwnSignal());
+
+    QVERIFY(radio.addRadio());
+    const auto change = [&](const char* key, const QVariant& value) {
+        return radio.updateRadio({{QLatin1String(key), value}});
+    };
+    QCOMPARE(radio.pttOutput(), QStringLiteral("power"));
+    QVERIFY(change("ptt_output", QStringLiteral("mio"))); // an ADALM-Pluto has no such output
+    QCOMPARE(radio.pttOutput(), QStringLiteral("power"));
+    QVERIFY(!radio.pttCheckPossible());
+    QVERIFY(change("model", QStringLiteral("Pluto Plus")));
+    QCOMPARE(radio.pttOutput(), QStringLiteral("power")); // only once somebody says so
+    QVERIFY(change("ptt_output", QStringLiteral("mio")));
+    QVERIFY(radio.pttCheckPossible());
+    QCOMPARE(sent("ptt_output").asString(), std::string("mio"));
+    QVERIFY(!sent("simplex").asBool());
+    radio.altModem()->setSelfTest(true);
+    QVERIFY(change("simplex", true));
+    QVERIFY(radio.hearsNoOwnSignal());
+    QVERIFY(!radio.altModem()->selfTest()); // it could not hear itself
+    QVERIFY(sent("simplex").asBool());
+
+    // The check: half a second on the pin, in a thread of its own; no connection meanwhile.
+    struct Pin final : device::PttSwitch {
+        Pin(std::vector<bool>& l, bool b) : log(l), broken(b) {}
+        void set(bool on) override {
+            if (broken) {
+                throw device::DeviceError("Anmeldung gescheitert");
+            }
+            log.push_back(on);
+        }
+        std::optional<bool> keyedAtDevice() override { return std::nullopt; }
+        std::string describe() const override { return "Stift"; }
+        std::vector<bool>& log;
+        bool broken;
+    };
+    std::vector<bool> switched;
+    bool broken = false;
+    std::string host;
+    radio.setPttPinFor([&](const core::Config& config) {
+        host = config.mqttHost();
+        return std::make_unique<Pin>(switched, broken);
+    });
+    QVERIFY(change("address", QStringLiteral("ip:192.0.2.9")));
+    radio.checkPttOutput();
+    QVERIFY(radio.pttChecking());
+    radio.open();
+    QVERIFY(!radio.busy() && !radio.connected());
+    QVERIFY(!radio.addRadio());
+    QTRY_VERIFY(!radio.pttChecking());
+    QVERIFY(radio.pttCheckGood());
+    QCOMPARE(host, std::string("192.0.2.9"));
+    QCOMPARE(switched, (std::vector<bool>{true, false}));
+    broken = true;
+    radio.checkPttOutput();
+    QTRY_VERIFY(!radio.pttChecking());
+    QVERIFY(!radio.pttCheckGood());
+    QCOMPARE(radio.pttCheckText(), QStringLiteral("Anmeldung gescheitert"));
+
+    // The next start, a copy and a receiver.
+    {
+        app::Radio again(wire::Value::map(), {true, false, true});
+        again.useActiveRadio();
+        QVERIFY(again.hearsNoOwnSignal());
+        QCOMPARE(again.pttOutput(), QStringLiteral("mio"));
+        QVERIFY(again.copyRadio());
+        QVERIFY(again.hearsNoOwnSignal());
+        QVERIFY(again.removeRadio());
+    }
+    QVERIFY(change("receiver", true));
+    QCOMPARE(sent("ptt_output").asString(), std::string("power")); // nothing to key
+    QVERIFY(!sent("simplex").asBool());
+    QVERIFY(!radio.pttCheckPossible());
+    QVERIFY(change("receiver", false));
+    QCOMPARE(radio.pttOutput(), QStringLiteral("mio"));
+    QVERIFY(change("model", QStringLiteral("LibreSDR"))); // the pin is something else there
+    QCOMPARE(radio.pttOutput(), QStringLiteral("power"));
+    QVERIFY(radio.hearsNoOwnSignal());
+}
+
 // The page: New shows the fields, a typed value is taken over, Delete goes back.
 void TstApp::mainWindowRadioSelector() {
     if (!mainWindow_) {
@@ -362,6 +459,25 @@ void TstApp::mainWindowRadioSelector() {
         qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
                                                                  QStringLiteral("/settings_radio.png"));
     }
+    // Duplex or simplex, and the PTT output: a choice only with the Pluto Plus.
+    QVERIFY(item("radioTransmit")->isVisible());
+    QCOMPARE(item("radioDuplex")->width(), 267.0);
+    QVERIFY(!item("radioPttOutput")->isEnabled());
+    QVERIFY(!item("radioPttCheck")->isVisible());
+    QVERIFY(radio->updateRadio({{QStringLiteral("link"), QStringLiteral("ethernet")},
+                                {QStringLiteral("model"), QStringLiteral("Pluto Plus")}}));
+    QTRY_VERIFY(item("radioPttOutput")->isEnabled());
+    QMetaObject::invokeMethod(item("radioPttOutput"), "activated", Q_ARG(int, 1));
+    QCOMPARE(radio->pttOutput(), QStringLiteral("mio"));
+    QTRY_VERIFY(item("radioPttCheck")->isVisible());
+    QMetaObject::invokeMethod(item("radioDuplex"), "activated", Q_ARG(int, 1));
+    QVERIFY(radio->hearsNoOwnSignal());
+    QTRY_COMPARE(item("radioDuplex")->property("currentIndex").toInt(), 1);
+    if (!mainWindow_->shots.isEmpty()) {
+        QTest::qWait(300);
+        qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
+                                                                 QStringLiteral("/settings_radio_plus.png"));
+    }
     // An RTL-SDR stick: kind and connection are given, the Pluto's own is gone.
     QVERIFY(radio->updateRadio({{QStringLiteral("model"), QStringLiteral("RTL-SDR")}}));
     QTRY_VERIFY(!item("token")->isVisible());
@@ -369,7 +485,7 @@ void TstApp::mainWindowRadioSelector() {
     QCOMPARE(item("radioKind")->property("currentIndex").toInt(), 1);
     QVERIFY(!item("radioLink")->isEnabled());
     QCOMPARE(item("address")->property("text").toString(), QStringLiteral("rtl:0"));
-    for (const char* name : {"mode2r2tRow", "xoApply", "powerMaxField"}) {
+    for (const char* name : {"mode2r2tRow", "xoApply", "powerMaxField", "radioTransmit"}) {
         QTRY_VERIFY2(!item(name)->isVisible(), name);
     }
     QVERIFY(item("xoPpmField")->isVisible());

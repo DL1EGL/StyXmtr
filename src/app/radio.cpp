@@ -553,6 +553,9 @@ Radio::~Radio() {
     if (calibrator_.joinable()) {
         calibrator_.join();
     }
+    if (pttChecker_.joinable()) {
+        pttChecker_.join();
+    }
     if (diagnoser_.joinable()) {
         diagnoser_.join();
     }
@@ -681,7 +684,8 @@ core::RelayModule* moduleOf(std::vector<core::RelayModule>& modules, const std::
 // The USB relays (IO control) into the configuration - only if one is switched on.
 void applyPttRelay(Value& config, const std::vector<core::RelayModule>& modules) {
     if (std::any_of(modules.begin(), modules.end(), [](const core::RelayModule& module) { return module.enabled; })) {
-        config.set("ptt_output", Value::string("usbrelay"));
+        const bool pin = core::Config::fromDict(config).pttByMio();
+        config.set("ptt_output", Value::string(pin ? "mio+usbrelay" : "usbrelay"));
         config.set("ptt_relays", Value::string(core::formatRelayModules(modules)));
     }
 }
@@ -1824,6 +1828,10 @@ void Radio::open() {
     if (busy_ || connected_) {
         return;
     }
+    if (pttChecking_) {
+        setError(QStringLiteral("Der PTT-Ausgang wird gerade geprüft. Gleich noch einmal verbinden."));
+        return;
+    }
     if (!registration_.value(QStringLiteral("usable"), true).toBool()) {
         // Without a valid registration (or after the beta has expired) the device stays closed.
         setError(QStringLiteral("StyXmtr ist nicht registriert - siehe Startfenster."));
@@ -1850,6 +1858,7 @@ void Radio::open() {
             applySampleRate(config, sampleRateHz());
             applyStation(config); // LNB and calibration from the settings
             warnCalibrationRate(config);
+            applyTransmitter(config);
             applyPttRelay(config, storedRelays()); // IO control: the modules at this PC
             if (textOf(config.get("uri")).isEmpty()) {
                 config.set("uri", Value::string("synth:"));
@@ -1875,6 +1884,7 @@ void Radio::open() {
             applyTxBuffer(config, txBufferMs());
             applySampleRate(config, sampleRateHz());
             applyStation(config); // LNB and calibration from the settings
+            applyTransmitter(config);
             applyPttRelay(config, storedRelays(true)); // the service keys the modules at its computer
             client_ = std::make_unique<RemoteRig>(remoteAddress_.toStdString(), token_.toStdString(), config, sink,
                                                   mayTransmit());
@@ -1944,6 +1954,10 @@ void Radio::opened(const QString& error) {
     restoreRig();
     restoreScope();
     refresh(); // sets the data path for the remembered mode
+    if (remote != nullptr && hearsNoOwnSignal() && !remote->has("simplex")) {
+        setError(QStringLiteral("Die StyXmtr-Bridge ist älter und kennt kein Simplex: Der Empfang läuft beim Senden "
+                                "weiter. Bitte dort StyXmtr aktualisieren."));
+    }
     meterTimer_.start();
     updateViewTimer();
 }

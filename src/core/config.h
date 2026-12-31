@@ -45,6 +45,9 @@ public:
     std::string uri() const;
     double clampedTxPowerDbm() const;
     std::string mqttHost() const;
+    // What ptt_output switches besides the firmware of the Pluto.
+    bool pttByMio() const;
+    bool pttByRelays() const;
     std::string redactedUri() const;
 
     double effectiveRxLoHz(double beaconOffsetHz = 0.0, std::optional<double> rateHz = {}) const;

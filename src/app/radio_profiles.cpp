@@ -64,6 +64,10 @@ bool RadioProfiles::isStick(const QString& model) {
     return model == kStickModel;
 }
 
+bool RadioProfiles::hasMioPtt(const QString& model) {
+    return model == QLatin1String("Pluto Plus");
+}
+
 double RadioProfiles::lowestMhz(const QString& model) {
     return isStick(model) ? kStickLowMhz : kLowMhz;
 }
@@ -123,6 +127,8 @@ void RadioProfiles::load(QSettings& settings) {
         radio.link = id == kSynthId ? RadioProfile::Link::Synth : linkFromKey(read("link").toString());
         radio.lowMhz = read("low_mhz").toDouble();
         radio.highMhz = read("high_mhz").toDouble();
+        radio.simplex = read("simplex").toBool();
+        radio.pttOutput = read("ptt_output").toString();
         if (!models().contains(radio.model)) {
             radio.model = models().first();
         }
@@ -249,6 +255,8 @@ void RadioProfiles::write(QSettings& settings, const RadioProfile& radio) const 
     put("link", linkKey(radio.link));
     put("low_mhz", radio.lowMhz);
     put("high_mhz", radio.highMhz);
+    put("simplex", radio.simplex);
+    put("ptt_output", radio.pttOutput);
 }
 
 void RadioProfiles::writeList(QSettings& settings) const {
@@ -297,6 +305,7 @@ QString RadioProfiles::add(QSettings& settings) {
     radio.model = models().first();
     radio.lowMhz = kLowMhz;
     radio.highMhz = kHighMhz;
+    radio.pttOutput = QStringLiteral("power");
     settings.remove(QStringLiteral("radios/%1").arg(radio.id));
     all_.append(radio);
     write(settings, radio);
@@ -317,6 +326,9 @@ void RadioProfiles::setModel(QSettings& settings, const QString& model) {
     RadioProfile radio = active();
     const bool stick = isStick(model);
     const bool otherKind = stick != isStick(radio.model);
+    if (hasMioPtt(radio.model) && !hasMioPtt(model)) {
+        radio.pttOutput = QStringLiteral("power"); // the pin is something else there
+    }
     radio.model = model;
     if (otherKind) {
         if (stick) {

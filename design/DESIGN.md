@@ -568,6 +568,14 @@ The band selection of every radio only offers bands inside its „Frequenzbereic
 
 **RTL-SDR stick** (model „RTL-SDR“; `activeRadio.stick`): always a receiver on USB, so „Art“ and „Anschlussart“ are **disabled** and show „Empfänger“ and „USB“. The group „Pluto“ is headed „RTL-SDR“ and has neither „2R2T-Modus“ nor the CheckBox „Beim Verbinden anwenden“ (the correction is always written); the sample rates end at 2.304 MS/s. The explanations and the warnings about the link speak of the stick instead of the Pluto.
 
+### 4.12 Mode and PTT output of the radio
+
+Settings > TRX-Steuerung, a HintRow of its own below the fields of the radio (`radioTransmit`), the same label and field widths. Hidden with a receiver and with the simulated transponder. Changed like the other fields only while disconnected.
+
+- **„Betriebsart“**: ComboBox `Duplex`, `Simplex` (both untranslated). In simplex the waterfall and the S-meter stand still while transmitting, exactly as on the direct bands, and „Selbsttest“ in HamDRM and ALT-Modem is **disabled**.
+- **„PTT-Ausgang“**: ComboBox „Firmware“, `MIO0 (Pluto Plus)`; **disabled** on „Firmware“ with every model but the Pluto Plus. A GPO set in the configuration file shows as `GPO`.
+- **„PTT prüfen“**: Button (K1) in the field column, only with MIO0 and without the StyXmtr-Bridge. To its right „prüft“ (`dim`), then „in Ordnung“ (`good`); an error is the warning of the HintRow (`warn`). Connect waits until the check is over.
+
 ---
 
 ## 5. Component catalog

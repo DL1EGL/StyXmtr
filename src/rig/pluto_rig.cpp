@@ -105,7 +105,7 @@ const std::vector<std::string> kMethods = {
     "iq_stream_close",
 };
 const std::vector<std::string> kAttrs = {"allow_tx", "beacon_downlink_hz", "beacon_locked",   "beacon_offset_hz",
-                                         "describe", "level_dbfs",         "tx_audio_pending"};
+                                         "describe", "level_dbfs",         "simplex",         "tx_audio_pending"};
 // What the chain can compute here.
 const std::vector<std::string> kModes = {"USB",    "LSB", "CW", "CW-R", "USB-D", "LSB-D", "CW-D",
                                          "CW-R-D", "AM",  "FM", "RADE", "RADE2", "WFM"};
@@ -748,13 +748,15 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
         iqIndex_ += std::int64_t(block.size());
         // A direct band is simplex: while transmitting the receiver hears
         // only its own signal. The chain then rests, the same amount of
-        // silence goes out, and the waterfall stands still.
+        // silence goes out, and the waterfall stands still. A radio set to simplex
+        // does the same on QO-100; there the beacon is still followed, it also
+        // holds the transmit frequency.
         // The chain rests instead of receiving zeros: on zeros its AGC turns
         // all the way up, and after release the reception came back too loud.
         // After release it keeps resting until the TX buffers are out and the
         // receive blocks from the transmit time have passed; otherwise one's own
         // signal briefly echoed, with Tune as a tone.
-        simplexTx = direct_.has_value() && (txOn_ || simplexHolding());
+        simplexTx = deafWhileTransmitting() && (txOn_ || simplexHolding());
         if (simplexTx) {
             simplexAudioRest_ += double(block.size()) * kAudioRateHz / rateHz_;
             const auto samples = static_cast<std::size_t>(simplexAudioRest_);
@@ -2460,6 +2462,9 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
 Value PlutoRig::get(const std::string& name) {
     if (name == "allow_tx") {
         return Value::boolean(allowTx_);
+    }
+    if (name == "simplex") {
+        return Value::boolean(config_.flag("simplex"));
     }
     if (name == "describe") {
         return Value::string(describe_);

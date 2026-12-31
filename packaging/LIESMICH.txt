@@ -13,6 +13,14 @@ Was Sie vorher brauchen
 * Raspberry Pi: das Paket libiio0 (install.sh installiert es mit).
 * macOS (ab 13.3, Apple-Chip): nichts. libiio steckt schon in StyXmtr.app.
 
+Endstufe am Pluto Plus
+----------------------
+
+* Der Pluto Plus kann die Endstufe über seinen Optokoppler tasten. Wählen Sie
+  unter Einstellungen > TRX-Steuerung beim PTT-Ausgang „MIO0 (Pluto Plus)“.
+  StyXmtr braucht dafür einen SSH-Schlüssel, wie Sie ihn einrichten, steht im
+  Handbuch in Abschnitt 3.1.
+
 RTL-SDR-Stick als Empfänger
 ---------------------------
 

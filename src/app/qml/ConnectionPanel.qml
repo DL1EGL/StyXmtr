@@ -21,7 +21,7 @@ ColumnLayout {
     readonly property bool bridge: current.link === "bridge"
     readonly property bool stick: !!current.stick // RTL-SDR: always a receiver on USB
     // The device is described while it is closed.
-    readonly property bool editable: !radio.connected && !radio.busy
+    readonly property bool editable: !radio.connected && !radio.busy && !radio.pttChecking
     // Another radio is in use now: the controls of the page show other values.
     signal radioSwitched()
 
@@ -226,6 +226,67 @@ ColumnLayout {
             }
         }
     }
+    HintRow {
+        objectName: "radioTransmit"
+        visible: !panel.simulated && !panel.radio.receiveOnly
+        leftWidth: panel.columnWidth
+        hint: qsTr("Duplex: Sie hören sich beim Senden über den Satelliten selbst. Simplex: Beim Senden schweigt der Empfang, Wasserfall und S-Meter stehen still, auch die Memory-Receiver. Auf den direkten Bändern gilt immer Simplex. Das Gerät selbst läuft weiter in beiden Richtungen, eine Antennenumschaltung ersetzt Simplex also nicht. Selbsttest und TX-Abgleich brauchen Duplex.")
+              + "\n\n" + qsTr("PTT-Ausgang: Mit „Firmware“ schaltet der Pluto seinen Ausgang selbst. „MIO0“ schaltet den Optokoppler des Pluto Plus über SSH. Dafür braucht der Rechner am Pluto den Schlüssel ~/.ssh/pluto_ecdsa, bei der StyXmtr-Bridge also der Pi. Kommt keine Verbindung zustande, sendet StyXmtr nicht. USB-Relais stehen unter IO-Steuerung und schalten zusätzlich.")
+        warning: panel.radio.pttCheckPossible && !panel.radio.pttChecking ? panel.radio.pttCheckText : ""
+        GridLayout {
+            columns: 2
+            columnSpacing: 5
+            rowSpacing: 6
+            Caption { text: qsTr("Betriebsart") }
+            ComboBox {
+                objectName: "radioDuplex"
+                Layout.preferredWidth: panel.fieldWidth
+                enabled: panel.editable
+                model: ["Duplex", "Simplex"]
+                currentIndex: panel.current.simplex ? 1 : 0
+                onActivated: index => panel.radio.updateRadio({ simplex: index === 1 })
+            }
+            Caption { text: qsTr("PTT-Ausgang") }
+            // Only the Pluto Plus has a choice. A GPO comes from the configuration file.
+            ComboBox {
+                objectName: "radioPttOutput"
+                Layout.preferredWidth: panel.fieldWidth
+                readonly property bool byGpo: panel.current.ptt_output === "gpo"
+                readonly property bool byPin: String(panel.current.ptt_output).startsWith("mio")
+                enabled: panel.editable && (panel.current.mio || byGpo || byPin)
+                model: byGpo ? [qsTr("Firmware"), "MIO0 (Pluto Plus)", "GPO"] : [qsTr("Firmware"), "MIO0 (Pluto Plus)"]
+                currentIndex: byGpo ? 2 : byPin ? 1 : 0
+                onActivated: index => {
+                    if (index < 2)
+                        panel.radio.updateRadio({ ptt_output: index === 1 ? "mio" : "power" })
+                }
+            }
+            Item { visible: panel.radio.pttCheckPossible; Layout.preferredWidth: panel.labelWidth }
+            RowLayout {
+                visible: panel.radio.pttCheckPossible
+                spacing: 12
+                Button {
+                    objectName: "radioPttCheck"
+                    text: qsTr("PTT prüfen")
+                    enabled: panel.editable
+                    onClicked: {
+                        panel.commit()
+                        panel.radio.checkPttOutput()
+                    }
+                    HoverHandler { id: checkHover }
+                    ToolTip.visible: checkHover.hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Zieht den PTT-Ausgang eine halbe Sekunde an, ohne HF. Eine angeschlossene Endstufe schaltet dabei auf Senden. Geht nur ohne Verbindung.")
+                }
+                Label {
+                    objectName: "radioPttState"
+                    color: panel.radio.pttCheckGood ? Theme.good : Theme.dim
+                    font.pixelSize: 12
+                    text: panel.radio.pttChecking ? qsTr("prüft") : panel.radio.pttCheckGood ? qsTr("in Ordnung") : ""
+                }
+            }
+        }
+    }
     // Connect on the left, address and state to its right. Like Connect/Disconnect
     // in the status bar: while connected the button reads "Trennen" and closes the
     // connection, otherwise it opens the radio in use. As wide as the wider
@@ -242,7 +303,7 @@ ColumnLayout {
             highlighted: true
             implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                                     Math.ceil(Math.max(connectMetrics.advanceWidth, disconnectMetrics.advanceWidth)) + leftPadding + rightPadding)
-            enabled: !panel.radio.busy
+            enabled: !panel.radio.busy && !panel.radio.pttChecking
             TextMetrics { id: connectMetrics; font: connectButton.font; text: qsTr("Verbinden") }
             TextMetrics { id: disconnectMetrics; font: connectButton.font; text: qsTr("Trennen") }
             onClicked: {

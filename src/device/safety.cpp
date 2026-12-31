@@ -8,6 +8,7 @@
 #include "core/bands.h"
 #include "core/qo100.h"
 #include "core/xo_clock.h"
+#include "device/joint_ptt.h"
 #include "device/mio.h"
 #include "core/relay_channels.h"
 #include "device/hid_relay.h"
@@ -163,9 +164,11 @@ std::string GpoPtt::describe() const {
 TxGuard::TxGuard(Backend& backend, core::Config config, std::function<double()> powerDbm,
                  std::shared_ptr<PttSwitch> pttSwitch)
     : backend_(backend), config_(std::move(config)), powerDbm_(std::move(powerDbm)), gpo_(std::move(pttSwitch)),
-      ownSwitch_(gpo_ == nullptr) {
-    if (ownSwitch_) {
+      ownSwitch_(gpo_ == nullptr || config_.pttByMio()) {
+    if (gpo_ == nullptr) {
         gpo_ = pttSwitchFor(backend_, config_);
+    } else if (config_.pttByMio()) {
+        gpo_ = std::make_shared<JointPtt>(std::move(gpo_), true, mioSwitchFor(config_));
     }
     // StyXmtr's PTT timer (Settings > TRX-Steuerung) replaces watchdog_s; 0 switches
     // the time limit off. Without it (styxmtr-service for LogRunner) watchdog_s applies.
@@ -201,16 +204,25 @@ std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& co
         return std::make_unique<GpoPtt>(backend, static_cast<int>(config.integer("ptt_gpo_pin")),
                                         config.flag("ptt_gpo_active_high"));
     }
-    if (output == "mio") {
-        MioOptions options;
-        options.host = config.mqttHost();
-        options.pin = static_cast<int>(config.integer("ptt_mio_pin"));
-        options.activeHigh = config.flag("ptt_mio_active_high");
-        options.user = config.text("ptt_ssh_user");
-        options.key = config.text("ptt_ssh_key");
-        return std::make_unique<MioPtt>(options);
+    std::unique_ptr<PttSwitch> relays = relaySwitchFor(config);
+    if (!config.pttByMio()) {
+        return relays;
     }
-    return relaySwitchFor(config);
+    std::unique_ptr<PttSwitch> pin = mioSwitchFor(config);
+    if (!relays) {
+        return pin;
+    }
+    return std::make_unique<JointPtt>(std::move(relays), false, std::move(pin));
+}
+
+std::unique_ptr<PttSwitch> mioSwitchFor(const core::Config& config) {
+    MioOptions options;
+    options.host = config.mqttHost();
+    options.pin = static_cast<int>(config.integer("ptt_mio_pin"));
+    options.activeHigh = config.flag("ptt_mio_active_high");
+    options.user = config.text("ptt_ssh_user");
+    options.key = config.text("ptt_ssh_key");
+    return std::make_unique<MioPtt>(options);
 }
 
 namespace {
@@ -229,7 +241,7 @@ bool hasRelayProvider() {
 }
 
 std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config) {
-    if (config.text("ptt_output") != "usbrelay") {
+    if (!config.pttByRelays()) {
         return nullptr;
     }
     const auto modules = core::parseRelayModules(config.text("ptt_relays"));

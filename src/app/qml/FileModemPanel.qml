@@ -16,6 +16,7 @@ ColumnLayout {
     required property var modem
     // On a receiver only what arrives: the picture and the messages.
     property bool receiveOnly: false
+    property bool simplex: false // the own transmission is not received
     // -- What the two do differently ---------------------------------------------
     required property string prefix    // of the object names
     required property Component choices // column 1: how to send
@@ -430,6 +431,7 @@ ColumnLayout {
                         objectName: root.prefix + "SelfTest"
                         label: qsTr("Selbsttest")
                         labelWidth: labelImplicitWidth
+                        available: !root.simplex
                         value: root.modem.selfTest
                         onToggled: on => root.modem.selfTest = on
                         HoverHandler { id: selfTestHover }

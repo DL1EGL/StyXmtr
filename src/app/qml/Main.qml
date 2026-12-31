@@ -959,8 +959,8 @@ ApplicationWindow {
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly; stick: window.stick } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
     Component { id: cwComp; CwPanel { reader: window.radio.cwReader } }
-    Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; receiveOnly: window.receiveOnly; pictureWindow: hamdrmWindow } }
-    Component { id: altComp; AltModemPanel { modem: window.radio.altModem; receiveOnly: window.receiveOnly; pictureWindow: altWindow } }
+    Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; receiveOnly: window.receiveOnly; simplex: window.radio.hearsNoOwnSignal; pictureWindow: hamdrmWindow } }
+    Component { id: altComp; AltModemPanel { modem: window.radio.altModem; receiveOnly: window.receiveOnly; simplex: window.radio.hearsNoOwnSignal; pictureWindow: altWindow } }
     // A tab of Gerät bedienen as an area of its own.
     Component {
         id: rigTabComp
@@ -3395,6 +3395,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         modem: window.radio.hamdrm
                         receiveOnly: window.receiveOnly
+                        simplex: window.radio.hearsNoOwnSignal
                         pictureWindow: hamdrmWindow
                     }
                 }
@@ -3413,6 +3414,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         modem: window.radio.altModem
                         receiveOnly: window.receiveOnly
+                        simplex: window.radio.hearsNoOwnSignal
                         pictureWindow: altWindow
                     }
                 }

@@ -272,7 +272,10 @@ private:
     std::pair<double, double> tbwEdges(const std::string& tbw) const;
     double txPowerDbmNow();
     double txPowerFloorDbm() const;
-    // Simplex: how long reception stays paused after release; under mutex_.
+    // Simplex: nothing is received while transmitting. Always so on a direct band, on
+    // QO-100 as the radio is set (simplex); under mutex_.
+    bool deafWhileTransmitting() const { return direct_.has_value() || config_.flag("simplex"); }
+    // How long reception stays paused after release; under mutex_.
     double simplexTailS() const;
     bool simplexHolding() const;
     wire::Value txMeter();

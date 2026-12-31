@@ -70,6 +70,7 @@
  "ptt_lead_s": 0.05,
  "ptt_tail_s": 0.05,
  "ptt_output": "power",
+ "simplex": false,
  "ptt_gpo_pin": 0,
  "ptt_gpo_active_high": true,
  "ptt_mio_pin": 0,

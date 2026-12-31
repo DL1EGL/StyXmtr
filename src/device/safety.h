@@ -71,9 +71,9 @@ class TxGuard {
 public:
     // `powerDbm`: where the power for keying comes from (front panel
     // control); if not given, tx_power_dbm. It is capped here.
-    // `pttSwitch`: the PTT output if someone else already holds it (the rig: a USB
-    // relay may also follow the connection); it is then not closed here. Otherwise the
-    // guard opens the configured one itself.
+    // `pttSwitch`: the USB relays if someone else already holds them (the rig: one may
+    // also follow the connection); they are then not closed here. Everything else that
+    // is configured the guard opens itself.
     TxGuard(Backend& backend, core::Config config, std::function<double()> powerDbm = {},
             std::shared_ptr<PttSwitch> pttSwitch = {});
     ~TxGuard(); // silent and TX guard off
@@ -120,7 +120,7 @@ private:
     const core::Config config_;
     std::function<double()> powerDbm_;
     std::shared_ptr<PttSwitch> gpo_;
-    const bool ownSwitch_; // close it at the end
+    const bool ownSwitch_; // close it at the end; a JointPtt leaves borrowed relays open
     std::recursive_mutex mutex_;
     std::atomic<bool> keyed_{false};
     std::atomic<bool> leading_{false}; // the PTT switch is in its lead time, power not read yet
@@ -153,8 +153,10 @@ void setRelayProvider(RelayProvider provider);
 bool hasRelayProvider(); // the app's relay_hub: it also switches the GPOs
 // The same from the configuration; nullptr if ptt_output is something else.
 std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config);
-// The dedicated PTT pin according to the configuration; nullptr if the
-// firmware keys by the power level (ptt_output = "power").
+// The MIO pin of the Pluto Plus as configured. It connects when it is first switched.
+std::unique_ptr<PttSwitch> mioSwitchFor(const core::Config& config);
+// The dedicated PTT output according to the configuration; nullptr if the
+// firmware keys by itself (ptt_output = "power").
 std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& config);
 
 // Records the TX state as found, before it is changed.

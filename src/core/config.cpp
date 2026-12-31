@@ -29,7 +29,7 @@ constexpr double kTxBufferMsMax = 500.0;
 constexpr double kTxFeedReserveMsMin = 0.0;
 constexpr double kTxFeedReserveMsMax = 500.0;
 constexpr std::int64_t kTxBlockSamplesChoices[] = {8192, 16384, 32768, 65536};
-const char* const kPttOutputs[] = {"power", "gpo", "mio", "usbrelay"};
+const char* const kPttOutputs[] = {"power", "gpo", "mio", "usbrelay", "mio+usbrelay"};
 const char* const kKnownUriSchemes[] = {"ip:", "usb:", "local:", "serial:", "fake:", "replay:", "synth:"};
 constexpr double kBeaconPllMinHz = 5.0;
 constexpr double kBeaconPllMaxHz = 300.0;
@@ -282,12 +282,23 @@ std::vector<std::string> Config::problemsPtt() const {
     return out;
 }
 
+bool Config::pttByMio() const {
+    const std::string output = text("ptt_output");
+    return output == "mio" || output == "mio+usbrelay";
+}
+
+bool Config::pttByRelays() const {
+    const std::string output = text("ptt_output");
+    return output == "usbrelay" || output == "mio+usbrelay";
+}
+
 std::vector<std::string> Config::problemsPttOutput() const {
     std::vector<std::string> out;
     const std::string output = text("ptt_output");
     if (std::none_of(std::begin(kPttOutputs), std::end(kPttOutputs),
                      [&](const char* known) { return output == known; })) {
-        out.push_back("ptt_output " + repr("ptt_output") + " gibt es nicht. Erlaubt: power, gpo, mio, usbrelay");
+        out.push_back("ptt_output " + repr("ptt_output") +
+                      " gibt es nicht. Erlaubt: power, gpo, mio, usbrelay, mio+usbrelay");
     }
     const std::int64_t gpo = integer("ptt_gpo_pin");
     if (gpo < 0 || gpo > 3) {
@@ -302,11 +313,11 @@ std::vector<std::string> Config::problemsPttOutput() const {
         out.push_back("ptt_relays " + repr("ptt_relays") +
                       " ist ungültig. Je Modul ch340:<Port> oder tiny45:<Seriennummer>, dann je Relais (1 bis 8) ein "
                       "Eintrag: ptt:30 bis ptt:2000 oder connect:0 bis connect:60000, durch Leerzeichen getrennt");
-    } else if (output == "usbrelay" &&
+    } else if (pttByRelays() &&
                std::none_of(relays->begin(), relays->end(), [](const RelayModule& module) { return module.enabled; })) {
         out.emplace_back("ptt_output 'usbrelay' braucht ein eingeschaltetes Modul in ptt_relays");
     }
-    if (output == "mio" && mqttHost().empty()) {
+    if (pttByMio() && mqttHost().empty()) {
         out.emplace_back("ptt_output 'mio' braucht eine Netzadresse (uri = ip:...) für SSH");
     }
     return out;

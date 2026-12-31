@@ -23,6 +23,7 @@
 #include "device/backend.h"
 #include "device/cwkeyer.h"
 #include "device/foot_switch.h"
+#include "device/joint_ptt.h"
 #include "device/mio.h"
 #include "device/mqtt.h"
 #include "device/serial_lines.h"
@@ -261,6 +262,72 @@ class TestPtt : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
+    // The MIO pin and the USB relays together: relays first, pin last, and back.
+    void stift_und_relais_gemeinsam() {
+        struct Part final : device::PttSwitch {
+            Part(std::string n, std::vector<std::string>& l) : name(std::move(n)), log(l) {}
+            void set(bool on) override {
+                log.push_back(name + (on ? "1" : "0"));
+                if (on && broken) {
+                    throw device::DeviceError("klemmt");
+                }
+                keyed = on;
+            }
+            std::optional<bool> keyedAtDevice() override { return keyed; }
+            std::string describe() const override { return name; }
+            void close() override { log.push_back(name + "zu"); }
+            std::string name;
+            std::vector<std::string>& log;
+            bool broken = false;
+            bool keyed = false;
+        };
+        using Log = std::vector<std::string>;
+        Log log;
+        auto relays = std::make_shared<Part>("R", log);
+        auto pinPart = std::make_unique<Part>("M", log);
+        Part* pin = pinPart.get();
+        {
+            device::JointPtt both(relays, true, std::move(pinPart));
+            QVERIFY(both.key({}));
+            QCOMPARE(log, (Log{"R1", "M1"}));
+            QCOMPARE(both.keyedAtDevice(), std::optional<bool>(true));
+            log.clear();
+            both.set(false);
+            QCOMPARE(log, (Log{"M0", "R0"}));
+            QCOMPARE(both.keyedAtDevice(), std::optional<bool>(false));
+            // The pin does not answer: no transmission, and no relay stays pulled in.
+            log.clear();
+            pin->broken = true;
+            QVERIFY_THROWS_EXCEPTION(device::DeviceError, both.set(true));
+            QCOMPARE(log, (Log{"R1", "M1", "M0", "R0"}));
+            QVERIFY(!relays->keyed);
+            // Released while the pin was being switched.
+            pin->broken = false;
+            QVERIFY(!both.key([] { return false; }));
+            QVERIFY(!relays->keyed && !pin->keyed);
+            log.clear();
+        }
+        QCOMPARE(log, (Log{"Mzu"})); // borrowed relays stay open
+    }
+
+    void ptt_ausgang_nach_der_konfiguration() {
+        Value data = Value::map();
+        data.set("uri", Value::string("ip:192.168.2.1"));
+        data.set("ptt_relays", Value::string("ch340:COM251 ptt:30"));
+        const auto config = [&](const char* output) {
+            data.set("ptt_output", Value::string(output));
+            return core::Config::fromDict(data);
+        };
+        QVERIFY(!config("power").pttByMio() && !config("power").pttByRelays());
+        QVERIFY(config("mio").pttByMio() && !config("mio").pttByRelays());
+        QVERIFY(!config("usbrelay").pttByMio() && config("usbrelay").pttByRelays());
+        QVERIFY(config("mio+usbrelay").pttByMio() && config("mio+usbrelay").pttByRelays());
+        QVERIFY(config("mio+usbrelay").problemsPttOutput().empty());
+        data.set("uri", Value::string("usb:1.2.5")); // SSH needs an address in the network
+        QCOMPARE(config("mio+usbrelay").problemsPttOutput().size(), std::size_t(1));
+        QVERIFY(config("power").problemsPttOutput().empty());
+    }
+
     void initTestCase() { Q_INIT_RESOURCE(core_resources); }
 
     void rufzeichen_wie_in_python() {

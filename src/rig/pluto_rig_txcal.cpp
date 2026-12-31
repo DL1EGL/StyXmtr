@@ -270,6 +270,10 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
         if (direct_) {
             throw refused("Der TX-Abgleich geht nur auf QO-100, nicht auf einem direkten Band.");
         }
+        if (deafWhileTransmitting()) {
+            throw refused("Der TX-Abgleich hört das eigene Signal mit und braucht deshalb Duplex "
+                          "(Einstellungen > TRX-Steuerung, Betriebsart).");
+        }
         if (!beaconCorrection_) {
             throw refused("Der TX-Abgleich braucht die Bakenkorrektur, sonst misst er die Drift des LNB mit. "
                           "Sie lässt sich unter Einstellungen > TRX-Steuerung einschalten.");

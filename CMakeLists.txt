@@ -241,6 +241,7 @@ add_library(styxmtr_device STATIC
     src/device/startup.cpp
     src/device/iio_backend.cpp
     src/device/mio.cpp
+    src/device/joint_ptt.cpp
     src/device/relay_switch.cpp
     src/device/relay_hub.cpp
     src/device/usb_relay.cpp

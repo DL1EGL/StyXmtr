@@ -52,6 +52,7 @@ class Server;
 #include "app/transmit.h"
 #include "core/relay_channels.h"
 #include "device/relay_hub.h"
+#include "device/safety.h"
 #include "app/iq_recorder.h"
 #include "app/alt_modem.h"
 #include "app/aux_cables.h"
@@ -92,6 +93,13 @@ class Radio : public QObject {
     // The radio in use is a receiver: the user interface shows nothing for transmitting.
     // Not with --no-tx, there it stays visible and locked.
     Q_PROPERTY(bool receiveOnly READ receiveOnly NOTIFY radiosChanged)
+    Q_PROPERTY(bool hearsNoOwnSignal READ hearsNoOwnSignal NOTIFY radiosChanged)
+    // The check of the PTT pin (Pluto Plus): possible as the radio is set, running, and
+    // how the last one ended (neither good nor a text: none yet).
+    Q_PROPERTY(bool pttCheckPossible READ pttCheckPossible NOTIFY radiosChanged)
+    Q_PROPERTY(bool pttChecking READ pttChecking NOTIFY pttCheckChanged)
+    Q_PROPERTY(bool pttCheckGood READ pttCheckGood NOTIFY pttCheckChanged)
+    Q_PROPERTY(QString pttCheckText READ pttCheckText NOTIFY pttCheckChanged)
     Q_PROPERTY(QStringList radioModels READ radioModels CONSTANT)
 
     Q_PROPERTY(double frequencyHz READ frequencyHz NOTIFY stateChanged)
@@ -341,6 +349,19 @@ public:
     // low_mhz, high_mhz; what is missing stays. Everything but the name and the model
     // only without a connection.
     Q_INVOKABLE bool updateRadio(const QVariantMap& change);
+    // What keys the amplifier, see RadioProfile::pttOutput; here also "gpo" from the
+    // configuration file.
+    QString pttOutput() const;
+    // A radio set to simplex hears nothing of its own transmission, also on QO-100.
+    bool hearsNoOwnSignal() const { return targetFromRadio_ && profiles_.active().simplex && !receiveOnly(); }
+    Q_INVOKABLE void checkPttOutput();
+    bool pttChecking() const { return pttChecking_; }
+    bool pttCheckGood() const { return pttCheckGood_; }
+    QString pttCheckText() const { return pttCheckText_; } // the error
+    bool pttCheckPossible() const;
+    using PttPinFor = std::function<std::unique_ptr<device::PttSwitch>(const core::Config&)>;
+    void setPttPinFor(PttPinFor pinFor) { pttPinFor_ = std::move(pinFor); } // for the tests
+    void applyTransmitter(wire::Value& config) const;
     double frequencyHz() const { return frequencyHz_; }
     double txFrequencyHz() const { return txFrequencyHz_; }
     QString mode() const { return mode_; }
@@ -684,6 +705,7 @@ Q_SIGNALS:
     void auxListeningChanged();
     void targetChanged();
     void radiosChanged();
+    void pttCheckChanged();
     void busyChanged();
     void errorTextChanged();
     void stateChanged();
@@ -817,7 +839,13 @@ private:
     bool mayTransmit() const { return options_.allowTx && !receiveOnly(); }
     bool radioMayChange();
     void beforeRadioChange();
+    void forgetPttCheck();
     void radioWasChanged();
+    std::thread pttChecker_;
+    bool pttChecking_ = false;
+    bool pttCheckGood_ = false;
+    QString pttCheckText_;
+    PttPinFor pttPinFor_ = device::mioSwitchFor;
     std::thread calibrator_;
     bool calibrating_ = false;
     QString calibrationProgress_;

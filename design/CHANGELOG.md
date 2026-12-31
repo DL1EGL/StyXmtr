@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Betriebsart und PTT-Ausgang des Radios
+
+- **Was**: In TRX-Steuerung steht unter den Feldern des Radios eine zweite HintRow mit „Betriebsart“ (Duplex, Simplex) und „PTT-Ausgang“ (Firmware, MIO0), dazu der Knopf „PTT prüfen“ mit dem Ergebnis daneben (4.12). Im Simplex ist „Selbsttest“ in HamDRM und ALT-Modem ausgegraut. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: Simplex und Duplex je Radio wählen, und der PTT-Ausgang des Pluto Plus stand bisher nur in der Konfigurationsdatei.
+
 ## 30.12.2026: RTL-SDR-Stick als Modell in der Radio-Auswahl
 
 - **Was**: „Modell“ kennt neu „RTL-SDR“. Dann sind „Art“ und „Anschlussart“ ausgegraut (Empfänger, USB), die Gruppe „Pluto“ heißt „RTL-SDR“, „2R2T-Modus“ und „Beim Verbinden anwenden“ fehlen, und Erklärungen und Warnungen sprechen vom Stick (4.11). „Modell“ lässt sich wie die übrigen Felder nur getrennt ändern. Die Statuszeile des RigMirror sagt „kein Radio verbunden“ statt „kein Pluto verbunden“. Kein neues Token, keine neue Komponente.

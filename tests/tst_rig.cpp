@@ -1116,7 +1116,7 @@ private Q_SLOTS:
         QVERIFY2(status.get("snr_db").asDouble() > 10.0, std::to_string(status.get("snr_db").asDouble()).c_str());
         QCOMPARE(std::round(status.get("snr_db").asDouble() * 10.0) / 10.0, status.get("snr_db").asDouble());
         QVERIFY(status.get("pll").asBool());
-        QVERIFY(f.rig->get("beacon_locked").asBool());
+        QVERIFY(call(*f.rig, "beacon_status").get("locked").asBool());
         QCOMPARE(f.rig->get("beacon_downlink_hz").asDouble(), qo100::beaconMiddle().downlinkHz);
 
         // The loop locks behind the measurement, the gliding brings the
@@ -3922,14 +3922,27 @@ private Q_SLOTS:
         }
     }
 
-    // Simplex on the direct bands: while transmitting
+    // Simplex on the direct bands, and on QO-100 with a radio set to it: while transmitting
     // reception is muted and the waterfall stands still; afterwards both continue.
+    void simplexStummUndWasserfallSteht_data() {
+        QTest::addColumn<bool>("qo100");
+        QTest::newRow("2 m") << false;
+        QTest::newRow("QO-100") << true;
+    }
     void simplexStummUndWasserfallSteht() {
-        Fixture f(45.0, 0.0, true);
+        QFETCH(const bool, qo100);
+        Fixture f(45.0, 0.0, true, 0.0, {{"simplex", qo100 ? 1.0 : 0.0}});
         call(*f.rig, "open");
-        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(145'500'000))});
+        QCOMPARE(f.rig->get("simplex").asBool(), qo100);
+        if (qo100) {
+            QTRY_VERIFY_WITH_TIMEOUT(call(*f.rig, "beacon_status").get("locked").asBool(), 15000);
+        } else {
+            call(*f.rig, "set_frequency", {Value::integer(std::int64_t(145'500'000))});
+        }
         call(*f.rig, "set_rig_mode", {Value::string("USB")});
-        call(*f.rig, "set_rig_mode", {Value::string("CW")});
+        if (!qo100) { // there CW has no PTT
+            call(*f.rig, "set_rig_mode", {Value::string("CW")});
+        }
         auto audio = f.rig->openAudio(16'000);
         listen(*audio, 3.5); // AGC and noise estimate (3 s) settled
         const double before = rms(listen(*audio, 0.5));
@@ -3945,6 +3958,9 @@ private Q_SLOTS:
         const double during = rms(listen(*audio, 0.5));
         QCOMPARE(int(f.sweeps), held);
         QVERIFY2(during < before / 100.0, (std::to_string(during) + " / " + std::to_string(before)).c_str());
+        if (qo100) { // the beacon still holds the frequency
+            QVERIFY(call(*f.rig, "beacon_status").get("locked").asBool());
+        }
 
         call(*f.rig, "set_ptt", {Value::boolean(false)});
         for (int i = 0; i < 120 && f.rig->transmitting(); ++i) {
@@ -3967,6 +3983,16 @@ private Q_SLOTS:
         }
         QVERIFY2(f.sweeps >= held + 3, std::to_string(f.sweeps).c_str());
         audio->close();
+        if (qo100) { // measures the own signal
+            Value options = Value::map();
+            options.set("callsign", Value::string("DL1EGL"));
+            try {
+                call(*f.rig, "tx_calibrate_start", {options});
+                QFAIL("TX-Abgleich trotz Simplex");
+            } catch (const rig::RigException& error) {
+                QVERIFY2(std::string(error.what()).find("Duplex") != std::string::npos, error.what());
+            }
+        }
     }
 
     // Without a beacon: on 2 m S9 = -93 dBm per

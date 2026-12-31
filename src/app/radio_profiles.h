@@ -26,6 +26,10 @@ struct RadioProfile {
     Link link = Link::Usb;
     double lowMhz = 0.0; // receive range at the device, behind a converter
     double highMhz = 0.0;
+    bool simplex = false; // hears nothing while transmitting
+    // How the amplifier is keyed: "power" (the firmware of the Pluto), "mio" (Pluto Plus,
+    // MIO0) or empty: as in the configuration. The USB relays are added to it.
+    QString pttOutput;
 };
 
 QString linkKey(RadioProfile::Link link);
@@ -47,6 +51,7 @@ public:
     // The models on offer; the first is the default.
     static const QStringList& models();
     static bool isStick(const QString& model);
+    static bool hasMioPtt(const QString& model); // the Pluto Plus with its optocoupler at MIO0
     static double lowestMhz(const QString& model);
     static double highestMhz(const QString& model);
     static bool isStickAddress(const QString& address); // rtl:0, rtl:<serial number>

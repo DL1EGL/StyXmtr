@@ -527,7 +527,7 @@ void PlutoRig::closeRelay() {
 // The app on this computer holds the modules itself (relay provider) and switches the
 // GPOs there. Without it the rig takes them into a hub of its own.
 std::shared_ptr<device::PttSwitch> PlutoRig::makeRelay() {
-    if (!ownRelays_ || config_.text("ptt_output") != "usbrelay" || device::hasRelayProvider()) {
+    if (!ownRelays_ || !config_.pttByRelays() || device::hasRelayProvider()) {
         return relayFactory_(config_);
     }
     const auto modules = core::parseRelayModules(config_.text("ptt_relays"));
@@ -807,7 +807,7 @@ void PlutoRig::pttOff() {
     {
         std::lock_guard lock(mutex_);
         cwHang_ = false;
-        if (txOn_ && direct_) {
+        if (txOn_ && deafWhileTransmitting()) {
             simplexHoldUntil_ = std::chrono::steady_clock::now() +
                                 std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                                     std::chrono::duration<double>(simplexTailS()));

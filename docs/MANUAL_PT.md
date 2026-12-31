@@ -342,6 +342,14 @@ Cada rádio tem:
   (`plutopi.local` ou, por exemplo, `192.168.1.50:52100`) e a chave de
   `~/StyXmtr/PlutoService/schluessel.txt` no Pi. Em *Dispositivo* consta então
   onde a Bridge encontra o Pluto.
+* **Modo**: *Duplex* ou *Simplex*. Em duplex, ao emitir no QO-100 ouve-se a si
+  próprio pelo satélite. Em simplex, a receção cala-se durante a emissão, a
+  cascata e o S-meter param, e os recetores de memória também. É útil quando a sua
+  estação não consegue receber enquanto emite. O equipamento continua a trabalhar
+  nos dois sentidos, por isso o simplex não substitui uma comutação de antena. O
+  StyXmtr continua a seguir a baliza. O autoteste no HamDRM e no ALT-Modem e o
+  ajuste TX precisam de duplex.
+* **Saída PTT**: o que comanda o amplificador, ver abaixo.
 
 O StyXmtr memoriza ainda para cada rádio: correção do relógio, taxa de
 amostragem, potência máxima, potência e potência de Tune, buffer de emissão,
@@ -356,6 +364,31 @@ ligação fechada.
 fecha-a. Mais rápido é **Connect**, na extremidade esquerda da barra de estado,
 que com a ligação aberta passa a **Disconnect**. O StyXmtr lembra-se do último
 rádio usado e recomeça com ele no arranque seguinte.
+
+#### A saída PTT do rádio
+
+Com *Firmware*, o Pluto comuta ele próprio a sua saída PTT assim que o StyXmtr
+emite. É o que faz, por exemplo, o firmware PlutoDVB2. O Pluto Plus oferece ainda
+*MIO0 (Pluto Plus)*: o StyXmtr comuta então diretamente o optoacoplador do
+equipamento. Só funciona pela rede, com uma ligação cifrada (SSH) e uma chave em vez
+de uma palavra-passe. Prepara-se uma única vez:
+
+1. Criar uma chave sem palavra-passe: `ssh-keygen -t ecdsa -f pluto_ecdsa`. Ambos os
+   ficheiros vão para a pasta `.ssh` da sua pasta de utilizador. Tem de ser ECDSA, o
+   Pluto não conhece Ed25519.
+2. Entrar com `ssh root@` e o endereço do Pluto e acrescentar lá o conteúdo de
+   `pluto_ecdsa.pub`: `mkdir -p /root/.ssh` e depois
+   `echo 'conteúdo do ficheiro' >> /root/.ssh/authorized_keys`.
+3. Executar `device_persistent_keys` no Pluto. Caso contrário, a chave desaparece no
+   próximo reinício do Pluto.
+
+Com a StyXmtr-Bridge, a chave vai para o Pi, porque é ele que comuta.
+
+*Testar PTT* ativa a saída durante meio segundo, sem RF. Um amplificador ligado passa
+entretanto a emissão. O teste só funciona sem ligação e não através da Bridge. Se o
+StyXmtr não chegar à saída, não emite e indica o motivo.
+
+Os relés USB comutam adicionalmente a esta definição. Encontram-se em **Controlo IO**.
 
 #### Um recetor RTL-SDR
 
@@ -1271,7 +1304,7 @@ USB-D.
 ouviria o seu próprio sinal durante a emissão. Por isso o StyXmtr silencia-o
 por completo enquanto emite e para a cascata. Depois de largar, a receção fica muda ainda cerca de meio segundo, até o Pluto ter emitido tudo. Depois o áudio e a cascata continuam.
 
-No QO-100 mantém-se o duplex: ouve-se a si próprio através do satélite. Quão
+No QO-100 mantém-se o duplex, a não ser que o rádio esteja em *Simplex* (secção 3.1): ouve-se a si próprio através do satélite. Quão
 baixo deve ficar esse retorno define-se com *Silenciar RX em TX*.
 
 ### 7.1 Secção Tune
