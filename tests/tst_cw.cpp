@@ -234,8 +234,25 @@ private Q_SLOTS:
         QVERIFY2(largestDifference(lines, r.lines) < 1e-4,
                  qPrintable(QString::number(largestDifference(lines, r.lines))));
         const FVec logits = cw::Model(modelBytes()).run(lines);
-        QVERIFY2(largestDifference(logits, r.logits) < 0.02,
-                 qPrintable(QString::number(largestDifference(logits, r.logits))));
+        // As probabilities: the logarithm blows up the rounding of characters that are ruled
+        // out anyway (Apple M2: 0.065 at a probability of 3e-9, but 0.003 at most here).
+        FVec got = logits;
+        FVec wanted = r.logits;
+        for (FVec* values : {&got, &wanted}) {
+            for (float& v : *values) {
+                v = std::exp(v);
+            }
+        }
+        QVERIFY2(largestDifference(got, wanted) < 0.01, qPrintable(QString::number(largestDifference(got, wanted))));
+        // And the same character wins in every frame.
+        QCOMPARE(logits.size() % cw::kClasses, std::size_t(0));
+        for (std::size_t f = 0; f < logits.size(); f += cw::kClasses) {
+            const auto best = [f](const FVec& v) {
+                const auto row = v.begin() + std::ptrdiff_t(f);
+                return std::max_element(row, row + std::ptrdiff_t(cw::kClasses)) - row;
+            };
+            QCOMPARE(best(logits), best(r.logits));
+        }
     }
 
     // The whole recording in overlapping windows: the same text including its mistakes.
