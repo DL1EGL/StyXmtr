@@ -30,7 +30,8 @@ constexpr double kTxFeedReserveMsMin = 0.0;
 constexpr double kTxFeedReserveMsMax = 500.0;
 constexpr std::int64_t kTxBlockSamplesChoices[] = {8192, 16384, 32768, 65536};
 const char* const kPttOutputs[] = {"power", "gpo", "mio", "usbrelay", "mio+usbrelay"};
-const char* const kKnownUriSchemes[] = {"ip:", "usb:", "local:", "serial:", "fake:", "replay:", "synth:"};
+const char* const kKnownUriSchemes[] = {
+    "ip:", "usb:", "local:", "serial:", "fake:", "replay:", "synth:", "rtl:", "airspyhf:"};
 constexpr double kBeaconPllMinHz = 5.0;
 constexpr double kBeaconPllMaxHz = 300.0;
 constexpr double kOldAgcTargetDbfs = -10.0;

@@ -153,9 +153,9 @@ ApplicationWindow {
     palette.placeholderText: Theme.placeholder
 
     // Is there an S9 reference for unit and S-meter? The beacon on QO-100, on a
-    // direct band from 144 MHz the IARU definition.
+    // direct band up to 30 MHz and from 144 MHz the IARU definition.
     readonly property bool levelReference: !!radio.beacon.locked
-                                           || (!!(radio.band || {}).direct && radio.frequencyHz >= 144e6)
+                                           || (!!(radio.band || {}).direct && (radio.frequencyHz >= 144e6 || radio.frequencyHz <= 30e6))
     function rxValue(key, fallback) {
         const value = radio.rx[key]
         return value === undefined ? fallback : value
@@ -167,7 +167,7 @@ ApplicationWindow {
     function khz(hz) {
         return Theme.num((hz / 1000), 3)
     }
-    // The radio in use is a receiver (Settings > TRX control, Art): whatever only serves
+    // The radio in use is a receiver (Settings > Radio, Art): whatever only serves
     // transmitting is hidden, not locked. The operator's choice of groups, panels and
     // tiles stays stored and returns with the next transceiver (DESIGN.md 4.11).
     readonly property bool receiveOnly: radio.receiveOnly
@@ -202,13 +202,14 @@ ApplicationWindow {
     // The warning when the sample rate does not arrive completely (tx: the
     // transmit stream). At the smallest rate a smaller one does not exist: then the
     // computer or the link does not keep up, and the load says which.
-    readonly property bool stick: !!radio.activeRadio.stick // an RTL-SDR stick instead of a Pluto
+    readonly property bool usbReceiver: !!radio.activeRadio.usb_receiver // RTL-SDR or Airspy instead of a Pluto
+    readonly property string deviceName: radio.activeRadio.device_name || "Pluto"
     function linkText(link, tx) {
         const msps = hz => Theme.num(hz / 1e6, 3)
         const measured = msps(tx ? link.tx_measured_hz : link.measured_hz)
         const wanted = msps(tx ? link.tx_wanted_hz : link.wanted_hz)
         const head = tx ? qsTr("Senden: Pluto bekommt nur %1 von %2 MS/s").arg(measured).arg(wanted)
-                        : (stick ? qsTr("RTL-SDR liefert nur %1 von %2 MS/s") : qsTr("Pluto liefert nur %1 von %2 MS/s")).arg(measured).arg(wanted)
+                        : qsTr("%1 liefert nur %2 von %3 MS/s").arg(deviceName).arg(measured).arg(wanted)
         if (!(tx ? link.tx_lowest_rate : link.lowest_rate))
             return qsTr("%1: kleinere Abtastrate wählen").arg(head)
         if (link.cpu_own === undefined)
@@ -218,16 +219,16 @@ ApplicationWindow {
     }
     function linkHint(link, tx) {
         if (!(tx ? link.tx_lowest_rate : link.lowest_rate))
-            return tx ? qsTr("Abtastrate zu hoch für den Sendestrom zum Pluto: Signal reißt und wird breit. Unter Einstellungen > TRX-Steuerung senken oder Pluto schneller anbinden")
-                      : stick ? qsTr("Der RTL-SDR-Stick schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen > TRX-Steuerung senken oder den Stick an einen anderen USB-Anschluss stecken")
-                      : qsTr("Pluto-Verbindung schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen > TRX-Steuerung senken oder Anbindung beschleunigen")
+            return tx ? qsTr("Abtastrate zu hoch für den Sendestrom zum Pluto: Signal reißt und wird breit. Unter Einstellungen > Radio senken oder Pluto schneller anbinden")
+                      : usbReceiver ? qsTr("%1 schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen > Radio senken oder das Gerät an einen anderen USB-Anschluss stecken").arg(deviceName)
+                      : qsTr("Pluto-Verbindung schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen > Radio senken oder Anbindung beschleunigen")
         const load = link.cpu_own === undefined ? ""
                    : " " + (link.cpu_all === undefined
                             ? qsTr("CPU-Last StyXmtr: %1 %").arg(Theme.num(link.cpu_own * 100, 0))
                             : qsTr("CPU-Last: StyXmtr %1 %, gesamt %2 %")
                                   .arg(Theme.num(link.cpu_own * 100, 0)).arg(Theme.num(link.cpu_all * 100, 0)))
-        if (stick)
-            return qsTr("Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder USB-Verbindung des Sticks stockt") + load
+        if (usbReceiver)
+            return qsTr("Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder USB-Verbindung stockt") + load
         return qsTr("Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder Pluto-Verbindung stockt")
                + load + " "
                + qsTr("Bei hoher Rechnerlast: andere Programme schließen, Energieplan auf Höchstleistung (Laptop am Netz). Sonst Pluto direkt per USB oder über schnelleres Netz anbinden. Prozessor und Last stehen im Fehlerbericht (Einstellungen > Fehlerbericht)")
@@ -956,7 +957,7 @@ ApplicationWindow {
             Layout.fillWidth: true
         }
     }
-    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly; stick: window.stick } }
+    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly; receiverName: window.usbReceiver ? window.deviceName : "" } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
     Component { id: cwComp; CwPanel { reader: window.radio.cwReader } }
     Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; receiveOnly: window.receiveOnly; simplex: window.radio.hearsNoOwnSignal; pictureWindow: hamdrmWindow } }
@@ -1308,7 +1309,7 @@ ApplicationWindow {
     function statusRows() {
         const on = b => b ? "on" : "off"
         const rx = key => window.rxValue(key, undefined)
-        const bandName = key => key === "qo100" ? "QO-100" : key === "general" ? "RX" : key
+        const bandName = key => key === "qo100" ? "QO-100" : key === "general" ? "---" : key
         const tx = window.radio.transmit
         const txs = tx ? (tx.settings || {}) : {}
         const vfo = window.radio.vfo || {}
@@ -1362,7 +1363,7 @@ ApplicationWindow {
                 ],
                 [ // Band/Mode
                     { key: "band", text: bandName(band), state: band ? "on" : "off", tip: qsTr("Band"),
-                      widest: window.statusBands.map(b => bandName(b.key)).concat(["RX"]),
+                      widest: window.statusBands.map(b => bandName(b.key)).concat(["---"]),
                       can: window.vfoUsable && window.statusBands.some(b => b.key !== band) },
                     { key: "mode", text: window.radio.mode || "–", state: window.radio.mode ? "on" : "off", tip: qsTr("Betriebsart"),
                       widest: window.shownModes,
@@ -1628,7 +1629,7 @@ ApplicationWindow {
                     Layout.preferredWidth: 1
                     readonly property var list: Choices.bands(window.radio.band || {}, window.lastQo100Hz)
                     readonly property var options: list.map(b => [b.key, b.label])
-                        .concat((window.radio.band || {}).band === "general" ? [["general", "receive only"]] : [])
+                        .concat((window.radio.band || {}).band === "general" ? [["general", "---"]] : [])
                     model: options.map(o => "Band " + o[1])
                     currentIndex: options.findIndex(o => o[0] === (window.radio.band || {}).band)
                     enabled: window.vfoUsable
@@ -1991,7 +1992,7 @@ ApplicationWindow {
             // (requested by the author). "PWR" in all languages, like AF and MIC.
             // In dBm, linear in dB between power_min_dbm (0 %) and the maximum
             // power (100 %) as in the rig; without a scale (no transmit) percent.
-            // The maximum power itself is set in Settings > TRX control.
+            // The maximum power itself is set in Settings > Radio.
             CtlSlider {
                 id: rfPowerSlider
                 objectName: "rfPowerSlider"
@@ -2017,7 +2018,7 @@ ApplicationWindow {
             }
             // No note on the maximum power below PWR (12 Dec 2026, requested by
             // the author): the slider at 100 % shows it in dBm already; whether a
-            // new value waits for the next connection says Settings > TRX control.
+            // new value waits for the next connection says Settings > Radio.
             // VOX and Roger-Peep on/off; threshold, delay and anti-VOX are in
             // the Audio area. Own grid, so that the group "Transmit" folds it.
             GridLayout {
@@ -2075,7 +2076,7 @@ ApplicationWindow {
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
                 ToolTip.text: cwId ? (tx && tx.vox ? qsTr("Keine CW-ID mit VOX")
-                                      : !hasCallsign && !on ? qsTr("Keine CW-ID ohne Rufzeichen (Einstellungen > TRX-Steuerung)")
+                                      : !hasCallsign && !on ? qsTr("Keine CW-ID ohne Rufzeichen (Einstellungen > Radio)")
                                       : qsTr("CW-ID an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)"))
                                    : tx && tx.vox ? qsTr("Kein Roger-Peep bei VOX")
                                    : qsTr("Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)")
@@ -3180,6 +3181,7 @@ ApplicationWindow {
                             hz: view.hz
                             color: Theme.frequency
                             stepHz: window.radio.stepHz
+                            lowestHz: (window.radio.activeRadio.lowest_mhz || 70) * 1e6
                             vfoLabel: view.vfoLabel
                             roleLabel: view.roleLabel
                             // digitStep comes first, so stepHz is the step of the digit.
@@ -3378,7 +3380,7 @@ ApplicationWindow {
                         recorder: window.radio.recorder
                         iqRecorder: window.radio.iqRecorder
                         receiveOnly: window.receiveOnly
-                        stick: window.stick
+                        receiverName: window.usbReceiver ? window.deviceName : ""
                         tx: window.radio.transmit
                     }
                 }
@@ -3655,10 +3657,31 @@ ApplicationWindow {
                 anchors.leftMargin: 10
                 anchors.rightMargin: 10
                 spacing: 18
-                // Connect/Disconnect far left, then Settings. Connect opens the Pluto (or the network address) as set
-                // in Settings > TRX control, Disconnect closes it; the PTT drops with it.
+                // The radio in use far left (requested by the author, 31 Dec 2026); a click
+                // opens its page. Then Connect/Disconnect and Settings. Connect opens the Pluto (or the network address) as set
+                // in Settings > Radio, Disconnect closes it; the PTT drops with it.
                 // Disabled while opening. As wide as the wider of the two words, so the
                 // row does not move when the label changes.
+                ToolButton {
+                    id: radioButton
+                    objectName: "statusRadio"
+                    readonly property string name: window.radio.activeRadio.link === "synth" ? qsTr("Nachgebauter Transponder")
+                                                   : window.radio.activeRadio.name || window.radio.activeRadio.suggested
+                    Layout.maximumWidth: 200
+                    font.pixelSize: 12
+                    implicitHeight: 22
+                    text: name
+                    contentItem: Label {
+                        text: radioButton.text
+                        font: radioButton.font
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Aktives Radio: %1").arg(name)
+                    onClicked: { window.radio.refreshDevices(); settingsDialog.openTrx() }
+                }
                 ToolButton {
                     id: connectButton
                     objectName: "connectToggle"
@@ -3701,7 +3724,7 @@ ApplicationWindow {
                                   + window.radio.uri
                                   + "  ·  " + (window.radio.connected ? qsTr("offen") : window.radio.busy ? qsTr("öffnet") : qsTr("zu"))
                                   + (window.radio.serviceVersion !== "" ? "  ·  " + qsTr("Dienst %1").arg(window.radio.serviceVersion) : "")
-                            // The connection is set in Settings > TRX control.
+                            // The connection is set in Settings > Radio.
                             onClicked: { window.radio.refreshDevices(); settingsDialog.openTrx() }
                         }
                         Label {

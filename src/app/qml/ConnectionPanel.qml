@@ -1,5 +1,5 @@
 // The radio selector: which device StyXmtr works with, and what describes it.
-// Lives in Settings > TRX control. One radio is in use; the settings of the
+// Lives in Settings > Radio. One radio is in use; the settings of the
 // device further down the page belong to it. A change of the radio closes the
 // connection, the next one waits for Connect.
 import QtQuick
@@ -19,7 +19,7 @@ ColumnLayout {
     readonly property var current: radio.activeRadio
     readonly property bool simulated: current.link === "synth"
     readonly property bool bridge: current.link === "bridge"
-    readonly property bool stick: !!current.stick // RTL-SDR: always a receiver on USB
+    readonly property bool usbReceiver: !!current.usb_receiver // RTL-SDR, Airspy: always a receiver on USB
     // The device is described while it is closed.
     readonly property bool editable: !radio.connected && !radio.busy && !radio.pttChecking
     // Another radio is in use now: the controls of the page show other values.
@@ -34,9 +34,9 @@ ColumnLayout {
     }
     function change(action) {
         commit()
-        const before = current.id + current.stick // a stick has values of its own
+        const before = current.id + current.prefix // another device has values of its own
         action()
-        if (current.id + current.stick !== before)
+        if (current.id + current.prefix !== before)
             radioSwitched()
     }
 
@@ -60,7 +60,6 @@ ColumnLayout {
         Layout.preferredWidth: panel.labelWidth
     }
 
-    Label { text: qsTr("Radio"); color: Theme.text; font.bold: true }
     HintRow {
         objectName: "radioRow"
         leftWidth: panel.columnWidth
@@ -116,7 +115,9 @@ ColumnLayout {
         objectName: "radioDetails"
         visible: !panel.simulated
         leftWidth: panel.columnWidth
-        hint: panel.stick
+        hint: panel.current.prefix === "airspyhf:"
+              ? qsTr("Ein Airspy HF+ Discovery empfängt nur. Adresse: airspyhf:0 ist der erste, oder airspyhf: mit der Seriennummer. Er reicht von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz, dazwischen empfängt er nichts. Der Bereich gilt am Gerät, also hinter dem Konverter. StyXmtr braucht libairspyhf. Windows: airspyhf.dll mit den DLLs daneben in den Ordner StyXmtr/AIRSPY im Benutzerordner. Raspberry Pi: Paket libairspyhf1. Mac: brew install airspyhf. Antenne beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
+              : panel.usbReceiver
               ? qsTr("Ein RTL-SDR-Stick (RTL2832) empfängt nur. Adresse: rtl:0 ist der erste Stick, rtl:1 der zweite, oder rtl: mit der Seriennummer. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. StyXmtr braucht librtlsdr. Windows: rtlsdr.dll und libusb-1.0.dll in den Ordner StyXmtr/RTL im Benutzerordner, dazu der Treiber WinUSB (Programm Zadig). Raspberry Pi: Paket librtlsdr2. Mac: brew install librtlsdr. Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
               : (panel.bridge
                ? qsTr("Adresse und Schlüssel der StyXmtr-Bridge. Unter „Gerät“ steht die Adresse des Pluto, wie die Bridge ihn erreicht.")
@@ -149,7 +150,7 @@ ColumnLayout {
             ComboBox {
                 objectName: "radioKind"
                 Layout.preferredWidth: panel.fieldWidth
-                enabled: panel.editable && !panel.stick
+                enabled: panel.editable && !panel.usbReceiver
                 model: [qsTr("Transmitter"), qsTr("Empfänger")]
                 currentIndex: panel.current.receiver ? 1 : 0
                 onActivated: index => panel.radio.updateRadio({ receiver: index === 1 })
@@ -165,7 +166,7 @@ ColumnLayout {
                     Layout.preferredWidth: 80
                     horizontalAlignment: Text.AlignRight
                     stored: String(panel.current.low_mhz).replace(".", Theme.locale.decimalPoint)
-                    validator: RegularExpressionValidator { regularExpression: /^\d{2,4}([.,]\d{1,3})?$/ }
+                    validator: RegularExpressionValidator { regularExpression: /^\d{1,4}([.,]\d{1,4})?$/ }
                     apply: value => panel.radio.updateRadio({ low_mhz: Number(value.replace(",", ".")) })
                 }
                 Label { text: qsTr("bis"); color: Theme.dim }
@@ -175,7 +176,7 @@ ColumnLayout {
                     Layout.preferredWidth: 80
                     horizontalAlignment: Text.AlignRight
                     stored: String(panel.current.high_mhz).replace(".", Theme.locale.decimalPoint)
-                    validator: RegularExpressionValidator { regularExpression: /^\d{2,4}([.,]\d{1,3})?$/ }
+                    validator: RegularExpressionValidator { regularExpression: /^\d{1,4}([.,]\d{1,4})?$/ }
                     apply: value => panel.radio.updateRadio({ high_mhz: Number(value.replace(",", ".")) })
                 }
                 Label { text: "MHz"; color: Theme.dim }
@@ -185,7 +186,7 @@ ColumnLayout {
             ComboBox {
                 objectName: "radioLink"
                 Layout.preferredWidth: panel.fieldWidth
-                enabled: panel.editable && !panel.stick
+                enabled: panel.editable && !panel.usbReceiver
                 readonly property var keys: ["usb", "ethernet", "bridge"]
                 model: ["USB", "Ethernet", "StyXmtr-Bridge"]
                 currentIndex: Math.max(0, keys.indexOf(panel.current.link))
@@ -199,7 +200,7 @@ ColumnLayout {
                 id: address
                 objectName: "address"
                 enabled: panel.editable
-                placeholderText: panel.bridge ? qsTr("plutopi.local oder 192.168.1.50:52100") : panel.stick ? "rtl:0" : "ip:192.168.2.1"
+                placeholderText: panel.bridge ? qsTr("plutopi.local oder 192.168.1.50:52100") : panel.usbReceiver ? panel.current.prefix + "0" : "ip:192.168.2.1"
                 stored: panel.current.address
                 apply: value => panel.radio.updateRadio({ address: value })
             }

@@ -253,6 +253,8 @@ add_library(styxmtr_device STATIC
     src/device/foot_switch.cpp
     src/device/mqtt.cpp
     src/device/rtl_backend.cpp
+    src/device/airspyhf_backend.cpp
+    src/device/optional_library.cpp
     src/device/synth_backend.cpp
     src/device/calibrate.cpp
 )
@@ -821,7 +823,7 @@ foreach(name tst_json tst_wire_examples)
     add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
 
-foreach(name tst_core tst_rtl tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation tst_hamdrm tst_datalink tst_cw)
+foreach(name tst_core tst_rtl tst_airspyhf tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation tst_hamdrm tst_datalink tst_cw)
     add_executable(${name} tests/${name}.cpp tests/memory_backend.h)
     target_link_libraries(${name} PRIVATE styxmtr_service styxmtr_pathcheck Qt6::Test)
     target_compile_options(${name} PRIVATE ${STYXMTR_WARNINGS})

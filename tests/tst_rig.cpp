@@ -2699,7 +2699,7 @@ private Q_SLOTS:
         QCOMPARE(f.backend->rxPortSwitches, std::vector<int>({1, 0}));
     }
 
-    // 2R2T mode off (Settings > TRX control): even with RX2 and TX2
+    // 2R2T mode off (Settings > Radio): even with RX2 and TX2
     // there is no antenna selection, and RX1 and TX1 apply, regardless of what is remembered per band.
     void antennasNeed2r2tMode() {
         Fixture f(45.0, 0.0, true, 0.0, {{"mode_2r2t", 0.0}}, {{"rx_antenna", "qo100:2"}, {"tx_antenna", "qo100:2"}});
@@ -3111,8 +3111,8 @@ private Q_SLOTS:
         Value info = call(*f.rig, "band_info");
         QCOMPARE(info.get("band").asString(), std::string("qo100"));
         QCOMPARE(info.get("direct").asBool(), false);
-        QCOMPARE(info.get("bands").items().size(), std::size_t(4));
-        QCOMPARE(info.get("bands").items()[0].get("start_hz").asInt(), std::int64_t(144'300'000));
+        QCOMPARE(info.get("bands").items().size(), std::size_t(7)); // with 4 m, 9 cm and 6 cm to receive only
+        QCOMPARE(info.get("bands").items()[1].get("start_hz").asInt(), std::int64_t(144'300'000));
 
         call(*f.rig, "set_frequency", {Value::integer(std::int64_t(k2m))});
         info = call(*f.rig, "band_info");

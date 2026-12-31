@@ -1,6 +1,7 @@
 #include "rig/rig.h"
 
 #include "rig/fake_rig.h"
+#include "device/airspyhf_backend.h"
 #include "device/rtl_backend.h"
 #include "device/synth_backend.h"
 #include "rig/pluto_rig.h"
@@ -40,7 +41,7 @@ std::shared_ptr<Rig> makeRig(const wire::Value& config, bool allowTx, SweepSink 
                                           });
     }
     core::Config settings = core::Config::fromDict(config);
-    if (device::isRtlUri(settings.uri())) {
+    if (device::isRtlUri(settings.uri()) || device::isAirspyHfUri(settings.uri())) {
         allowTx = false; // a receiver: no guard, no transmit threads, every key is refused
     }
     return std::make_shared<PlutoRig>(std::move(settings), allowTx, std::move(onSweep));

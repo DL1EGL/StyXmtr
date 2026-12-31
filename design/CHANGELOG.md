@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Seite „Radio“, Radio in der Statuszeile, „Band ---“, Airspy HF+ Discovery
+
+- **Was**: Die Seite „TRX-Steuerung“ heißt „Radio“ und steht in der Reihe der Tabs dort, wo das Alphabet sie hinsetzt. Ganz links in der Statuszeile steht als ToolButton der Name des benutzten Radios (höchstens 200 breit, sonst gekürzt mit Tooltip), ein Klick öffnet die Seite. Die Zwischenüberschrift „Radio“ über der Auswahl entfällt, der Seitentitel sagt dasselbe. „Band receive only“ und die Kachel „RX“ heißen „Band ---“ und „---“, dazu kennt die Bandwahl die übrigen Amateurfunkbänder von 2200 m bis 6 cm, nur zum Empfang. „Modell“ kennt neu „Airspy HF+ Discovery“, die Seite verhält sich dann wie beim RTL-SDR-Stick (4.11). Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers.
+
 ## 31.12.2026: Hilfslinien nur noch für das, was gerade läuft
 
 - **Was**: Die Feinansicht zeigt in RADE und RADE V2 nur die Hilfslinien des jeweiligen Verfahrens, in USB-D und LSB-D nur die von HamDRM oder ALT-Modem, solange deren Bereich offen ist (K11d). Eine Farbe für alle: `guideLine` ersetzt guideRade1, guideRade2, guideHamdrm und guideAlt. Die vier Haken unter Einstellungen > Darstellung > Feinansicht und die Komponente K29 (GuideBox) entfallen.

@@ -257,7 +257,7 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
     callsign = dsp::pskcal::normalizeCallsign(callsign);
     if (callsign.empty()) {
         throw refused(
-            "Der TX-Abgleich braucht das eigene Rufzeichen, das Messsignal trägt es. Es steht in den Einstellungen unter TRX-Steuerung, sonst nimmt StyXmtr das registrierte.");
+            "Der TX-Abgleich braucht das eigene Rufzeichen, das Messsignal trägt es. Es steht in den Einstellungen unter Radio, sonst nimmt StyXmtr das registrierte.");
     }
     double centre = 0.0;
     double currentOffset = 0.0;
@@ -272,11 +272,11 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
         }
         if (deafWhileTransmitting()) {
             throw refused("Der TX-Abgleich hört das eigene Signal mit und braucht deshalb Duplex "
-                          "(Einstellungen > TRX-Steuerung, Betriebsart).");
+                          "(Einstellungen > Radio, Betriebsart).");
         }
         if (!beaconCorrection_) {
             throw refused("Der TX-Abgleich braucht die Bakenkorrektur, sonst misst er die Drift des LNB mit. "
-                          "Sie lässt sich unter Einstellungen > TRX-Steuerung einschalten.");
+                          "Sie lässt sich unter Einstellungen > Radio einschalten.");
         }
         const bool usb = mode_ == "USB" || mode_ == "USB-D";
         const bool lsb = mode_ == "LSB" || mode_ == "LSB-D";

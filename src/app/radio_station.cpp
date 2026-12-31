@@ -1,5 +1,5 @@
 // What belongs to the station and not to a session (following PlutoTRX under
-// TRX control):
+// Radio):
 //
 // - bands and converters: the LNB oscillator for QO-100,
 // - calibrate receive: gain and noise floor against the transponder.
@@ -274,9 +274,9 @@ double Radio::storedXoPpm() const {
     return ok && core::xo::ppmAllowed(ppm) ? ppm : 0.0;
 }
 
-// A stick forgets its correction with every connection, so it gets it every time.
+// A receiver on USB forgets its correction with every connection, so it gets it every time.
 bool Radio::xoApply() const {
-    return RadioProfiles::isStick(profiles_.active().model) ||
+    return RadioProfiles::isUsbReceiver(profiles_.active().model) ||
            QSettings().value(QStringLiteral("station/xo_apply"), false).toBool();
 }
 

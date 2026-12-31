@@ -17,7 +17,7 @@ Endstufe am Pluto Plus
 ----------------------
 
 * Der Pluto Plus kann die Endstufe über seinen Optokoppler tasten. Wählen Sie
-  unter Einstellungen > TRX-Steuerung beim PTT-Ausgang „MIO0 (Pluto Plus)“.
+  unter Einstellungen > Radio beim PTT-Ausgang „MIO0 (Pluto Plus)“.
   StyXmtr braucht dafür einen SSH-Schlüssel, wie Sie ihn einrichten, steht im
   Handbuch in Abschnitt 3.1.
 
@@ -25,7 +25,7 @@ RTL-SDR-Stick als Empfänger
 ---------------------------
 
 * Ein Stick mit RTL2832 kann den Pluto als Empfänger ersetzen. Legen Sie unter
-  Einstellungen > TRX-Steuerung ein neues Radio mit dem Modell RTL-SDR an.
+  Einstellungen > Radio ein neues Radio mit dem Modell RTL-SDR an.
   Senden kann er nicht.
 * Windows: Der Stick braucht den Treiber WinUSB, das Programm Zadig richtet
   ihn ein. Dazu rtlsdr.dll (64 Bit) und libusb-1.0.dll in den Ordner
@@ -34,6 +34,16 @@ RTL-SDR-Stick als Empfänger
   Mac: brew install librtlsdr.
 * Senden Sie mit einem anderen Gerät in der Nähe, ziehen Sie die Antenne des
   Sticks ab: Zu viel Leistung zerstört den Eingang.
+
+Airspy HF+ Discovery als Empfänger
+----------------------------------
+
+* Der Airspy empfängt von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz. Legen Sie
+  unter Einstellungen > Radio ein neues Radio mit dem Modell „Airspy HF+
+  Discovery“ an.
+* Windows: airspyhf.dll (64 Bit) mit libusb-1.0.dll und pthreadVC2.dll in den
+  Ordner StyXmtr\AIRSPY in Ihrem Benutzerordner legen.
+* Raspberry Pi und Linux: das Paket libairspyhf1. Mac: brew install airspyhf.
 
 Auf dem Mac
 -----------
@@ -54,7 +64,7 @@ Beim ersten Start
 
 * Beim Start läuft StyXmtr an einem nachgebauten Transponder. So können
   Sie alles ausprobieren, ohne dass ein Gerät geöffnet wird.
-* Den Pluto wählen Sie unter Einstellungen > TRX-Steuerung, ein Klick auf das
+* Den Pluto wählen Sie unter Einstellungen > Radio, ein Klick auf das
   Feld unten links in der Statuszeile führt dorthin: „Pluto direkt (USB oder
   Netzwerk)“ mit seiner Adresse (meist ip:192.168.2.1), oder „Pluto über
   StyXmtr-Bridge“ mit Adresse und Schlüssel des Pi im Koffer.
@@ -64,7 +74,7 @@ Beim ersten Start
   Windows C:\Users\<Name>\StyXmtr\StyXmtr.ini.
 * Senden ist freigegeben; mit --no-tx gestartet, bleibt StyXmtr reiner
   Empfänger. Die Höchstleistung stellen Sie unter Einstellungen >
-  TRX-Steuerung ein.
+  Radio ein.
 
 Diese Beta
 ----------

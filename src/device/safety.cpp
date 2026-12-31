@@ -170,7 +170,7 @@ TxGuard::TxGuard(Backend& backend, core::Config config, std::function<double()> 
     } else if (config_.pttByMio()) {
         gpo_ = std::make_shared<JointPtt>(std::move(gpo_), true, mioSwitchFor(config_));
     }
-    // StyXmtr's PTT timer (Settings > TRX-Steuerung) replaces watchdog_s; 0 switches
+    // StyXmtr's PTT timer (Settings > Radio) replaces watchdog_s; 0 switches
     // the time limit off. Without it (styxmtr-service for LogRunner) watchdog_s applies.
     const wire::Value& timer = config_.values().get("ptt_timer_s");
     setPttLimit(timer.isNumber() ? timer.asDouble() : config_.number("watchdog_s"));
@@ -438,7 +438,7 @@ void TxGuard::allowTransmit(double downlinkHz) {
             throw SafetyError("Senden abgelehnt: Der Referenztakt im Pluto steht auf " + fixed(clock.expectedHz, 0) +
                               " Hz, " + fixed(ppm, 1) +
                               " ppm neben 40 MHz. Damit läge die Sendefrequenz weit daneben, womöglich außerhalb "
-                              "des Bandes. Taktkorrektur unter Einstellungen > TRX-Steuerung prüfen.");
+                              "des Bandes. Taktkorrektur unter Einstellungen > Radio prüfen.");
         }
     }
     if (!clock.proven()) {

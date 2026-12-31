@@ -1,7 +1,7 @@
-// The program settings: display, audio, TRX control, IO control, interfaces,
+// The program settings: display, audio, Radio, IO control, interfaces,
 // MIDI, console, CW key, colour schemes, registration, "About" and error report. The configuration
 // file belongs to whoever created it and stays untouched: LNB and calibration
-// from TRX control are kept in the StyXmtr settings and take effect when
+// from Radio are kept in the StyXmtr settings and take effect when
 // connecting.
 import QtCore
 import QtQuick
@@ -21,7 +21,8 @@ ApplicationWindow {
     required property var radio
     // A receiver: without the settings that only serve transmitting (DESIGN.md 4.11).
     readonly property bool receiveOnly: radio.receiveOnly
-    readonly property bool stick: !!radio.activeRadio.stick // an RTL-SDR stick instead of a Pluto
+    readonly property bool usbReceiver: !!radio.activeRadio.usb_receiver // RTL-SDR or Airspy instead of a Pluto
+    readonly property bool airspy: radio.activeRadio.prefix === "airspyhf:"
     title: "StyXmtr · " + qsTr("Einstellungen")
     flags: Qt.Dialog
     modality: Qt.ApplicationModal
@@ -550,7 +551,7 @@ ApplicationWindow {
         }
     }
 
-    // From the footer: straight to TRX control with the connection on top.
+    // From the footer: straight to Radio with the connection on top.
     function openTrx() {
         tabs.currentIndex = 2
         open()
@@ -575,7 +576,7 @@ ApplicationWindow {
             readonly property var pages: [
                 { key: "", text: qsTr("Darstellung") },
                 { key: "", text: qsTr("Audio") },
-                { key: "trxTab", text: qsTr("TRX-Steuerung") },
+                { key: "trxTab", text: qsTr("Radio") },
                 { key: "pttTab", text: qsTr("IO-Steuerung") }, // "PTT-Steuerung" until 26 Dec 2026,
                 { key: "", text: qsTr("Schnittstellen") },
                 { key: "midiTab", text: qsTr("MIDI") },
@@ -1355,7 +1356,7 @@ ApplicationWindow {
                 }
             }
 
-            // -- TRX control (as in PlutoTRX) ----------------------------------
+            // -- Radio (as in PlutoTRX) ----------------------------------
             // Bands and converters, then receive calibration. Both belong to the
             // station's hardware, not to a session, and take effect when connecting.
             SettingsPage {
@@ -1423,7 +1424,7 @@ ApplicationWindow {
                     // other under a heading of its own, right below the connection.
                     Label {
                         objectName: "plutoGroupHeading"
-                        text: dialog.stick ? "RTL-SDR" : qsTr("Pluto")
+                        text: dialog.usbReceiver ? dialog.radio.activeRadio.device_name : qsTr("Pluto")
                         color: Theme.text
                         font.bold: true
                         font.pixelSize: 13 // as the page title: above the 12 px subheadings
@@ -1438,7 +1439,9 @@ ApplicationWindow {
                     HintRow {
                         id: xoHint
                         objectName: "xoRow"
-                        hint: dialog.stick
+                        hint: dialog.airspy
+                              ? qsTr("Takt-Korrektur des Airspy (−100 bis +100 ppm), wirkt auf den Empfang. Der Airspy ist ab Werk abgeglichen, meist passt 0. Die Korrektur kommt zum Werkswert dazu. StyXmtr schreibt sie bei jedem Verbinden und ändert im Gerät nichts dauerhaft. Verbindet kurz neu.")
+                              : dialog.usbReceiver
                               ? qsTr("Takt-Korrektur des Sticks (−100 bis +100 ppm), wirkt auf Empfang und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz. StyXmtr schreibt sie bei jedem Verbinden, denn der Stick merkt sie sich nicht. Einfache Sticks liegen oft um einige 10 ppm daneben. Für die Ablage des LNB ist der RX-Offset da. Verbindet kurz neu.")
                               : qsTr("Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.")
                         ColumnLayout {
@@ -1470,7 +1473,7 @@ ApplicationWindow {
                                 Label { text: "ppm"; color: Theme.dim }
                                 CheckBox {
                                     objectName: "xoApply"
-                                    visible: !dialog.stick // a stick gets it every time
+                                    visible: !dialog.usbReceiver // a stick gets it every time
                                     text: qsTr("Beim Verbinden anwenden")
                                     checked: dialog.radio.xoApply
                                     onToggled: dialog.radio.xoApply = checked
@@ -1488,7 +1491,7 @@ ApplicationWindow {
                                 text: {
                                     if (xoRow.xo.pending)
                                         return qsTr("wird beim nächsten Verbinden geschrieben")
-                                    if (!xoRow.xo.known || dialog.stick)
+                                    if (!xoRow.xo.known || dialog.usbReceiver)
                                         return ""
                                     let line = qsTr("im Pluto: %1 Hz, %2 ppm gegen %3 MHz")
                                         .arg(Theme.num(xoRow.xo.plutoHz, 0))
@@ -1510,7 +1513,9 @@ ApplicationWindow {
                     // Takes effect on the next connect.
                     Label { text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: dialog.stick
+                        hint: dialog.airspy
+                              ? qsTr("Der Airspy HF+ arbeitet hier mit 0,768 MS/s, der Wasserfall zeigt davon ca. 80 %.")
+                              : dialog.usbReceiver
                               ? qsTr("Abtastrate des Sticks. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit: mehr Spektrum, aber mehr Rechenleistung. Ändern verbindet kurz neu.")
                               : qsTr("Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu.")
                         ComboBox {
@@ -1577,10 +1582,10 @@ ApplicationWindow {
 
                     // 2R2T mode: only with it is there an antenna selection in the
                     // sidebar. Off by default, then RX1 and TX1.
-                    Label { visible: !dialog.stick; text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.usbReceiver; text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "mode2r2tRow"
-                        visible: !dialog.stick
+                        visible: !dialog.usbReceiver
                         hint: qsTr("Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu.")
                         CheckBox {
                             objectName: "mode2r2t"
@@ -1940,7 +1945,9 @@ ApplicationWindow {
                     // correction compensates for the individual device.
                     Label { text: qsTr("Pegel ohne Bake"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: dialog.stick
+                        hint: dialog.airspy
+                              ? qsTr("S-Meter-Korrektur für alles ohne Bake. Nach IARU Region 1 ist S9 bis 30 MHz −73 dBm, ab 144 MHz −93 dBm. Der Bezug stammt vom Pluto, beim Airspy ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
+                              : dialog.usbReceiver
                               ? qsTr("S-Meter-Korrektur für alles ohne Bake (S9 = −93 dBm nach IARU Region 1). Der Bezug stammt vom Pluto, beim Stick ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
                               : qsTr("S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
                         RowLayout {
@@ -2040,7 +2047,7 @@ ApplicationWindow {
                         id: footRow
                         visible: !dialog.receiveOnly
                         readonly property var foot: dialog.radio.footSwitch
-                        hint: qsTr("Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (TRX-Steuerung). Beim Start erst nach Loslassen. Auch bei RemoteRig.")
+                        hint: qsTr("Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (Radio). Beim Start erst nach Loslassen. Auch bei RemoteRig.")
                         CheckBox {
                             objectName: "footSwitchEnabled"
                             text: qsTr("PTT über Fußschalter")
@@ -2399,7 +2406,7 @@ ApplicationWindow {
                         Label { text: qsTr("Eingang"); color: Theme.dim }
                         ComboBox {
                             objectName: "midiInput"
-                            Layout.preferredWidth: 375 // like the address fields under TRX control
+                            Layout.preferredWidth: 375 // like the address fields under Radio
                             // A remembered input that is not plugged in right now stays visible.
                             model: {
                                 const m = midiPage.midi

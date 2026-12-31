@@ -11,10 +11,12 @@
 // applies again.
 #include "rig/pluto_rig.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "core/numtext.h"
 #include "core/qo100.h"
+#include "device/airspyhf_backend.h"
 #include "device/rtl_backend.h"
 #include "rig/pluto_rig_util.h"
 #include "base/log.h"
@@ -33,11 +35,11 @@ constexpr double kRxLoFollowHoldS = 3.0;
 using numtext::mhz;
 
 std::string loRefusedText(double hz, const std::optional<bands::DirectBand>& band, double lo, const std::string& why,
-                          bool stick) {
+                          const std::string& device) {
     const std::string where = band ? band->label() : "QO-100";
-    std::string text = std::string(stick ? "Der RTL-SDR-Stick" : "Der Pluto") + " nimmt den Empfangs-LO " +
+    std::string text = "Der " + device + " nimmt den Empfangs-LO " +
                        mhz(lo, 3) + " MHz für " + mhz(hz, 6) + " MHz (" + where + ") nicht an: " + why + ".";
-    if (!stick && (lo < 325e6 || lo > 3.8e9)) {
+    if (device == "Pluto" && (lo < 325e6 || lo > 3.8e9)) {
         text += " Ein AD9363 reicht ab Werk nur von 325 MHz bis 3,8 GHz; darüber hinaus braucht der Pluto den "
                 "AD9364-Modus (fw_setenv attr_name compatible, fw_setenv attr_val ad9364), dann 70 MHz bis 6 GHz.";
     }
@@ -241,12 +243,19 @@ Value PlutoRig::bandInfo() {
     Value out = Value::map();
     out.set("band", Value::string(bandKey()));
     out.set("direct", Value::boolean(direct_.has_value()));
+    out.set("receive_only", Value::boolean(direct_ && !bands::directBand(double(freqHz_))));
     // Only what the receive range of the radio reaches, as in checkReachable.
     const double low = config_.number("rx_range_low_hz");
     const double high = config_.number("rx_range_high_hz");
-    const auto reached = [&](double from, double to) { return high <= low || (from <= high && to >= low); };
+    const bands::Reach reach = bands::reachOf(config_.uri());
+    const auto reached = [&](double from, double to) {
+        return reach.touches(from, to) && (high <= low || (from <= high && to >= low));
+    };
+    std::vector<bands::DirectBand> all = bands::directBands();
+    all.insert(all.end(), bands::receiveOnlyBands().begin(), bands::receiveOnlyBands().end());
+    std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.lowHz < b.lowHz; });
     std::vector<Value> list;
-    for (const bands::DirectBand& band : bands::directBands()) {
+    for (const bands::DirectBand& band : all) {
         if (!reached(double(band.lowHz), double(band.highHz))) {
             continue;
         }
@@ -304,9 +313,17 @@ std::pair<double, double> PlutoRig::qo100OffsetNow() {
     return {applied ? *applied : measured, measured};
 }
 
-// A stick reaches further down than the Pluto.
+// The other receivers reach further down than the Pluto.
 std::optional<bands::DirectBand> PlutoRig::receiveBandOf(double hz) const {
-    return bands::receiveBand(hz, device::isRtlUri(config_.uri()) ? bands::kStickLowHz : bands::kRxLowHz);
+    return bands::receiveBand(hz, bands::reachOf(config_.uri()));
+}
+
+// Without a receive range of the radio (0) the limits of the device apply. Half a Hertz
+// for a limit in MHz that is no whole number of Hertz.
+bool PlutoRig::atDeviceReached(double hz) const {
+    const double low = config_.number("rx_range_low_hz");
+    const double high = config_.number("rx_range_high_hz");
+    return bands::reachOf(config_.uri()).contains(hz) && (high <= low || (hz >= low - 0.5 && hz <= high + 0.5));
 }
 
 // Under mutex_: can StyXmtr reach this frequency at all?
@@ -317,13 +334,18 @@ void PlutoRig::checkReachable(double hz) {
     const double low = config_.number("rx_range_low_hz");
     const double high = config_.number("rx_range_high_hz");
     const double atDevice = direct ? hz : qo100::downlinkToIf(hz, qo100LnbHz(), qo100OffsetNow().first);
-    if (high > low && (atDevice < low || atDevice > high)) {
+    if (high > low && (atDevice < low - 0.5 || atDevice > high + 0.5)) {
         throw refused(numtext::fixed(hz / 1e6, 3) + " MHz liegt außerhalb des Frequenzbereichs dieses Radios (" +
                       numtext::fixed(low / 1e6, 3) + " bis " + numtext::fixed(high / 1e6, 3) +
                       " MHz, am Gerät sind es " + numtext::fixed(atDevice / 1e6, 3) + " MHz).");
     }
     if (direct) {
         return;
+    }
+    const std::string uri = config_.uri();
+    if (device::isAirspyHfUri(uri) && (!bands::isQo100(hz) || !atDeviceReached(atDevice))) {
+        throw refused(numtext::fixed(hz / 1e6, 3) + " MHz erreicht der Airspy HF+ nicht (am Gerät " +
+                      numtext::fixed(atDevice / 1e6, 3) + " MHz). Er empfängt " + bands::reachOf(uri).text() + ".");
     }
     const double reach = rateNow() * 0.4;
     const double lnb = qo100LnbHz();
@@ -336,7 +358,7 @@ void PlutoRig::checkReachable(double hz) {
                       "QO-100 (" +
                       numtext::fixed((centre - reach) / 1e6, 3) + " bis " + numtext::fixed((centre + reach) / 1e6, 3) +
                       " MHz, über den LNB) und ausserhalb dessen, was " +
-                      (device::isRtlUri(config_.uri()) ? std::string("der RTL-SDR-Stick direkt")
+                      (device::isRtlUri(uri) ? std::string("der RTL-SDR-Stick direkt")
                                                        : "der Pluto " + bands::receiveRangeText()) +
                       " empfängt.");
     }
@@ -355,7 +377,19 @@ std::pair<std::optional<bands::DirectBand>, std::vector<double>> PlutoRig::rxTar
         return {band, {chainLoHz_}};
     }
     const auto [first, other] = bands::loChoices(hz, *band, rate);
-    return {band, {first, other}};
+    std::vector<double> choices = {first, other};
+    if (backend_ && !backend_->isPluto()) {
+        // At the edges only one side is possible, at the very bottom neither: then the lowest LO.
+        const bands::Reach reach = bands::reachOf(config_.uri());
+        if (reach.lowestLoHz > 0.0 && bands::loFits(hz, reach.lowestLoHz, rate, 0.0)) {
+            choices.push_back(reach.lowestLoHz);
+        }
+        std::erase_if(choices, [&](double lo) { return lo < reach.lowestLoHz || !reach.contains(lo); });
+        if (choices.empty()) {
+            choices = {first, other};
+        }
+    }
+    return {band, choices};
 }
 
 // Under mutex_: receive LO and computation to the band of hz. If the Pluto
@@ -580,11 +614,11 @@ void PlutoRig::setDeviceRxLo(double hz, const std::optional<bands::DirectBand>& 
         read = backend_->loHz();
     } catch (const device::DeviceError& error) {
         restoreDeviceRxLo(previous);
-        throw refused(loRefusedText(hz, band, lo, error.what(), !backend_->isPluto()));
+        throw refused(loRefusedText(hz, band, lo, error.what(), backend_->label()));
     }
     if (std::abs(read - lo) > kLoReadbackToleranceHz) {
         restoreDeviceRxLo(previous);
-        throw refused(loRefusedText(hz, band, lo, "es stellt " + mhz(read, 3) + " MHz ein", !backend_->isPluto()));
+        throw refused(loRefusedText(hz, band, lo, "es stellt " + mhz(read, 3) + " MHz ein", backend_->label()));
     }
 }
 

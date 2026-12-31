@@ -1,4 +1,4 @@
-// The radios of Settings > TRX control: migration, their own values, and that a
+// The radios of Settings > Radio: migration, their own values, and that a
 // receiver never transmits.
 #include "tst_app.h"
 
@@ -283,11 +283,11 @@ void TstApp::radioStickIsAReceiver() {
     QVERIFY(change("model", QStringLiteral("RTL-SDR")));
     QVERIFY(radio.receiveOnly());
     QVERIFY(!radio.transmit()->allowed());
-    QVERIFY(now(radio, "stick").toBool());
+    QVERIFY(now(radio, "usb_receiver").toBool());
     QCOMPARE(radio.uri(), QStringLiteral("rtl:0"));
     QCOMPARE(now(radio, "suggested").toString(), QStringLiteral("RTL-SDR USB"));
-    QCOMPARE(now(radio, "low_mhz").toDouble(), app::RadioProfiles::kStickLowMhz);
-    QCOMPARE(now(radio, "high_mhz").toDouble(), app::RadioProfiles::kStickHighMhz);
+    QCOMPARE(now(radio, "low_mhz").toDouble(), 24.0);
+    QCOMPARE(now(radio, "high_mhz").toDouble(), 1766.0);
     QCOMPARE(radio.xoPpm().toDouble(), 0.0);
     QVERIFY(radio.xoApply()); // the stick forgets it with every connection
     QCOMPARE(radio.sampleRateChoices().size(), 3);
@@ -320,6 +320,75 @@ void TstApp::radioStickIsAReceiver() {
     QVERIFY(radio.receiveOnly());
     QVERIFY(change("model", QStringLiteral("RTL-SDR")));
     QCOMPARE(radio.uri(), QStringLiteral("rtl:00000001"));
+}
+
+// An Airspy HF+ Discovery: values of its own, apart from those of a stick and of a Pluto.
+void TstApp::radioAirspyHasItsOwnReach() {
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    const auto change = [&](const char* key, const QVariant& value) {
+        return radio.updateRadio({{QLatin1String(key), value}});
+    };
+    QVERIFY(change("address", QStringLiteral("ip:192.0.2.9")));
+    QVERIFY(!change("address", QStringLiteral("airspyhf:0")));
+    QVERIFY2(radio.errorText().contains(QStringLiteral("Airspy HF+")), qPrintable(radio.errorText()));
+    QVERIFY(change("model", QStringLiteral("RTL-SDR")));
+    QVERIFY(change("address", QStringLiteral("7")));
+    QVERIFY(change("model", QStringLiteral("Airspy HF+ Discovery")));
+    QVERIFY(radio.receiveOnly());
+    QVERIFY(now(radio, "usb_receiver").toBool());
+    QCOMPARE(radio.uri(), QStringLiteral("airspyhf:0"));
+    QCOMPARE(now(radio, "device_name").toString(), QStringLiteral("Airspy HF+"));
+    QCOMPARE(now(radio, "low_mhz").toDouble(), 0.0005);
+    QCOMPARE(now(radio, "high_mhz").toDouble(), 260.0);
+    QCOMPARE(radio.sampleRateChoices(), QVariantList{768'000.0});
+    QVERIFY(radio.xoApply());
+    QVERIFY(!change("address", QStringLiteral("rtl:0")));
+    QVERIFY(change("address", QStringLiteral("3B52ABCD12345678")));
+    QCOMPARE(radio.uri(), QStringLiteral("airspyhf:3B52ABCD12345678"));
+    QVERIFY(change("low_mhz", 1.8));
+    QVERIFY(!change("high_mhz", 300));
+    QVERIFY(change("model", QStringLiteral("RTL-SDR")));
+    QCOMPARE(radio.uri(), QStringLiteral("rtl:7"));
+    QCOMPARE(now(radio, "low_mhz").toDouble(), 24.0);
+    QVERIFY(change("model", QStringLiteral("LibreSDR")));
+    QCOMPARE(radio.uri(), QStringLiteral("ip:192.0.2.9"));
+    QVERIFY(change("model", QStringLiteral("Airspy HF+ Discovery")));
+    QCOMPARE(radio.uri(), QStringLiteral("airspyhf:3B52ABCD12345678"));
+}
+
+// The remembered frequency is out of reach of the radio: it starts where its range begins.
+// Within reach it stays (requested by the author, 31 Dec 2026).
+void TstApp::radioStartsWhereItsRangeBegins() {
+    const QString key = QStringLiteral("radio/frequency_hz");
+    const QVariant before = QSettings().value(key);
+    const auto clean = qScopeGuard([&] {
+        forgetRadios();
+        QSettings().setValue(key, before);
+    });
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    QVERIFY(radio.updateRadio({{QStringLiteral("address"), QStringLiteral("synth:1")},
+                               {QStringLiteral("low_mhz"), 144.0},
+                               {QStringLiteral("high_mhz"), 146.0}}));
+    const auto startsAt = [&](double remembered) {
+        QSettings().setValue(key, remembered);
+        radio.open();
+        [&] { QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000); }();
+        const double hz = radio.frequencyHz();
+        radio.close();
+        return hz;
+    };
+    QCOMPARE(startsAt(10'489'750'000.0), 144e6); // QO-100: 739 MHz at the device
+    QCOMPARE(startsAt(145'500'000.0), 145.5e6);
+    QCOMPARE(startsAt(7'100'000.0), 144e6);
+    QVERIFY(radio.updateRadio({{QStringLiteral("low_mhz"), 70.0}, {QStringLiteral("high_mhz"), 6000.0}}));
+    QCOMPARE(startsAt(10'489'750'000.0), 10'489.75e6);
 }
 
 // Simplex and the PTT output belong to the radio and reach the rig when it opens.
@@ -496,6 +565,22 @@ void TstApp::mainWindowRadioSelector() {
         qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
                                                                  QStringLiteral("/settings_radio_rtl.png"));
     }
+    // An Airspy, and its name far left in the footer. A long one is shortened there.
+    QVERIFY(radio->updateRadio({{QStringLiteral("name"), QString()},
+                                {QStringLiteral("model"), QStringLiteral("Airspy HF+ Discovery")}}));
+    QTRY_COMPARE(item("address")->property("text").toString(), QStringLiteral("airspyhf:0"));
+    QCOMPARE(item("plutoGroupHeading")->property("text").toString(), QStringLiteral("Airspy HF+"));
+    QCOMPARE(item("radioLow")->property("text").toString(), QStringLiteral("0,0005"));
+    QVERIFY(item("radioLow")->property("acceptableInput").toBool());
+    QCOMPARE(item("statusRadio")->property("text").toString(), QStringLiteral("Airspy HF+ Discovery USB"));
+    if (!mainWindow_->shots.isEmpty()) {
+        QTest::qWait(300);
+        qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
+                                                                 QStringLiteral("/settings_radio_airspy.png"));
+        window->grabWindow().save(mainWindow_->shots + QStringLiteral("/main_radio_airspy.png"));
+    }
+    QVERIFY(radio->updateRadio({{QStringLiteral("name"), QString(60, QLatin1Char('W'))}}));
+    QTRY_COMPARE(item("statusRadio")->width(), 200.0);
     QMetaObject::invokeMethod(item("radioDelete"), "clicked");
     QCOMPARE(radio->radios().size(), before);
     QVERIFY(radio->selectRadio(QStringLiteral("synth")));

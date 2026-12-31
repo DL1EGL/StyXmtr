@@ -4,19 +4,16 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
-#include <filesystem>
 #include <optional>
 
-#include "base/dynlib.h"
 #include "base/log.h"
-#include "core/exe_dir.h"
 #include "core/numtext.h"
 #include "core/xo_clock.h"
+#include "device/airspyhf_backend.h"
 #include "device/iio_backend.h"
+#include "device/optional_library.h"
 
 namespace styxmtr::device {
-
-namespace fs = std::filesystem;
 
 namespace {
 
@@ -61,60 +58,6 @@ struct Library {
     std::string file;
 };
 
-std::vector<fs::path> candidates() {
-#ifdef _WIN32
-    const std::vector<std::string> names = {"rtlsdr.dll", "librtlsdr.dll"};
-#elif defined(__APPLE__)
-    const std::vector<std::string> names = {"librtlsdr.dylib", "librtlsdr.2.dylib", "librtlsdr.0.dylib"};
-#else
-    const std::vector<std::string> names = {"librtlsdr.so.2", "librtlsdr.so.0", "librtlsdr.so"};
-#endif
-    std::vector<fs::path> folders;
-    if (const char* env = std::getenv("STYXMTR_RTLSDR_DIR"); env != nullptr && *env != '\0') {
-        folders.emplace_back(env);
-    }
-    if (const fs::path here = core::exeDir(); !here.empty()) {
-        folders.push_back(here);
-#ifdef __APPLE__
-        folders.push_back(here.parent_path() / "Frameworks");
-#endif
-    }
-#ifdef __APPLE__
-    folders.emplace_back("/opt/homebrew/lib");
-    folders.emplace_back("/usr/local/lib");
-#endif
-    std::vector<fs::path> out;
-    for (const fs::path& folder : folders) {
-        for (const std::string& name : names) {
-            out.push_back(folder / name);
-        }
-    }
-#if !defined(_WIN32) && !defined(__APPLE__)
-    // The package of the system, by name alone.
-    out.insert(out.end(), names.begin(), names.end());
-#endif
-    return out;
-}
-
-template <typename T>
-void bind(void* library, T& target, const char* name, std::string& missing) {
-    void* found = dynlib::symbol(library, name);
-    if (found == nullptr) {
-        missing += (missing.empty() ? "" : ", ") + std::string(name);
-    }
-    target = reinterpret_cast<T>(found);
-}
-
-const char* const kInstallHint =
-#ifdef _WIN32
-    "rtlsdr.dll (64 Bit) mit libusb-1.0.dll in den Ordner StyXmtr\\RTL im Benutzerordner legen oder den Ordner mit "
-    "STYXMTR_RTLSDR_DIR nennen.";
-#elif defined(__APPLE__)
-    "librtlsdr installieren (brew install librtlsdr) oder den Ordner mit STYXMTR_RTLSDR_DIR nennen.";
-#else
-    "librtlsdr installieren (Paket librtlsdr2, älter librtlsdr0) oder den Ordner mit STYXMTR_RTLSDR_DIR nennen.";
-#endif
-
 // Loaded once per run. A failure is not kept: whoever adds the file can try again.
 const Library& library() {
     static std::mutex mutex;
@@ -123,52 +66,53 @@ const Library& library() {
     if (loaded) {
         return *loaded;
     }
-    std::string incomplete;
-    for (const fs::path& path : candidates()) {
-        std::error_code error;
-        if (path.has_parent_path() && !fs::exists(path, error)) {
-            continue;
-        }
-        void* handle = dynlib::open(path);
-        if (handle == nullptr) {
-            if (path.has_parent_path()) {
-                incomplete = path.string() +
-                             " lässt sich nicht laden (falsche Bitbreite, oder eine Datei daneben fehlt)";
-            }
-            continue;
-        }
-        auto found = std::make_unique<Library>();
-        found->file = path.string();
-        RtlApi& api = found->api;
-        std::string missing;
-        bind(handle, api.get_device_count, "rtlsdr_get_device_count", missing);
-        bind(handle, api.get_device_name, "rtlsdr_get_device_name", missing);
-        bind(handle, api.get_index_by_serial, "rtlsdr_get_index_by_serial", missing);
-        bind(handle, api.open, "rtlsdr_open", missing);
-        bind(handle, api.close, "rtlsdr_close", missing);
-        bind(handle, api.set_center_freq, "rtlsdr_set_center_freq", missing);
-        bind(handle, api.set_freq_correction, "rtlsdr_set_freq_correction", missing);
-        bind(handle, api.get_tuner_type, "rtlsdr_get_tuner_type", missing);
-        bind(handle, api.get_tuner_gains, "rtlsdr_get_tuner_gains", missing);
-        bind(handle, api.set_tuner_gain, "rtlsdr_set_tuner_gain", missing);
-        bind(handle, api.set_tuner_gain_mode, "rtlsdr_set_tuner_gain_mode", missing);
-        bind(handle, api.set_agc_mode, "rtlsdr_set_agc_mode", missing);
-        bind(handle, api.set_sample_rate, "rtlsdr_set_sample_rate", missing);
-        bind(handle, api.get_sample_rate, "rtlsdr_get_sample_rate", missing);
-        bind(handle, api.reset_buffer, "rtlsdr_reset_buffer", missing);
-        bind(handle, api.read_async, "rtlsdr_read_async", missing);
-        bind(handle, api.cancel_async, "rtlsdr_cancel_async", missing);
-        if (!missing.empty()) {
-            incomplete = path.string() + " ist keine brauchbare librtlsdr (es fehlen: " + missing + ")";
-            continue;
-        }
-        std::string optional;
-        bind(handle, api.set_tuner_bandwidth, "rtlsdr_set_tuner_bandwidth", optional);
-        loaded = std::move(found);
-        return *loaded;
-    }
-    throw DeviceError((incomplete.empty() ? std::string("librtlsdr nicht gefunden") : incomplete) + ". " +
-                      kInstallHint);
+    const LoadedLibrary found = loadOptionalLibrary(
+        {"librtlsdr",
+         "STYXMTR_RTLSDR_DIR",
+#ifdef _WIN32
+         {"rtlsdr.dll", "librtlsdr.dll"},
+#elif defined(__APPLE__)
+         {"librtlsdr.dylib", "librtlsdr.2.dylib", "librtlsdr.0.dylib"},
+#else
+         {"librtlsdr.so.2", "librtlsdr.so.0", "librtlsdr.so"},
+#endif
+         {"rtlsdr_get_device_count", "rtlsdr_get_device_name", "rtlsdr_get_index_by_serial", "rtlsdr_open",
+          "rtlsdr_close", "rtlsdr_set_center_freq", "rtlsdr_set_freq_correction", "rtlsdr_get_tuner_type",
+          "rtlsdr_get_tuner_gains", "rtlsdr_set_tuner_gain", "rtlsdr_set_tuner_gain_mode", "rtlsdr_set_agc_mode",
+          "rtlsdr_set_sample_rate", "rtlsdr_get_sample_rate", "rtlsdr_reset_buffer", "rtlsdr_read_async",
+          "rtlsdr_cancel_async"},
+#ifdef _WIN32
+         "rtlsdr.dll (64 Bit) mit libusb-1.0.dll in den Ordner StyXmtr\\RTL im Benutzerordner legen oder den Ordner "
+         "mit STYXMTR_RTLSDR_DIR nennen."
+#elif defined(__APPLE__)
+         "librtlsdr installieren (brew install librtlsdr) oder den Ordner mit STYXMTR_RTLSDR_DIR nennen."
+#else
+         "librtlsdr installieren (Paket librtlsdr2, älter librtlsdr0) oder den Ordner mit STYXMTR_RTLSDR_DIR nennen."
+#endif
+        });
+    auto made = std::make_unique<Library>();
+    made->file = found.file;
+    RtlApi& api = made->api;
+    bindSymbol(found.handle, api.get_device_count, "rtlsdr_get_device_count");
+    bindSymbol(found.handle, api.get_device_name, "rtlsdr_get_device_name");
+    bindSymbol(found.handle, api.get_index_by_serial, "rtlsdr_get_index_by_serial");
+    bindSymbol(found.handle, api.open, "rtlsdr_open");
+    bindSymbol(found.handle, api.close, "rtlsdr_close");
+    bindSymbol(found.handle, api.set_center_freq, "rtlsdr_set_center_freq");
+    bindSymbol(found.handle, api.set_freq_correction, "rtlsdr_set_freq_correction");
+    bindSymbol(found.handle, api.get_tuner_type, "rtlsdr_get_tuner_type");
+    bindSymbol(found.handle, api.get_tuner_gains, "rtlsdr_get_tuner_gains");
+    bindSymbol(found.handle, api.set_tuner_gain, "rtlsdr_set_tuner_gain");
+    bindSymbol(found.handle, api.set_tuner_gain_mode, "rtlsdr_set_tuner_gain_mode");
+    bindSymbol(found.handle, api.set_agc_mode, "rtlsdr_set_agc_mode");
+    bindSymbol(found.handle, api.set_sample_rate, "rtlsdr_set_sample_rate");
+    bindSymbol(found.handle, api.get_sample_rate, "rtlsdr_get_sample_rate");
+    bindSymbol(found.handle, api.reset_buffer, "rtlsdr_reset_buffer");
+    bindSymbol(found.handle, api.read_async, "rtlsdr_read_async");
+    bindSymbol(found.handle, api.cancel_async, "rtlsdr_cancel_async");
+    bindSymbol(found.handle, api.set_tuner_bandwidth, "rtlsdr_set_tuner_bandwidth");
+    loaded = std::move(made);
+    return *loaded;
 }
 
 // What libusb's number means for whoever plugged in the stick.
@@ -772,6 +716,9 @@ void RtlBackend::close() {
 std::unique_ptr<Backend> openBackend(const std::string& uri, double timeoutS, const std::string& libiioDir) {
     if (isRtlUri(uri)) {
         return RtlBackend::open(uri);
+    }
+    if (isAirspyHfUri(uri)) {
+        return AirspyHfBackend::open(uri);
     }
     return IioBackend::open(uri, timeoutS, libiioDir);
 }

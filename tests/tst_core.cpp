@@ -508,7 +508,10 @@ private Q_SLOTS:
             const double hz = c.get("hz").asDouble();
             const QByteArray where = QByteArray::number(hz, 'f', 0);
             QVERIFY2(keyOf(bands::directBand(hz)) == c.get("direct"), where);
-            QVERIFY2(keyOf(bands::receiveBand(hz)) == c.get("receive"), where);
+            // The predecessor knew only the bands it transmits on; the others were "general" to it.
+            const auto receive = bands::receiveBand(hz);
+            const bool more = receive && !bands::directBand(hz) && receive->key != "general";
+            QVERIFY2(more ? c.get("receive").asString() == "general" : keyOf(receive) == c.get("receive"), where);
             QCOMPARE(bands::isQo100(hz), c.get("qo100").asBool());
             for (const std::string mode : {"USB", "LSB", "CW", "AM", "FM", "RADE", "XYZ"}) {
                 const Value& want = c.get("veto").get(mode);
@@ -519,6 +522,30 @@ private Q_SLOTS:
                 }
             }
         }
+        // The other amateur bands: to receive only, with the edges of IARU Region 1.
+        const bands::Reach hf = bands::reachOf("airspyhf:0");
+        const auto keyAt = [&](double hz) {
+            const auto band = bands::receiveBand(hz, hf);
+            return QString::fromStdString(band ? band->key : std::string("-"));
+        };
+        QCOMPARE(keyAt(3'499'999.0), QStringLiteral("general"));
+        QCOMPARE(keyAt(3'500'000.0), QStringLiteral("80m"));
+        QCOMPARE(keyAt(3'800'000.0), QStringLiteral("80m"));
+        QCOMPARE(keyAt(3'800'001.0), QStringLiteral("general"));
+        QCOMPARE(keyAt(145e6), QStringLiteral("2m"));
+        QCOMPARE(keyAt(45e6), QStringLiteral("-"));
+        QCOMPARE(keyAt(499.0), QStringLiteral("-"));
+        QCOMPARE(keyAt(432e6), QStringLiteral("70cm")); // the rig checks the range of the radio
+        QVERIFY(!bands::receiveBand(3.6e6)); // not with a Pluto
+        for (const bands::DirectBand& band : bands::receiveOnlyBands()) {
+            QVERIFY(band.contains(double(band.startHz)));
+            QVERIFY(!bands::directBand(double(band.startHz)));
+            QVERIFY2(bands::txVeto(double(band.startHz), "CW").has_value(), band.key.c_str());
+        }
+        QCOMPARE(hf.startHz(500.0), 500.0);
+        QCOMPARE(hf.startHz(0.0), 500.0);
+        QCOMPARE(hf.startHz(40e6), 60e6);
+        QCOMPARE(hf.startHz(144e6), 144e6);
         QVERIFY(data.get("lo").items().size() > 50);
         for (const Value& c : data.get("lo").items()) {
             const std::string key = c.get("band").asString();

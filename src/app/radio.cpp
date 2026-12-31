@@ -5,11 +5,13 @@
 #include "app/rigctld_port.h"
 #include "app/machine_info.h"
 #include "dsp/rade.h"
+#include "core/bands.h"
 #include "core/config.h"
 #include "app/audio_devices.h"
 #include "app/mm_page.h"
 #include "service/server.h"
 #include "core/licensing.h"
+#include "core/numtext.h"
 #include "core/qo100.h"
 #include "device/backend.h"
 #include "core/relay_channels.h"
@@ -1176,10 +1178,10 @@ QString Radio::pttRelayCheck(const QString& key) {
 }
 
 QVariantList Radio::sampleRateChoices() const {
-    const bool stick = RadioProfiles::isStick(profiles_.active().model);
+    const double highest = RadioProfiles::maxRateHz(profiles_.active().model);
     QVariantList out;
     for (const double hz : kSampleRates) {
-        if (!stick || hz <= RadioProfiles::kStickMaxRateHz) {
+        if (hz <= highest) {
             out << hz;
         }
     }
@@ -1838,7 +1840,7 @@ void Radio::open() {
         return;
     }
     if (targetFromRadio_ && profiles_.active().link != RadioProfile::Link::Synth && uri() == QLatin1String("synth:")) {
-        setError(QStringLiteral("Dem Radio fehlt die Adresse (Einstellungen > TRX-Steuerung)."));
+        setError(QStringLiteral("Dem Radio fehlt die Adresse (Einstellungen > Radio)."));
         return;
     }
     if (opener_.joinable()) {
@@ -2167,7 +2169,7 @@ void Radio::setRadeWholeNb(bool on) {
 // According to the band plan FreeDV belongs in the DIGI segment. If the VFO leaves it
 // in RADE or RADE V2, the mode switches to USB.
 // Only when leaving: whoever selects RADE outside QO-100 stays with it.
-// With the checkbox under TRX control the whole NB transponder applies.
+// With the checkbox under Radio the whole NB transponder applies.
 bool Radio::radeLeftDigi() {
     const bool whole = radeWholeNb();
     const double low = whole ? kNbLowHz : kDigiLowHz;
@@ -2211,8 +2213,10 @@ void Radio::restoreRig() {
     const auto tryCall = [](const std::string& what, const std::function<void()>& call) {
         try {
             call();
+            return true;
         } catch (const std::exception& error) {
             log::info(kLog, "Gemerkte Einstellung " + what + " abgelehnt: " + error.what());
+            return false;
         }
     };
     // RADE V1 and V2 are not yet a standard in amateur radio: never remembered,
@@ -2235,7 +2239,16 @@ void Radio::restoreRig() {
     }
     const double hz = settings.value(kFrequencyKey, 0.0).toDouble();
     if (hz > 0.0 && std::isfinite(hz)) {
-        tryCall("Frequenz", [&] { client_->call("set_frequency", {Value::integer(std::llround(hz))}); });
+        const auto tune = [&](double to) {
+            return tryCall("Frequenz", [&] { client_->call("set_frequency", {Value::integer(std::llround(to))}); });
+        };
+        // Out of reach of this radio: where its range begins (requested by the author, 31 Dec 2026).
+        const RadioProfile& radio = profiles_.active();
+        if (!tune(hz) && targetFromRadio_ && radio.link != RadioProfile::Link::Synth) {
+            const double start = bands::reachOf(uri().toStdString()).startHz(std::ceil(radio.lowMhz * 1e6 - 0.5));
+            log::info(kLog, "VFO auf die Anfangsfrequenz des Radios: " + numtext::mhz(start, 6) + " MHz");
+            tune(start);
+        }
     }
     for (const QString& group : {kRxGroup, kVfoGroup}) {
         settings.beginGroup(group);
@@ -2871,7 +2884,7 @@ void Radio::checkLink(const QVariantMap& status) {
     };
     const auto advice = [](const LinkCheck& check) -> std::string {
         if (!smallestRate(check.wantedHz())) {
-            return "kleinere Abtastrate wählen (Einstellungen > TRX-Steuerung)";
+            return "kleinere Abtastrate wählen (Einstellungen > Radio)";
         }
         std::string out = "schon die kleinste Abtastrate: Rechner oder Verbindung kommt nicht nach";
         if (const auto load = machine::recentLoad()) {

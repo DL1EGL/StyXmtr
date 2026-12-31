@@ -990,7 +990,7 @@ void TstApp::radeStartsOnCallingFrequency() {
     QCOMPARE(radio.mode(), QStringLiteral("RADE"));
     radio.setFrequency(10'489'700'000.0); // out: USB
     QCOMPARE(radio.mode(), QStringLiteral("USB"));
-    // With the check box under TRX control the whole NB transponder applies, only outside
+    // With the check box under Radio the whole NB transponder applies, only outside
     // it does it become USB.
     QVERIFY(!radio.radeWholeNb()); // off by default
     // Beacon correction: on by default, off applies without reconnecting.

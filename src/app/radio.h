@@ -86,7 +86,7 @@ class Radio : public QObject {
     Q_PROPERTY(bool localDevice READ localDevice NOTIFY targetChanged)
     Q_PROPERTY(QString savedToken READ savedToken NOTIFY targetChanged)
     Q_PROPERTY(QString serviceVersion READ serviceVersion NOTIFY connectedChanged)
-    // The radios defined in Settings > TRX control: [{ id, name }], and the one in use
+    // The radios defined in Settings > Radio: [{ id, name }], and the one in use
     // with everything the page shows (radio_selector.cpp).
     Q_PROPERTY(QVariantList radios READ radios NOTIFY radiosChanged)
     Q_PROPERTY(QVariantMap activeRadio READ activeRadio NOTIFY radiosChanged)
@@ -133,7 +133,7 @@ class Radio : public QObject {
     // The buttons GPO 1 to GPO 8: {number, name (the operator's own, empty = "GPO 1"),
     // on, assigned (a relay follows it)}. All off at the start; independent of the Pluto.
     Q_PROPERTY(QVariantList gpos READ gpos NOTIFY gpoChanged)
-    // Bands and converters as in PlutoTRX (settings, TRX control): the RX
+    // Bands and converters as in PlutoTRX (settings, Radio): the RX
     // converter of QO-100, i.e. the LNB oscillator in MHz. Empty (invalid) =
     // as in the configuration (configLnbMhz). Applies on the next open.
     Q_PROPERTY(QVariant lnbMhz READ lnbMhz WRITE setLnbMhz NOTIFY stationChanged)
@@ -680,7 +680,7 @@ public Q_SLOTS:
     void abortTxCalibration();
     void applyTxCalibration();
     void setQtocDecode(bool on);
-    // Settings > TRX-Steuerung > Preset: the least load on a weak computer.
+    // Settings > Radio > Preset: the least load on a weak computer.
     // Lowest sample rate, largest TX buffer, scope resolution coarse, QTOC decode,
     // transcription, HamDRM and Mic NR off; the main window switches the memory
     // receivers off on lowLoadPresetApplied. Rate and buffer reconnect, so they come last.

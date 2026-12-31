@@ -49,6 +49,8 @@ constexpr double kS9HoldDb = 0.5;
 // 50 ohms); for 30 to 144 MHz there is no definition, so no reference there.
 constexpr double kS9VhfDbm = -93.0;
 constexpr double kS9VhfFromHz = 144e6;
+constexpr double kS9HfDbm = -73.0; // the same recommendation, below 30 MHz
+constexpr double kS9HfToHz = 30e6;
 // Nominal value, UNVERIFIED: input level in dBm that the Pluto at 0 dB
 // gain sees as 0 dBFS (full-scale tone). Not measured; how far
 // one's own device deviates is compensated by the level correction in the settings.
@@ -385,10 +387,11 @@ void PlutoRig::resetS9() {
 // S9 in dBFS on a direct band: dBm = dBFS - gain + nominal value +
 // correction, so conversely dBFS = dBm + gain - nominal value - correction.
 std::optional<double> PlutoRig::directS9Dbfs() const {
-    if (!direct_ || double(freqHz_) < kS9VhfFromHz) {
+    const bool hf = double(freqHz_) <= kS9HfToHz;
+    if (!direct_ || (!hf && double(freqHz_) < kS9VhfFromHz)) {
         return std::nullopt;
     }
-    return kS9VhfDbm + levelGainDb_.load() - kRxFullScaleDbm - rx_.levelOffsetDb;
+    return (hf ? kS9HfDbm : kS9VhfDbm) + levelGainDb_.load() - kRxFullScaleDbm - rx_.levelOffsetDb;
 }
 
 dsp::Sweep PlutoRig::withS9(dsp::Sweep sweep) {

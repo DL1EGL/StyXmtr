@@ -281,7 +281,7 @@ RowLayout {
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
                 ToolTip.text: root.tx && root.tx.vox ? qsTr("Keine CW-ID mit VOX")
-                              : !hasCallsign ? qsTr("Keine CW-ID ohne Rufzeichen (Einstellungen > TRX-Steuerung)")
+                              : !hasCallsign ? qsTr("Keine CW-ID ohne Rufzeichen (Einstellungen > Radio)")
                               : qsTr("CW-ID an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)")
             }
         }

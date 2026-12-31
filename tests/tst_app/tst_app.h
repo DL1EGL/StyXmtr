@@ -556,6 +556,8 @@ private Q_SLOTS:
     void radioReceiverHasNoTransmitControls();
     void radioRangeOnlyNarrows();
     void radioStickIsAReceiver();
+    void radioAirspyHasItsOwnReach();
+    void radioStartsWhereItsRangeBegins();
     void radioSimplexAndPttOutput();
     void lnbAndCalibrationAreKept();
     void bulletinsShowLikePlutoTrx();

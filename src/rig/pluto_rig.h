@@ -149,7 +149,7 @@ private:
         // FM deviation for transmit and receive: +-2.5 kHz per DARC band plan
         // (12.5 kHz raster, 12K F3E), switchable to +-5 kHz (16K0F3E).
         double fmDeviation = 2'500.0;
-        // Correction of the level reference without beacon in dB (settings, TRX control):
+        // Correction of the level reference without beacon in dB (settings, Radio):
         // how far the nominal value kRxFullScaleDbm is off on one's own Pluto.
         double levelOffsetDb = 0.0;
     };
@@ -325,6 +325,8 @@ private:
     double qo100Lo() const;
     std::pair<double, double> qo100OffsetNow();
     std::optional<bands::DirectBand> receiveBandOf(double hz) const;
+    // Whether the device receives this frequency (behind a converter) and the radio may.
+    bool atDeviceReached(double hz) const;
     void checkReachable(double hz);
     std::pair<std::optional<bands::DirectBand>, std::vector<double>> rxTarget(double hz);
     void followBand(double hz);

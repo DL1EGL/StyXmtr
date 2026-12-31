@@ -143,7 +143,7 @@ private:
     std::chrono::steady_clock::time_point t0_{};
 };
 
-// The backend for an address: the RTL stick or the Pluto (libiio).
+// The backend for an address: the RTL stick, the Airspy HF+ or the Pluto (libiio).
 std::unique_ptr<Backend> openBackend(const std::string& uri, double timeoutS, const std::string& libiioDir);
 
 } // namespace styxmtr::device

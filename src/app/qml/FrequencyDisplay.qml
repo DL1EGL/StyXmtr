@@ -23,6 +23,7 @@ Row {
     // and stay reserved while a VFO is shown, so the digits do not move when A and
     // B or split change (reported 18 Dec 2026).
     property string vfoLabel: ""
+    property real lowestHz: 70e6 // where the radio in use begins to receive
     property string roleLabel: ""
     // In the fixed font "VFO A" and "VFO B" are equally wide, so the label does
     // not move either (reported 19 Dec 2026); "RX" and "TX" are narrower.
@@ -42,6 +43,7 @@ Row {
     FrequencyKeypad {
         id: keypad
         vfoHz: root.hz
+        lowestHz: root.lowestHz
         onEntered: hz => root.digitTuned(hz)
     }
 

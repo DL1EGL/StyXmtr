@@ -1457,7 +1457,7 @@ void PlutoRig::setTx(const std::string& key, const Value& value) {
         {
             std::lock_guard lock(mutex_);
             if (number == 2.0 && open_ && !tx2_) {
-                throw refused("TX2 gibt es nur im 2R2T-Modus (Einstellungen > TRX-Steuerung), wenn die Firmware "
+                throw refused("TX2 gibt es nur im 2R2T-Modus (Einstellungen > Radio), wenn die Firmware "
                               "des Pluto auf 2r2t steht (fw_setenv mode 2r2t, dann Neustart) und Senden "
                               "freigegeben ist.");
             }

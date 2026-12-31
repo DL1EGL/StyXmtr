@@ -143,7 +143,7 @@ ColumnLayout {
         list[index] = Object.assign({}, list[index], { on: on })
         save(list)
     }
-    // Preset for weak computers (Settings > TRX-Steuerung): every receiver off
+    // Preset for weak computers (Settings > Radio): every receiver off
     // as by a click on its button; frequency and settings stay stored.
     Connections {
         target: root.radio

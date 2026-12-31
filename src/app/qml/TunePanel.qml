@@ -95,7 +95,7 @@ RowLayout {
     readonly property bool showBeaconHint: beaconHint && (!beaconLocked || !beaconCorrected) && !calRunning
     readonly property string calText: {
         if (showBeaconHint && !beaconCorrected) {
-            return qsTr("QTOC braucht die Bakenkorrektur, sonst misst es die Drift des LNB mit. Schalte sie unter Einstellungen > TRX-Steuerung ein und drück dann noch einmal.")
+            return qsTr("QTOC braucht die Bakenkorrektur, sonst misst es die Drift des LNB mit. Schalte sie unter Einstellungen > Radio ein und drück dann noch einmal.")
         }
         if (showBeaconHint) {
             return qsTr("QTOC startet erst, wenn die Bake eingerastet ist. Warte, bis ihre Anzeige grün wird, und drück dann noch einmal.")

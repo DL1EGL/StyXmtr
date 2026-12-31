@@ -1,5 +1,6 @@
 #include "core/bands.h"
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <stdexcept>
@@ -36,6 +37,64 @@ const std::vector<DirectBand>& directBands() {
     return list;
 }
 
+const std::vector<DirectBand>& receiveOnlyBands() {
+    static const std::vector<DirectBand> list = {
+        {"2200m", 135'700, 137'800, 136'000},
+        {"630m", 472'000, 479'000, 474'200},
+        {"160m", 1'810'000, 2'000'000, 1'840'000},
+        {"80m", 3'500'000, 3'800'000, 3'700'000},
+        {"60m", 5'351'500, 5'366'500, 5'354'000},
+        {"40m", 7'000'000, 7'200'000, 7'100'000},
+        {"30m", 10'100'000, 10'150'000, 10'120'000},
+        {"20m", 14'000'000, 14'350'000, 14'200'000},
+        {"17m", 18'068'000, 18'168'000, 18'130'000},
+        {"15m", 21'000'000, 21'450'000, 21'250'000},
+        {"12m", 24'890'000, 24'990'000, 24'950'000},
+        {"10m", 28'000'000, 29'700'000, 28'500'000},
+        {"6m", 50'000'000, 52'000'000, 50'150'000},
+        {"4m", 70'000'000, 70'500'000, 70'200'000},
+        {"9cm", 3'400'000'000, 3'475'000'000, 3'400'100'000},
+        {"6cm", 5'650'000'000, 5'850'000'000, 5'760'200'000},
+    };
+    return list;
+}
+
+bool Reach::contains(double hz) const {
+    return double(lowHz) <= hz && hz <= double(highHz) && !(double(gapLowHz) < hz && hz < double(gapHighHz));
+}
+
+bool Reach::touches(double fromHz, double toHz) const {
+    return fromHz <= double(highHz) && toHz >= double(lowHz) &&
+           !(fromHz > double(gapLowHz) && toHz < double(gapHighHz));
+}
+
+double Reach::startHz(double fromHz) const {
+    const double hz = std::max(fromHz, double(lowHz));
+    return double(gapLowHz) < hz && hz < double(gapHighHz) ? double(gapHighHz) : hz;
+}
+
+std::string Reach::text() const {
+    const auto one = [](long long hz) {
+        return hz < 1'000'000 ? gText(double(hz) / 1e3) + " kHz" : gText(double(hz) / 1e6) + " MHz";
+    };
+    if (gapHighHz == 0) {
+        return "von " + one(lowHz) + " bis " + one(highHz);
+    }
+    return "von " + one(lowHz) + " bis " + one(gapLowHz) + " und von " + one(gapHighHz) + " bis " + one(highHz);
+}
+
+Reach reachOf(const std::string& uri) {
+    Reach reach;
+    if (uri.rfind("rtl:", 0) == 0) {
+        reach.lowHz = 24'000'000; // the lowest tuner in use
+    } else if (uri.rfind("airspyhf:", 0) == 0) {
+        // Discovery: HF 0.5 kHz to 31 MHz, VHF 60 to 260 MHz. libairspyhf holds its LO at
+        // 180 kHz or above.
+        reach = {500, 260'000'000, 31'000'000, 60'000'000, 200'000.0};
+    }
+    return reach;
+}
+
 const DirectBand& generalCoverage() {
     static const DirectBand band{"general", kRxLowHz, kRxHighHz, kRxLowHz};
     return band;
@@ -50,16 +109,22 @@ std::optional<DirectBand> directBand(double hz) {
     return std::nullopt;
 }
 
-std::optional<DirectBand> receiveBand(double hz, long long lowHz) {
+std::optional<DirectBand> receiveBand(double hz, const Reach& reach) {
     if (auto band = directBand(hz)) {
         return band;
     }
-    DirectBand general = generalCoverage();
-    general.lowHz = general.startHz = lowHz;
-    if (general.contains(hz)) {
-        return general;
+    if (!reach.contains(hz)) {
+        return std::nullopt;
     }
-    return std::nullopt;
+    for (const DirectBand& band : receiveOnlyBands()) {
+        if (band.contains(hz)) {
+            return band;
+        }
+    }
+    DirectBand general = generalCoverage();
+    general.lowHz = general.startHz = reach.lowHz;
+    general.highHz = reach.highHz;
+    return general;
 }
 
 std::string receiveRangeText() {

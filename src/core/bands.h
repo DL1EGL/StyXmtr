@@ -18,7 +18,6 @@ inline constexpr double kLoOffsetFraction = 0.2;
 inline constexpr double kReachFraction = 0.4;
 inline constexpr double kEdgeMarginHz = 15'000.0;
 inline constexpr long long kRxLowHz = 70'000'000;
-inline constexpr long long kStickLowHz = 24'000'000; // the lowest tuner in use in RTL-SDR sticks
 inline constexpr long long kRxHighHz = 6'000'000'000;
 inline constexpr long long kQo100RxLowHz = 10'000'000'000;
 inline constexpr long long kQo100RxHighHz = 10'500'000'000;
@@ -33,14 +32,34 @@ struct DirectBand {
     bool operator==(const DirectBand& other) const { return key == other.key; }
 };
 
+// What a device receives by itself, without a converter.
+struct Reach {
+    long long lowHz = kRxLowHz;
+    long long highHz = kRxHighHz;
+    long long gapLowHz = 0; // in between nothing
+    long long gapHighHz = 0;
+    double lowestLoHz = 0.0; // the receive LO goes no lower
+    bool contains(double hz) const;
+    // Whether anything from fromHz to toHz is within it.
+    bool touches(double fromHz, double toHz) const;
+    // The first frequency from fromHz on that is received.
+    double startHz(double fromHz) const;
+    std::string text() const; // "von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz"
+};
+// By the address: rtl:, airspyhf:, otherwise a Pluto.
+Reach reachOf(const std::string& uri);
+
 const std::vector<DirectBand>& directBands();
+// The other amateur bands of IARU Region 1, to receive only. Not in directBands(): that
+// list says where the transmitter may go.
+const std::vector<DirectBand>& receiveOnlyBands();
 const DirectBand& generalCoverage();
 
 // The band on which the Pluto transmits directly, or nothing.
 std::optional<DirectBand> directBand(double hz);
-// The band for receiving: a direct one, otherwise general coverage from lowHz (70 MHz
-// with a Pluto) to 6 GHz.
-std::optional<DirectBand> receiveBand(double hz, long long lowHz = kRxLowHz);
+// The band for receiving: a direct one, one to receive only, otherwise general coverage
+// as far as the device reaches.
+std::optional<DirectBand> receiveBand(double hz, const Reach& reach = {});
 std::string receiveRangeText();
 // Throws std::out_of_range for an unknown key.
 const DirectBand& bandByKey(const std::string& key);

@@ -1113,7 +1113,7 @@ void TstApp::manualShots() {
         radio.setScope(QStringLiteral("scope_mode"), mode);
         QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 5000);
     }
-    // Settings, TRX control.
+    // Settings, Radio.
     auto* settings = findIn<QObject>(window, QStringLiteral("settingsDialog"));
     QVERIFY(settings != nullptr);
     QMetaObject::invokeMethod(settings, "open");

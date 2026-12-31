@@ -21,6 +21,7 @@
 #include "app/settings_file.h"
 #include "core/config.h"
 #include "device/iio_backend.h"
+#include "device/airspyhf_backend.h"
 #include "device/rtl_backend.h"
 #include "dsp/rade.h"
 #include "base/log.h"
@@ -266,11 +267,15 @@ QString deviceText(const std::string& probeUri, const std::string& libiioDir) {
     if (probeUri.rfind("synth:", 0) == 0) {
         return out + line(QStringLiteral("Probe"), target + QStringLiteral(": nachgebaut, kein Gerät"));
     }
-    if (device::isRtlUri(probeUri)) {
-        out += line(QStringLiteral("librtlsdr"), QString::fromStdString(device::RtlBackend::libraryText()));
+    if (device::isRtlUri(probeUri) || device::isAirspyHfUri(probeUri)) {
+        const bool airspy = device::isAirspyHfUri(probeUri);
+        out += airspy
+                   ? line(QStringLiteral("libairspyhf"), QString::fromStdString(device::AirspyHfBackend::libraryText()))
+                   : line(QStringLiteral("librtlsdr"), QString::fromStdString(device::RtlBackend::libraryText()));
         try {
-            const auto stick = device::RtlBackend::open(probeUri);
-            out += line(QStringLiteral("Probe"), QString::fromStdString(stick->describe()) + QStringLiteral(": antwortet"));
+            const auto receiver = device::openBackend(probeUri, 3.0, libiioDir);
+            out +=
+                line(QStringLiteral("Probe"), QString::fromStdString(receiver->describe()) + QStringLiteral(": antwortet"));
         } catch (const std::exception& error) {
             out += line(QStringLiteral("Probe"), target + QStringLiteral(": ") + QString::fromUtf8(error.what()));
         }

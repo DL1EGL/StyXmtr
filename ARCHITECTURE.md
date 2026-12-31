@@ -22,7 +22,7 @@ wire ← base ← core ← dsp ← iq ← device ← rig ← service ← app
 | `styxmtr_core` | `src/core` | Configuration, bands, the QO-100 band plan and LO planning, registration keys (Ed25519 verification), numbers as text. |
 | `styxmtr_dsp` | `src/dsp` | All signal processing: receive chain, transmit chain, waterfall, beacon tracking, decoders. Pure computation, no device. |
 | `styxmtr_iq` | `src/iq` | I/Q files (raw and WAV/RF64) and level measurements. |
-| `styxmtr_device` | `src/device` | The Pluto behind a thin `Backend` interface (libiio, RTL-SDR stick, memory, synthetic transponder), TX safety, PTT outputs, serial lines, MQTT. |
+| `styxmtr_device` | `src/device` | The Pluto behind a thin `Backend` interface (libiio, RTL-SDR stick, Airspy HF+, memory, synthetic transponder), TX safety, PTT outputs, serial lines, MQTT. |
 | `styxmtr_rig` | `src/rig`, `src/txcal` | The rig: `PlutoRig` (real), `FakeRig` (answers like the Python fake), `RigHub` (one rig, many views). `src/txcal` holds the safety rules and the run of the TX offset calibration behind a small `Port`, so the run is tested without a device. |
 | `styxmtr_service` | `src/service` | The network service: server, sessions, mDNS announcement. |
 | `styxmtr_pathcheck` | `src/pathcheck` | The path checker, on top of `dsp`. |
@@ -48,6 +48,12 @@ Both belong to the radio (`app/radio_profiles.h`) and go into the configuration 
 ## An RTL-SDR stick instead of the Pluto
 
 An address `rtl:0` (or `rtl:<serial number>`) opens an RTL2832 stick instead of the Pluto: `device::RtlBackend` (`src/device/rtl_backend.h`) on librtlsdr. `device::openBackend` picks the backend by the address. In the application it is the model „RTL-SDR“ of a radio (`app/radio_profiles.h`), always a receiver on USB. The rig refuses to transmit as well: `makeRig` creates it without permission, whatever the application says, and `Backend::isPluto()` keeps the AD9361's FIR and target state out of it. The RTL2832 has no sample rate between 300 and 900 kS/s, so 0.768 MS/s is taken at twice the rate and halved in the backend. The gain follows the tuner's table, and the AGC is our own, because the tuner's automatic does not report its gain. The stick forgets its clock correction, so it is written at every connection. The USB stream runs from the first connection on and is only muted in between; on Windows even closing leaves the stick open for the next connection (`RtlStream`), because librtlsdr itself crashed there in about one of twenty stops.
+
+## An Airspy HF+ Discovery
+
+An address `airspyhf:0` (or `airspyhf:<serial number>`) opens an Airspy HF+ through `device::AirspyHfBackend` (`src/device/airspyhf_backend.h`) on libairspyhf, built like the stick; both load their library with `device::loadOptionalLibrary`. It runs at 768 kS/s only. The reach of every device is in one place, `bands::reachOf`: 0.5 kHz to 31 MHz and 60 to 260 MHz here, and a lowest LO of 200 kHz, because the library silently clamps anything below about 180 kHz. `hardwaregain` counts in steps of 6 dB: 48 dB is no attenuation, 54 dB adds the preamplifier, whose digital compensation in the library is undone so that the level follows the gain. The clock correction is added to the factory calibration and lasts until the device is closed; nothing is ever written into its flash.
+
+`bands::receiveOnlyBands` holds the amateur bands StyXmtr only receives on. `bands::directBands` stays the list of where the transmitter may go; a band never belongs into both.
 
 ## From the antenna to the speaker
 

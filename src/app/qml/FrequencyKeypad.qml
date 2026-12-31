@@ -97,10 +97,12 @@ Popup {
         }
     }
 
-    // What the Pluto receives directly and the QO-100 downlink via the LNB,
+    // Where the radio in use begins to receive.
+    property real lowestHz: 70e6
+    // What it receives directly and the QO-100 downlink via the LNB,
     // as for the entry field of the VFO group (VfoBlock.reachableHz).
     function reachableHz(hz) {
-        return (hz >= 70e6 && hz <= 6e9) || (hz >= 10.45e9 && hz <= 10.5e9)
+        return (hz >= lowestHz && hz <= 6e9) || (hz >= 10.45e9 && hz <= 10.5e9)
     }
     // Text in place of the selection, or at the cursor.
     function put(text) {

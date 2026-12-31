@@ -216,7 +216,7 @@ RowLayout {
                 // Three columns without wrapping, of equal width: AGC and RF gain,
                 // filter and filter width, NR and NR level. Squelch and Auto-Notch are
                 // only in the sidebar, the FM deviation under
-                // Settings > TRX control.
+                // Settings > Radio.
                 RowLayout {
                     id: rxColumnsRow
                     objectName: "rxColumns"
@@ -784,10 +784,10 @@ RowLayout {
                         }
                     }
                     Label {
-                        visible: root.b.band === "general"
+                        visible: root.b.band === "general" || !!root.b.receive_only
                         color: Theme.dim
                         font.pixelSize: 12
-                        text: qsTr("Außerhalb der Bänder: nur Empfang.")
+                        text: root.b.receive_only && root.b.band !== "general" ? qsTr("Auf diesem Band nur Empfang.") : qsTr("Außerhalb der Bänder: nur Empfang.")
                     }
                 }
 

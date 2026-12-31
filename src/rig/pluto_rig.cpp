@@ -10,6 +10,7 @@
 #include <tuple>
 
 #include "core/qo100.h"
+#include "device/airspyhf_backend.h"
 #include "device/rtl_backend.h"
 #include "device/relay_hub.h"
 #include "device/relay_switch.h"
@@ -391,9 +392,16 @@ void PlutoRig::open() {
         rxLoHz_ = config_.effectiveRxLoHz(0.0, rateHz_);
         if (freqHz_ == 0) {
             freqHz_ = static_cast<std::int64_t>(qo100::beaconMiddle().downlinkHz + 50'000.0);
+            // A plain receiver may not reach that behind the LNB: then where its range begins.
+            if (!backend_->isPluto() && !atDeviceReached(qo100::downlinkToIf(double(freqHz_), qo100LnbHz(), 0.0))) {
+                freqHz_ = std::llround(bands::reachOf(config_.uri()).startHz(config_.number("rx_range_low_hz")));
+            }
         }
         setDirect(receiveBandOf(double(freqHz_)));
-        const double lo = direct_ ? bands::planLo(double(freqHz_), *direct_, rateHz_) : rxLoHz_;
+        double lo = direct_ ? bands::planLo(double(freqHz_), *direct_, rateHz_) : rxLoHz_;
+        if (direct_ && !backend_->isPluto()) {
+            lo = rxTarget(double(freqHz_)).second.front();
+        }
         device::StreamPlan rx;
         rx.sampleRateHz = rateHz_;
         rx.loHz = lo;
@@ -401,7 +409,7 @@ void PlutoRig::open() {
         rx.bufferSamples = 65'536;
         rx.gainMode = config_.text("rx_gain_mode");
         rx.gainDb = config_.number("rx_gain_db");
-        // 2R2T mode (Settings > TRX control): only when it is on
+        // 2R2T mode (Settings > Radio): only when it is on
         // is there an antenna selection. Off means RX1 and TX1, regardless of what is stored per band.
         const bool dual = config_.flag("mode_2r2t");
         rx2_ = dual && backend_->hasRx2();
@@ -413,7 +421,8 @@ void PlutoRig::open() {
                              " ist RX2 gewählt, der Pluto hat aber keinen (Firmware nicht 2r2t) - Empfang über RX1");
         }
 
-        chain_ = std::make_unique<dsp::RxChain>(rateHz_, lo, config_, mode_);
+        // The chain begins on QO-100 and only computes there with the LO that belongs to it.
+        chain_ = std::make_unique<dsp::RxChain>(rateHz_, rxLoHz_, config_, mode_);
         chain_->retarget(lo, rxLnbHz()); // on a direct band without LNB
         // The calibrated noise reference of the S/N follows the gain set now
         // (slider, or what deviceHealth() reads from the Pluto's AGC).
@@ -480,7 +489,9 @@ void PlutoRig::open() {
         detachMultimedia();
         tracker_.reset();
         beaconView_.reset();
-        const std::string deviceLabel = device::isRtlUri(config_.uri()) ? "RTL-SDR" : "Pluto";
+        const std::string deviceLabel = device::isRtlUri(config_.uri())        ? "RTL-SDR"
+                                        : device::isAirspyHfUri(config_.uri()) ? "Airspy HF+"
+                                                                               : "Pluto";
         if (backend_) {
             backend_->close();
             backend_.reset();
@@ -1452,7 +1463,7 @@ void PlutoRig::setRx(const std::string& key, const Value& value) {
         }
         std::lock_guard lock(mutex_);
         if (number == 2.0 && open_ && !rx2_) {
-            throw refused("RX2 gibt es nur im 2R2T-Modus (Einstellungen > TRX-Steuerung) und wenn die Firmware "
+            throw refused("RX2 gibt es nur im 2R2T-Modus (Einstellungen > Radio) und wenn die Firmware "
                           "des Pluto auf 2r2t steht (fw_setenv mode 2r2t, dann Neustart).");
         }
         const int before = rxAntennaFor(bandKey());
@@ -2139,7 +2150,7 @@ Value PlutoRig::deviceHealth() {
     } catch (const device::DeviceError&) {
     }
     try {
-        // The clock correction in the Pluto, whoever wrote it (Settings > TRX control).
+        // The clock correction in the Pluto, whoever wrote it (Settings > Radio).
         std::string raw = backend_->readAttr(device::kPhy, "xo_correction");
         raw.erase(raw.find_last_not_of(" \t\r\n") + 1);
         health.set("xo_correction_hz", Value::number(numtext::parseDouble(raw)));

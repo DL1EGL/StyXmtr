@@ -164,7 +164,7 @@ void TstApp::mainWindowLinkWarningAtTheSmallestRate() {
                      {QStringLiteral("tx_lowest_rate"), true}};
     QString text = call("linkText", link, false);
     QVERIFY2(text.contains(QStringLiteral("kleinere Abtastrate")), qPrintable(text));
-    QVERIFY2(call("linkHint", link, false).contains(QStringLiteral("TRX-Steuerung senken")), qPrintable(text));
+    QVERIFY2(call("linkHint", link, false).contains(QStringLiteral("Radio senken")), qPrintable(text));
     // Transmit stream at the smallest rate, load not known yet.
     text = call("linkText", link, true);
     QVERIFY2(text.startsWith(QStringLiteral("Senden: Pluto bekommt nur 0,700 von 0,768 MS/s")), qPrintable(text));
@@ -2244,7 +2244,7 @@ void TstApp::mainWindowMemoryRxToggle() {
     QVERIFY(toggle->isVisible());
 }
 
-// Settings > TRX-Steuerung > Preset (requested by the author, 21 Dec 2026): the
+// Settings > Radio > Preset (requested by the author, 21 Dec 2026): the
 // least load for a weak computer. Every memory receiver off but kept, lowest rate,
 // largest TX buffer, scope resolution coarse, QTOC decode off; one reconnect.
 void TstApp::mainWindowLowLoadPreset() {
@@ -4291,12 +4291,16 @@ void TstApp::mainWindowFooterError() {
     QVERIFY(readings);
     const QRectF r = readings->mapRectToScene(QRectF(0, 0, readings->width(), readings->height()));
     QVERIFY(readings->clip());
-    // Connect/Disconnect far left, Settings right of it, the readings after them.
+    // The radio in use far left, then Connect/Disconnect and Settings, the readings after them.
     auto* connect = findItem(window->contentItem(), QStringLiteral("connectToggle"));
     QVERIFY(connect);
     const QRectF c = connect->mapRectToScene(QRectF(0, 0, connect->width(), connect->height()));
-    QVERIFY2(c.left() >= 0.0 && c.right() <= s.left(),
-             qPrintable(QStringLiteral("%1 %2 %3").arg(c.left()).arg(c.right()).arg(s.left())));
+    auto* active = findItem(window->contentItem(), QStringLiteral("statusRadio"));
+    QVERIFY(active);
+    const QRectF a = active->mapRectToScene(QRectF(0, 0, active->width(), active->height()));
+    QCOMPARE(a.left(), 10.0);
+    QVERIFY(a.width() > 20.0 && a.right() <= c.left());
+    QVERIFY2(c.right() <= s.left(), qPrintable(QStringLiteral("%1 %2 %3").arg(c.left()).arg(c.right()).arg(s.left())));
     QVERIFY2(s.right() <= r.left(), qPrintable(QStringLiteral("%1 %2").arg(s.right()).arg(r.left())));
     QVERIFY(e.width() <= r.width());
 }
@@ -5972,7 +5976,7 @@ void TstApp::mainWindowDesignsAndSettings() {
     }
 }
 
-// TRX control: bands and converters, receive calibration.
+// Radio: bands and converters, receive calibration.
 void TstApp::mainWindowSettingsTrxControl() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -7291,7 +7295,7 @@ void TstApp::mainWindowColorSchemeEditor() {
     store->setProperty("scopeColors", before);
 }
 
-// The footer opens Settings > TRX control with the connection at the top.
+// The footer opens Settings > Radio with the connection at the top.
 void TstApp::mainWindowFooterOpensTrxControl() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");

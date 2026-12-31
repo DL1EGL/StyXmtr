@@ -220,7 +220,7 @@ function.
 | `mr:1` … `mr:8` | short press switches the memory receiver on or off, half a second stores the VFO in it | button |
 | `mr_audio:1` … `mr_audio:8` | hold the audio of the memory receiver or let go; only while it is on | button |
 | `mr_recall:1` … `mr_recall:8` | MR > VFO | button |
-| `ptt_hold` | transmit while held, at most the maximum transmit time (Settings > TRX control, 0 to 15 minutes, factory 5) | button |
+| `ptt_hold` | transmit while held, at most the maximum transmit time (Settings > Radio, 0 to 15 minutes, factory 5) | button |
 | `ptt_toggle` | first press transmits, second receives (like the PTT button); the same maximum transmit time, with 0 StyXmtr's 900 s watchdog | button |
 
 Held buttons repeat: `op:UP`/`op:DOWN` every 0.1 s, `op:AF_UP`/`op:AF_DOWN`

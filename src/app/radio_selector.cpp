@@ -44,7 +44,10 @@ QVariantMap Radio::activeRadio() const {
             {QStringLiteral("device"), savedLocalUri()},
             {QStringLiteral("low_mhz"), radio.lowMhz},
             {QStringLiteral("high_mhz"), radio.highMhz},
-            {QStringLiteral("stick"), RadioProfiles::isStick(radio.model)},
+            {QStringLiteral("usb_receiver"), RadioProfiles::isUsbReceiver(radio.model)},
+            {QStringLiteral("device_name"), RadioProfiles::deviceName(RadioProfiles::deviceOf(radio.model))},
+            {QStringLiteral("prefix"), RadioProfiles::addressPrefix(RadioProfiles::deviceOf(radio.model))},
+            {QStringLiteral("lowest_mhz"), RadioProfiles::lowestMhz(radio.model)},
             {QStringLiteral("simplex"), radio.simplex},
             {QStringLiteral("ptt_output"), pttOutput()},
             {QStringLiteral("mio"), RadioProfiles::hasMioPtt(radio.model)}};
@@ -241,8 +244,9 @@ bool Radio::updateRadio(const QVariantMap& change) {
     const auto has = [&](const char* key) { return change.contains(QLatin1String(key)); };
     const auto text = [&](const char* key) { return change.value(QLatin1String(key)).toString().trimmed(); };
     const QString model = RadioProfiles::models().contains(text("model")) ? text("model") : radio.model;
-    const bool stick = RadioProfiles::isStick(model);
-    const bool otherKind = stick != RadioProfiles::isStick(radio.model); // a stick instead of a Pluto, or back
+    const RadioProfiles::Device device = RadioProfiles::deviceOf(model);
+    const bool usbReceiver = device != RadioProfiles::Device::Pluto;
+    const bool otherKind = device != RadioProfiles::deviceOf(radio.model);
     const bool atDevice = otherKind ||
                           std::any_of(change.keyBegin(), change.keyEnd(),
                                       [](const QString& key) {
@@ -266,10 +270,10 @@ bool Radio::updateRadio(const QVariantMap& change) {
             radioWasChanged();
         }
     }
-    if (has("receiver") && !stick) {
+    if (has("receiver") && !usbReceiver) {
         radio.receiver = change.value(QStringLiteral("receiver")).toBool();
     }
-    if (has("link") && !stick && linkFromKey(text("link")) != Link::Synth) {
+    if (has("link") && !usbReceiver && linkFromKey(text("link")) != Link::Synth) {
         radio.link = linkFromKey(text("link"));
     }
     if (has("simplex")) {
@@ -294,18 +298,20 @@ bool Radio::updateRadio(const QVariantMap& change) {
         radio.lowMhz = low;
         radio.highMhz = high;
     }
-    // "00000001" alone is enough for a stick.
+    // "00000001" alone is enough for a receiver on USB.
     const auto deviceAddress = [&](const char* key) {
         const QString address = text(key);
-        return stick && !address.isEmpty() && !address.contains(QLatin1Char(':')) ? QStringLiteral("rtl:") + address
-                                                                                  : address;
+        return address.isEmpty() || address.contains(QLatin1Char(':')) ? address
+                                                                       : RadioProfiles::addressPrefix(device) + address;
     };
     for (const char* key : {"address", "device"}) {
         const QString address = deviceAddress(key);
-        if (has(key) && !address.isEmpty() && RadioProfiles::isStickAddress(address) != stick &&
-            !address.startsWith(QLatin1String("fake:"))) {
-            setError(stick ? QStringLiteral("Ein RTL-SDR-Stick hat eine Adresse wie rtl:0 oder rtl:<Seriennummer>.")
-                           : QStringLiteral("Für einen RTL-SDR-Stick bitte das Modell RTL-SDR wählen."));
+        const RadioProfiles::Device named = RadioProfiles::deviceAt(address);
+        if (has(key) && !address.isEmpty() && named != device && !address.startsWith(QLatin1String("fake:"))) {
+            setError(usbReceiver ? QStringLiteral("Ein %1 hat eine Adresse wie %20 oder %2<Seriennummer>.")
+                                       .arg(RadioProfiles::deviceName(device), RadioProfiles::addressPrefix(device))
+                                 : QStringLiteral("Für diese Adresse bitte das Modell %1 wählen.")
+                                       .arg(RadioProfiles::deviceName(named)));
             Q_EMIT radiosChanged();
             return false;
         }

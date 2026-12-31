@@ -385,7 +385,7 @@ std::vector<std::string> greeting(const std::string& program, bool receiveOnly) 
     for (const auto& [name, hamlib] : modes()) {
         names.push_back(name);
     }
-    return {command("vfo_limits", {"70000000", "11000000000"}),
+    return {command("vfo_limits", {"500", "11000000000"}),
             ifLimits(48'000),
             command("trx_count", {"1"}),
             command("channels_count", {"1"}),

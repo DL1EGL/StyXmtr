@@ -152,7 +152,7 @@ il collegamento. Si trova anche in
 
 Il servizio crea la chiave da solo al primo avvio, una sequenza casuale di 32
 caratteri. Sul Pi quindi non c'è nulla da inserire. Le serve solo sul PC: in
-StyXmtr in *Impostazioni > Controllo TRX > Pluto tramite StyXmtr-Bridge* (sezione
+StyXmtr in *Impostazioni > Radio > Pluto tramite StyXmtr-Bridge* (sezione
 3.1), in LogRunner nelle sue impostazioni di collegamento. Entrambi la
 ricordano, quindi la inserisce una sola volta. Se non l'ha più a portata di
 mano, un comando sul Pi la mostra, anche da un PC via SSH:
@@ -310,7 +310,7 @@ può provare tutto con calma.
 
 ### 3.1 Collegare il Pluto
 
-I Suoi apparati si creano come **radio** in *Impostazioni > Controllo TRX*. Un
+I Suoi apparati si creano come **radio** in *Impostazioni > Radio*. Un
 clic sul campo del collegamento, nella barra di stato, porta direttamente lì.
 Si usa sempre una sola radio, quella scelta in alto nell'elenco.
 
@@ -329,7 +329,8 @@ Ogni radio ha:
 
 * **Nome**: a piacere. Se il campo resta vuoto, StyXmtr usa modello e
   indirizzo.
-* **Modello**: ADALM-Pluto, Pluto Plus, LibreSDR o RTL-SDR (vedi sotto).
+* **Modello**: ADALM-Pluto, Pluto Plus, LibreSDR, RTL-SDR o Airspy HF+
+  Discovery (vedi sotto).
 * **Tipo**: trasmettitore o ricevitore. Con un ricevitore StyXmtr non trasmette
   mai, anche se l'apparato potrebbe. Allora sparisce tutto ciò che serve solo a
   trasmettere: il gruppo di trasmissione, gli strumenti TX, Split e XIT, le
@@ -341,7 +342,9 @@ Ogni radio ha:
 * **Frequenze**: ciò che l'apparato deve ricevere, tra 70 e 6000 MHz. Valgono
   all'apparato, cioè dietro il convertitore: con un comune LNB, QO-100 arriva a
   circa 740 MHz. Non sbloccano altri segmenti di trasmissione.
-  La scelta della banda mostra solo le bande comprese.
+  La scelta della banda mostra solo le bande comprese. Può trasmettere su 2 m,
+  70 cm, 23 cm, 13 cm e QO-100. Le altre bande radioamatoriali, da 2200 m a
+  6 cm, sono solo per la ricezione. Tra le bande compare *Band ---*.
 * **Collegamento** e **Indirizzo**: su *USB* il Pluto si presenta come
   dispositivo di rete, di solito a `ip:192.168.2.1`. Con il cavo di rete
   (*Ethernet*) ha l'indirizzo che gli assegna il Suo router. Il prefisso «ip:»
@@ -364,13 +367,14 @@ trasmissione, modalità 2R2T e antenne, calibrazione, guadagno RF, AGC,
 convertitori, offset, livello senza beacon e i relè USB. Tutto il resto vale
 per tutte le radio.
 
-Quando cambia radio, StyXmtr chiude il collegamento e attende *Connetti*.
+Quando cambia radio, StyXmtr chiude il collegamento e attende *Connetti*. Se l'ultima frequenza è fuori da ciò che la nuova radio riceve, il VFO parte
+dall'inizio del suo intervallo.
 Durante la trasmissione il cambio è bloccato. Tipo, frequenze e collegamento si
 modificano a collegamento chiuso.
 
 *Connetti* apre l'apparato. A collegamento aperto il pulsante diventa
-*Disconnetti* e lo chiude. Più rapido è **Connect**, all'estremità sinistra
-della barra di stato, che a collegamento aperto diventa **Disconnect**. StyXmtr
+*Disconnetti* e lo chiude. Più rapido è **Connect**, a sinistra
+nella barra di stato, che a collegamento aperto diventa **Disconnect**. StyXmtr
 ricorda l'ultima radio usata e riparte da quella all'avvio successivo.
 
 #### L'uscita PTT della radio
@@ -438,6 +442,34 @@ resta allora su ricevitore finché non lo cambia.
 **Attenzione:** stacchi l'antenna della chiavetta quando trasmette nelle vicinanze
 con un altro apparato. Troppa potenza ne distrugge l'ingresso.
 
+#### Un Airspy HF+ Discovery come ricevitore
+
+Per le onde corte e più in basso va bene un Airspy HF+ Discovery. Crei una radio
+con **Nuovo** e scelga il modello **Airspy HF+ Discovery**. Anche questo può solo
+ricevere e sta sempre su USB. L'indirizzo `airspyhf:0` indica il primo. Se ne ha
+più di uno, usi il numero di serie.
+
+StyXmtr gli parla con la libreria libairspyhf, che non è inclusa:
+
+* **Windows**: metta `airspyhf.dll` (64 bit) e le DLL che la accompagnano
+  (`libusb-1.0.dll` e `pthreadVC2.dll`) nella cartella `StyXmtr\AIRSPY` della
+  Sua cartella utente.
+* **Raspberry Pi e Linux**: il pacchetto `libairspyhf1`.
+* **Mac**: `brew install airspyhf`.
+
+Che cosa cambia rispetto al Pluto:
+
+* Riceve da 0,5 kHz a 31 MHz e da 60 a 260 MHz. In mezzo e più in alto non
+  riceve nulla, nemmeno QO-100 con un comune LNB.
+* La frequenza di campionamento è sempre 0,768 MS/s.
+* È tarato in fabbrica. La Sua correzione del clock si aggiunge al valore di
+  fabbrica, StyXmtr non cambia nulla in modo permanente nell'apparato.
+* Il guadagno RF va a passi di 6 dB, il più alto accende il preamplificatore.
+* Fino a 30 MHz, S9 è −73 dBm. Il riferimento viene dal Pluto e qui è solo
+  orientativo. Lo regoli con un segnale noto in **Livello senza faro**.
+
+Stacchi anche la sua antenna quando trasmette nelle vicinanze.
+
 ### 3.2 La configurazione
 
 Se LogRunner ha già una configurazione del Pluto
@@ -463,7 +495,7 @@ styxmtr --no-tx
 ```
 
 La potenza massima con cui StyXmtr trasmette si imposta con *Potenza massima* in
-*Impostazioni > Controllo TRX* (capitolo 10). Se il Pluto è collegato, StyXmtr
+*Impostazioni > Radio* (capitolo 10). Se il Pluto è collegato, StyXmtr
 si ricollega brevemente dopo una modifica, mai nel mezzo di una trasmissione. Su
 QO-100 vale questa regola: il Suo segnale deve arrivare più debole del faro.
 Cominci basso e salga a poco a poco.
@@ -488,7 +520,7 @@ In cima ci sono gli **Strumenti** (paragrafo 4.2). Sotto ci sono quattro
 elenchi per banda, modo, filtro e NR. Non hanno titolo: ogni valore dice a che
 cosa serve, *Band 13cm/3cm*, *Mode USB*, *Filter FIL 2*, *NR Off*. Se il
 vostro Pluto ha due ingressi e due uscite (firmware `2r2t`), sopra Band c'è
-*ANT RX1/RX2* e sopra Mode *ANT TX1/TX2* (paragrafi 5.5 e 7.2). Entrambi compaiono solo con la **modalità 2R2T** attiva in *Impostazioni > Controllo TRX*. Sotto
+*ANT RX1/RX2* e sopra Mode *ANT TX1/TX2* (paragrafi 5.5 e 7.2). Entrambi compaiono solo con la **modalità 2R2T** attiva in *Impostazioni > Radio*. Sotto
 ci sono **Auto notch** e **AGC** e poi lo **Squelch** (paragrafo 5.7). Segue un campo per la
 frequenza con l'unità accanto (Hz, kHz o MHz): digiti la frequenza e prema
 Invio. Può separare le migliaia con spazi, come nella grande indicazione, per
@@ -522,7 +554,7 @@ Il pulsante porta il nome di quel tipo: **Roger beep** con il tono Quindar,
 Sopra, sotto il titolo Transmit, **PWR** imposta la potenza di trasmissione,
 sulla stessa scala della potenza TX-Tune (paragrafo 7.1). Accanto si legge
 subito quanti dBm ne risultano. Che cosa significa 100 % lo stabilisce la
-potenza massima in *Impostazioni > Controllo TRX* (capitolo 10). Con PWR tutto a
+potenza massima in *Impostazioni > Radio* (capitolo 10). Con PWR tutto a
 destra si legge lì la potenza massima in dBm. Se cambia la potenza massima
 durante una trasmissione, StyXmtr si ricollega appena la trasmissione è finita.
 
@@ -595,14 +627,16 @@ e FPGA non hanno inerzia.
 
 ### 4.3 La barra di stato
 
-All'estremità sinistra ci sono due pulsanti. **Connect** apre il
-collegamento impostato in *Controllo TRX*. Una volta aperto, il pulsante
+All'estremità sinistra c'è la radio in uso. Un clic su di essa apre la pagina
+*Radio* delle impostazioni. Se il nome è troppo lungo, il mouse lo mostra per
+intero. Accanto ci sono due pulsanti. **Connect** apre il collegamento impostato
+in *Radio*. Una volta aperto, il pulsante
 diventa **Disconnect** e lo chiude; una trasmissione in corso termina.
 Accanto, **Settings** apre le impostazioni.
 
 Segue il collegamento con un punto: verde significa
 aperto, giallo «in apertura», grigio chiuso. Un clic su di esso apre
-*Controllo TRX*. Seguono frequenza e modo. Mentre trasmette, lì compare un
+*Radio*. Seguono frequenza e modo. Mentre trasmette, lì compare un
 **On Air** rosso.
 
 Poi viene il flusso dati: la frequenza di campionamento, i blocchi persi e le
@@ -931,7 +965,7 @@ poi riavviare); un Pluto Plus spesso arriva già così. Scegliete *ANT RX1* o
 l'antenna dei 2 m su RX2, la ricezione passa da sola all'altro ingresso quando
 cambiate banda. In rete viaggia sempre un solo ingresso, quindi la quantità di
 dati resta la stessa. Ogni commutazione perde circa 20 ms di ricezione. Il
-trasmettitore si sceglie a parte, con ANT TX accanto (paragrafo 7.2). ANT RX compare solo con la modalità 2R2T attiva (*Impostazioni > Controllo TRX*, capitolo 10).
+trasmettitore si sceglie a parte, con ANT TX accanto (paragrafo 7.2). ANT RX compare solo con la modalità 2R2T attiva (*Impostazioni > Radio*, capitolo 10).
 
 **Auto notch** (nella barra laterale) cerca i fischi, per esempio una portante in mezzo a una
 conversazione, e li elimina da sé.
@@ -1303,7 +1337,7 @@ esce dal bordo.
 Fuori dalle bande radioamatoriali StyXmtr riceve soltanto. Compare allora
 *solo ricezione*.
 
-Convertitori e LNB si inseriscono in *Impostazioni > Controllo TRX*
+Convertitori e LNB si inseriscono in *Impostazioni > Radio*
 (capitolo 10).
 
 
@@ -1401,7 +1435,7 @@ come un rumore leggero con un'impronta digitale: nel waterfall si nota appena,
 eppure StyXmtr lo riconosce con sicurezza. Il segnale porta il suo nominativo e
 un numero di passata. Così StyXmtr non scambia l'eco né con altre stazioni né
 con una passata precedente, e la valutazione sa che l'eco è il suo. Il
-nominativo si inserisce in Impostazioni, **Controllo TRX**. Se il campo resta
+nominativo si inserisce in Impostazioni, **Radio**. Se il campo resta
 vuoto, StyXmtr prende quello registrato. Se non c'è, StyXmtr lo chiede
 direttamente nella riga alla prima pressione su **QTOC**: scriva il nominativo,
 prema **Start** e la passata comincia. Il nominativo resta salvato.
@@ -1413,7 +1447,7 @@ frequenza di trasmissione e il campo di ricerca (±5 kHz) devono stare nella
 parte SSB del band plan. Vale anche il segmento per i modi digitali fino a
 2700 Hz di banda, in uplink da 2400,080 a 2400,150 MHz (downlink da 10489,580 a
 10489,650 MHz). Il segnale di misura è largo 1500 Hz e ci sta. Anche la
-correzione con il beacon deve essere attiva (*Impostazioni > Controllo TRX*),
+correzione con il beacon deve essere attiva (*Impostazioni > Radio*),
 altrimenti StyXmtr misurerebbe anche la deriva dell'LNB. Se è spenta, **QTOC**
 non accetta la pressione e lo dice nella riga accanto. Se viene spenta durante
 un giro, StyXmtr smette di trasmettere. Il canale deve essere libero; StyXmtr lo
@@ -1450,8 +1484,7 @@ PTT, Tune e cambi di frequenza sono bloccati finché la calibrazione è in corso
 
 Alla fine la riga mostra lo scostamento misurato, il rapporto segnale/rumore
 C/N0 e l'offset TX proposto. StyXmtr non applica nulla da solo. Solo
-**Apply offset** inserisce la proposta come offset TX (Impostazioni, Controllo
-TRX), e vale subito. Subito dopo StyXmtr avvia da solo una passata di controllo
+**Apply offset** inserisce la proposta come offset TX (Impostazioni, Radio), e vale subito. Subito dopo StyXmtr avvia da solo una passata di controllo
 con il nuovo offset. Se lo scostamento resta entro 5 Hz, la riga diventa verde e
 il trasmettitore è calibrato. Poiché RIT e XIT erano impostati sul vecchio
 errore di trasmissione, StyXmtr porta entrambi gli scostamenti a 0. Solo ora,
@@ -1573,7 +1606,7 @@ StyXmtr confronta ciò che entra nel microfono con ciò che esce
 dall'altoparlante. Più alto imposta l'anti-VOX (0 a 100 %), più chiaramente
 la Sua voce deve sovrastare l'audio di ricezione. 0 lo disattiva.
 
-Più a destra ci sono i pulsanti **RX Mute**, **Roger beep** e **CW ID**. Li fornisce tutti e tre StyXmtr stesso, non il Pluto. **RX Mute** abbassa la ricezione su QO-100 durante la trasmissione, e **Prof. muto** stabilisce di quanto: 100 % significa muto. Sulle bande dirette la ricezione è comunque del tutto muta in trasmissione. **Roger beep** aggiunge un breve tono Quindar al rilascio del PTT, in USB e LSB, e **Livello beep** ne regola il volume, da −60 a 0 dB (predefinito −10 dB). **CW ID** invia invece il suo nominativo in Morse, come tono a 650 Hz e alla velocità impostata in *Tasto CW* come WPM. Il nominativo viene da *Impostazioni > Controllo TRX*; senza nominativo il pulsante resta grigio. La CW ID ha il suo **Livello ID**. Il PTT resta premuto finché il nominativo è uscito, poco più di tre secondi per sei caratteri a 20 WPM. Se preme di nuovo il PTT prima, StyXmtr interrompe la CW ID. Finché dopo il rilascio escono ancora il Roger beep o la CW ID, il pulsante PTT mostra **PTT Roger-Peep** o **PTT CW-ID**. Poi torna a mostrare **PTT**. Vale un solo tipo alla volta: attivando **CW ID** si spegne **Roger beep**, e viceversa. Ogni cursore sta sotto il suo pulsante. Con il VOX non c'è né roger beep né CW ID.
+Più a destra ci sono i pulsanti **RX Mute**, **Roger beep** e **CW ID**. Li fornisce tutti e tre StyXmtr stesso, non il Pluto. **RX Mute** abbassa la ricezione su QO-100 durante la trasmissione, e **Prof. muto** stabilisce di quanto: 100 % significa muto. Sulle bande dirette la ricezione è comunque del tutto muta in trasmissione. **Roger beep** aggiunge un breve tono Quindar al rilascio del PTT, in USB e LSB, e **Livello beep** ne regola il volume, da −60 a 0 dB (predefinito −10 dB). **CW ID** invia invece il suo nominativo in Morse, come tono a 650 Hz e alla velocità impostata in *Tasto CW* come WPM. Il nominativo viene da *Impostazioni > Radio*; senza nominativo il pulsante resta grigio. La CW ID ha il suo **Livello ID**. Il PTT resta premuto finché il nominativo è uscito, poco più di tre secondi per sei caratteri a 20 WPM. Se preme di nuovo il PTT prima, StyXmtr interrompe la CW ID. Finché dopo il rilascio escono ancora il Roger beep o la CW ID, il pulsante PTT mostra **PTT Roger-Peep** o **PTT CW-ID**. Poi torna a mostrare **PTT**. Vale un solo tipo alla volta: attivando **CW ID** si spegne **Roger beep**, e viceversa. Ogni cursore sta sotto il suo pulsante. Con il VOX non c'è né roger beep né CW ID.
 
 Tutto ciò che sta in questa sezione appartiene al set AF attivo (paragrafo 4.1):
 +20 dB, guadagno, equalizzatore con taglio dei bassi e preset, VOX con soglia,
@@ -1647,7 +1680,7 @@ QO-100 la correzione con il beacon tiene di solito lo scostamento molto al di
 sotto.
 
 RADE V2 trasmette, oltre alla voce, anche il nominativo, come FreeDV 3.0.
-StyXmtr invia il nominativo impostato in *Impostazioni > Controllo TRX* o, se
+StyXmtr invia il nominativo impostato in *Impostazioni > Radio* o, se
 manca, quello registrato. Un nominativo cambiato vale dalla prossima
 connessione con il Pluto. Fino a otto caratteri stanno in un ciclo di circa
 4,5 s; quelli più lunghi, come VE3/KG6AOV/MM, ne richiedono due. Un nominativo
@@ -1661,7 +1694,7 @@ con QTOC. Un clic sintonizza lì. RADE V1 non trasmette il nominativo.
 Su QO-100, RADE e RADE V2 la portano sulla frequenza di chiamata
 10489,640 MHz, sul VFO A e senza split. Se in RADE lascia il segmento DIGI del
 piano di banda (da 10489,580 a 10489,650 MHz), il modo torna in USB. In
-*Impostazioni > Controllo TRX* può consentire FreeDV su tutto il transponder NB. Sopra la
+*Impostazioni > Radio* può consentire FreeDV su tutto il transponder NB. Sopra la
 cascata, la striscia degli spot mostra il segno **FreeDV**. Un clic su di esso
 sintonizza 10489,640 MHz e all'inizio attiva RADE V2. Può nascondere il segno in
 *Impostazioni > Etichette freq.* Se ha deselezionato RADE e RADE V2 in
@@ -1994,7 +2027,7 @@ anello di regolazione tiene inoltre la frequenza in modo ancora più preciso,
 come un cruise control che compensa da solo le piccole salite.
 
 La ricerca copre solo ±600 kHz. Se il Suo LNB ha un oscillatore diverso da
-9750 MHz, lo inserisca in *Impostazioni > Controllo TRX*.
+9750 MHz, lo inserisca in *Impostazioni > Radio*.
 
 ### 8.2 Testo del faro
 
@@ -2733,7 +2766,7 @@ Ogni layout standard porta la sua disposizione. In Def#1 e Def#2 la colonna dest
 
 **Strumenti RX** mostra solo AF, Livello, S e S/N, **Strumenti TX** solo ALC, MIC, PO e PTT. Entrambi restano sempre visibili, anche se gli strumenti altrimenti commutano tra ricezione e trasmissione. **Strumenti di stato** mostra Faro, FPGA e RF. Così potete mettere per esempio gli strumenti di trasmissione nella colonna sinistra e quelli di ricezione nella destra.
 
-**Clock UTC** mostra data e ora in UTC al minuto, per esempio «2026-12-13  21:47  UTC». Così nel log non finisce mai un'ora sbagliata. **Clock Local** mostra l'ora locale del computer e indica anche la differenza da UTC, per esempio «13/12/2026  22:47  UTC+1». Potete mettere uno dei due orologi o entrambi, anche uno sotto l'altro. **Nominativo** mostra il vostro nominativo con lo stesso carattere e la stessa grandezza dell'ora: quello inserito in Controllo TRX, altrimenti quello della registrazione. Con *Gruppi* tutti e tre hanno come gli altri un'intestazione per chiuderli.
+**Clock UTC** mostra data e ora in UTC al minuto, per esempio «2026-12-13  21:47  UTC». Così nel log non finisce mai un'ora sbagliata. **Clock Local** mostra l'ora locale del computer e indica anche la differenza da UTC, per esempio «13/12/2026  22:47  UTC+1». Potete mettere uno dei due orologi o entrambi, anche uno sotto l'altro. **Nominativo** mostra il vostro nominativo con lo stesso carattere e la stessa grandezza dell'ora: quello inserito in Radio, altrimenti quello della registrazione. Con *Gruppi* tutti e tre hanno come gli altri un'intestazione per chiuderli.
 
 La colonna sinistra si chiude con il tasto **<** a sinistra sopra il Bandscope e si riapre con **>**. Se nella colonna sinistra non c'è nulla, colonna e tasto spariscono.
 
@@ -2760,10 +2793,10 @@ registrazioni e se vengono salvate come WAV o MP3 (paragrafo 7.7). Per l'I/Q
 lì sceglie 16 o 32 bit e se StyXmtr divide la registrazione in parti da 1 o
 2 GB.
 
-In **Controllo TRX** in cima c'è la **radio** in uso con il suo collegamento
+In **Radio** in cima c'è la **radio** in uso con il suo collegamento
 (paragrafo 3.1).
 
-![Impostazioni, pagina Controllo TRX, con la radio in alto.](images/it/settings_trx.png)
+![Impostazioni, pagina Radio, con la radio in alto.](images/it/settings_trx.png)
 
 Subito sotto il pulsante **Connetti** c'è **Computer poco potenti** con il
 pulsante **Preset**. È pensato per i computer che StyXmtr porta al limite, per
@@ -3093,7 +3126,7 @@ FTDI collegato; altrimenti scelga o digiti la porta (Windows `COM5`, Linux
 `/dev/ttyUSB1`, macOS `/dev/cu.usbserial-…`).
 
 *Tenere premuto* trasmette finché il piede resta sul pedale. *A ritenuta*
-alterna trasmissione e ricezione a ogni pressione. In entrambi i casi la trasmissione finisce al più tardi con il timer PTT in *Controllo TRX* (di fabbrica 5 minuti). Per
+alterna trasmissione e ricezione a ogni pressione. In entrambi i casi la trasmissione finisce al più tardi con il timer PTT in *Radio* (di fabbrica 5 minuti). Per
 un interruttore normalmente chiuso spunti *Inverti*. La riga sotto mostra in
 diretta se il pedale è aperto o premuto, così può verificare il cablaggio senza
 Pluto. Se all'avvio o quando collega l'adattatore il piede è già sul pedale,
@@ -3199,8 +3232,7 @@ servizio di LogRunner.
 fa parte di StyXmtr. Se manca, l'installazione è incompleta: reinstalli
 StyXmtr. Sul Pi manca il pacchetto `libiio0`.
 
-**Il Pluto non si apre**: controlli l'indirizzo in *Impostazioni > Controllo
-TRX*. Se LogRunner o un servizio tiene già il Pluto, è occupato.
+**Il Pluto non si apre**: controlli l'indirizzo in *Impostazioni > Radio*. Se LogRunner o un servizio tiene già il Pluto, è occupato.
 
 **Sul Mac StyXmtr non trova il Pluto**: consenta la rete locale in
 *Impostazioni di Sistema > Privacy e sicurezza* (paragrafo 2.2).

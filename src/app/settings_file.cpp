@@ -131,10 +131,12 @@ void useSettingsFile() {
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsBase());
     capitalizeFolders(settingsFolder());
-    // Where librtlsdr for an RTL-SDR stick is looked for first (device/rtl_backend.cpp).
-    if (!qEnvironmentVariableIsSet("STYXMTR_RTLSDR_DIR")) {
-        qputenv("STYXMTR_RTLSDR_DIR",
-                QDir::toNativeSeparators(QDir(settingsFolder()).filePath(QStringLiteral("RTL"))).toLocal8Bit());
+    // Where librtlsdr and libairspyhf are looked for first (device/optional_library.cpp).
+    for (const auto& [variable, folder] : {std::pair{"STYXMTR_RTLSDR_DIR", "RTL"}, {"STYXMTR_AIRSPYHF_DIR", "AIRSPY"}}) {
+        if (!qEnvironmentVariableIsSet(variable)) {
+            qputenv(variable,
+                    QDir::toNativeSeparators(QDir(settingsFolder()).filePath(QLatin1String(folder))).toLocal8Bit());
+        }
     }
     QSettings file;
     if (isNewInstall(file)) {
