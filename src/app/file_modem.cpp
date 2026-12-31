@@ -378,6 +378,17 @@ void FileModem::start() {
     take({});
 }
 
+void FileModem::setReceive(bool on) {
+    if (traits_.fromStart) {
+        QSettings().setValue(setting("receive"), on);
+    }
+    on ? start() : stop();
+}
+
+bool FileModem::receivesFromStart() const {
+    return traits_.fromStart && QSettings().value(setting("receive"), true).toBool();
+}
+
 void FileModem::stop() {
     {
         const std::lock_guard lock(mutex_);

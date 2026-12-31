@@ -420,6 +420,7 @@ private Q_SLOTS:
     void fileModemsAnswerThemselves();
     void altModemExchangesFilesAndMessages();
     void altModemRecommendsAStage();
+    void altModemReceivesFromTheStart();
     void altModemPanel();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();

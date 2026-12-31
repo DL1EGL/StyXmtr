@@ -634,7 +634,7 @@ ColumnLayout {
                         checked: !!root.st.running
                         highlighted: checked
                         text: "Receive"
-                        onClicked: root.st.running ? root.modem.stop() : root.modem.start()
+                        onClicked: root.modem.setReceive(!root.st.running)
                         ToolTip.visible: hovered
                         ToolTip.delay: 600
                         ToolTip.text: root.receiveHint

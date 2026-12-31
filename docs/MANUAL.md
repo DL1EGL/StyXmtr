@@ -1949,6 +1949,9 @@ transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ac
 USB or USB-D, NR and auto notch off, and never louder than the beacon.
 Only this is different:
 
+* **Receive** is on after installation. Waiting takes hardly any computing time, and you
+  miss no transmission. If you switch it off, it stays off after the next program start.
+  The **Preset** for low-power computers switches it off as well.
 * **Mode** replaces Mode, QAM, Width and RS. The receiver recognises the stage by itself.
 * Reception counts in kB instead of segments. The bar divides the file into
   equal pieces.

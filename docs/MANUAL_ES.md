@@ -1987,6 +1987,9 @@ lista para transmitir, **Folder**, **Large**, **Repeat**, la lectura de la trans
 USB o USB-D, NR y Auto notch desactivados, y nunca más fuerte que la baliza. Solo
 cambia lo siguiente:
 
+* **Receive** está activado tras la instalación. Esperar apenas cuesta cálculo, y así no
+  se pierde ninguna transmisión. Si lo apaga, sigue apagado tras el siguiente inicio del
+  programa. También el **Preset** para ordenadores poco potentes lo apaga.
 * **Mode** sustituye a Mode, QAM, Width y RS. El receptor reconoce el nivel por sí solo.
 * La recepción cuenta en kB en vez de segmentos. La barra divide el archivo en partes iguales.
 * Las partes que faltan salen automáticamente un nivel más seguro que la imagen. El

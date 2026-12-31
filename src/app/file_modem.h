@@ -328,6 +328,8 @@ public:
     void setAutoResend(bool on);
     void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; } // for tests
     bool running() const { return running_; }
+    // Receives already when the program starts.
+    bool receivesFromStart() const;
     QString pictureFolder() const;
     QString fileFolder() const; // below it, for what is no picture
 
@@ -338,6 +340,9 @@ public:
 public Q_SLOTS:
     void start();
     void stop();
+    // Receive switched by the operator or the preset for weak computers: kept over a
+    // restart where the modem receives from the start.
+    void setReceive(bool on);
     // Reads the folder again.
     void refresh();
     // Shows a picture from the list of received ones.
@@ -393,6 +398,7 @@ protected:
         std::string thread;
         bool inBytes = false;
         std::size_t enough = 1; // reports with an S/N before it counts, four a second
+        bool fromStart = false; // receives after every start, until it is switched off
     };
     FileModem(Traits traits, QObject* parent);
     ~FileModem() override;

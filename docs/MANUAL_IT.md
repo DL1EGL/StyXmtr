@@ -1988,6 +1988,9 @@ l'elenco da trasmettere, **Folder**, **Large**, **Repeat**, la lettura della pro
 **REQ Auto**, **Resend**, **REQ Ack Auto** e i messaggi. Anche qui: USB o USB-D, NR e
 Auto notch spenti, e mai più forte del faro. Cambia solo questo:
 
+* **Receive** è acceso dopo l'installazione. L'attesa richiede pochissimo calcolo, e così
+  non perde nessuna trasmissione. Se lo spegne, resta spento anche al prossimo avvio del
+  programma. Anche il **Preset** per computer poco potenti lo spegne.
 * **Mode** sostituisce Mode, QAM, Width e RS. Il ricevitore riconosce il livello da solo.
 * La ricezione conta in kB invece che in segmenti. La barra divide il file in parti uguali.
 * Le parti mancanti partono da sole un livello più sicuro dell'immagine. Il livello

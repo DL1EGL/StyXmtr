@@ -132,9 +132,9 @@ private:
 } // namespace
 
 AltModem::AltModem(QObject* parent)
-    : FileModem(
-          {QStringLiteral("altmodem"), QStringLiteral("ALT-Modem"), "styxmtr.altmodem", "plutotrx-altmod", true, 1},
-          parent) {
+    : FileModem({QStringLiteral("altmodem"), QStringLiteral("ALT-Modem"), "styxmtr.altmodem", "plutotrx-altmod", true,
+                 1, true},
+                parent) {
     begin({{QStringLiteral("stage"), int(dl::Stage::Qpsk1_2)},
            {QStringLiteral("size"), 640},
            {QStringLiteral("quality"), QStringLiteral("normal")}});

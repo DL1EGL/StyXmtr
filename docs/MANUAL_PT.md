@@ -1951,6 +1951,9 @@ lista para transmitir, **Folder**, **Large**, **Repeat**, a leitura da própria 
 **REQ Auto**, **Resend**, **REQ Ack Auto** e as mensagens. Também aqui: USB ou USB-D, NR e
 Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
 
+* **Receive** está ligado após a instalação. Esperar quase não custa cálculo, e assim não
+  perde nenhuma emissão. Se o desligar, continua desligado no próximo arranque do
+  programa. O **Preset** para computadores pouco potentes também o desliga.
 * **Mode** substitui Mode, QAM, Width e RS. O recetor reconhece o nível sozinho.
 * A receção conta em kB em vez de segmentos. A barra divide o ficheiro em partes iguais.
 * As partes em falta saem automaticamente um nível mais seguro do que a imagem. O nível

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: ALT-Modem empfängt ab Programmstart
+
+- **Was**: `Receive` im Bereich ALT-Modem ist ab Werk an und merkt sich die Wahl über den Neustart. Der Preset für leistungsschwache Rechner schaltet es dauerhaft aus. HamDRM bleibt wie bisher. Aussehen unverändert, kein neues Token.
+- **Warum**: Vorgabe des Nutzers. Das Warten kostet am PC gemessen 0,4 % eines Kerns.
+
 ## 31.12.2026: Seite „Radio“, Gruppe „Radio-Übergreifend“
 
 - **Was**: Am Ende von Einstellungen > Radio steht die neue Gruppenüberschrift „Radio-Übergreifend“ (13 px fett, wie „Pluto“ und „StyXmtr“). Darunter liegen jetzt Leistungsschwache Rechner, Rufzeichen, PTT-Timer, FM-Hub und FreeDV. „Leistungsschwache Rechner“ ist damit eine Unterüberschrift (12 px) statt einer eigenen Gruppe. In „StyXmtr“ bleiben Bänder und Konverter, Offset-Kompensation, Bakenkorrektur und Pegel ohne Bake. Kein neues Token.

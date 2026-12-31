@@ -2053,6 +2053,9 @@ La section est disposée comme HamDRM (section 7.8) et s'utilise de la même fa�
 USB-D, NR et Auto notch coupés, et jamais plus fort que la balise. Seuls ces points
 changent :
 
+* **Receive** est actif après l'installation. Attendre ne coûte presque pas de calcul, et
+  vous ne manquez aucune émission. Si vous le coupez, il reste coupé au prochain
+  démarrage du programme. Le **Preset** pour ordinateurs peu puissants le coupe aussi.
 * **Mode** remplace Mode, QAM, Width et RS. Le récepteur reconnaît lui-même le niveau.
 * La réception compte en ko au lieu de segments. La barre divise le fichier en parts égales.
 * Les parties manquantes partent d'elles-mêmes un niveau plus sûr que l'image. Le niveau

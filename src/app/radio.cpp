@@ -245,6 +245,9 @@ Radio::Radio(Value config, Options options, QObject* parent)
     // stays out.
     connectModem(*hamdrm_);
     connectModem(*altModem_);
+    if (altModem_->receivesFromStart()) {
+        altModem_->start(); // waiting costs half a percent of a core
+    }
     // I/Q recording: in the rig; here only whether it is possible and where to.
     iqRecorder_->setFolderSource([this] { return recorder_->folder(); });
     iqRecorder_->setCall([this](const std::string& name, std::vector<Value> args) {
@@ -755,7 +758,7 @@ void Radio::applyLowLoadPreset() {
     transcriber_->stop();
     cwReader_->stop();
     hamdrm_->stop();
-    altModem_->stop();
+    altModem_->setReceive(false); // also after the next start
     transmit_->setMicNr(false); // a neural network, on receive it pauses anyway
     Q_EMIT lowLoadPresetApplied();
     // Not less load, but more reserve against gaps when the computer falls behind.

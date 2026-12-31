@@ -2013,6 +2013,9 @@ mitlesen**, **Selbsttest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack
 Auch hier gelten USB oder USB-D, NR und Auto-Notch aus, und nicht lauter als die Bake.
 Anders ist nur Folgendes:
 
+* **Receive** ist nach der Installation an. Warten kostet kaum Rechenzeit, und so
+  verpassen Sie keine Sendung. Schalten Sie es aus, bleibt es auch nach dem nächsten
+  Programmstart aus. Auch der **Preset** für leistungsschwache Rechner schaltet es aus.
 * **Mode** ersetzt Mode, QAM, Width und RS. Der Empfänger erkennt die Stufe selbst.
 * Der Empfang zählt in kB statt in Segmenten. Der Balken teilt die Datei in
   gleich große Stücke.

@@ -438,6 +438,31 @@ void TstApp::altModemRecommendsAStage() {
 }
 
 // The panel in both looks of the window: a button, its own names, everything readable.
+// The ALT-Modem receives from the first start on and keeps what was chosen with Receive;
+// HamDRM is off after every start.
+void TstApp::altModemReceivesFromTheStart() {
+    QSettings().remove(QStringLiteral("altmodem/receive"));
+    const auto forget = qScopeGuard([] { QSettings().remove(QStringLiteral("altmodem/receive")); });
+    {
+        app::Radio radio(synthConfig(), {true, false, true});
+        QVERIFY(radio.altModem()->running());
+        QVERIFY(!radio.altModem()->autoRequest() && !radio.altModem()->autoResend()); // nothing goes out by itself
+        QVERIFY(!radio.hamdrm()->running());
+        radio.hamdrm()->setReceive(true);
+        QVERIFY(radio.hamdrm()->running());
+        radio.altModem()->setReceive(false);
+        QVERIFY(!radio.altModem()->running());
+    }
+    {
+        app::Radio radio(synthConfig(), {true, false, true});
+        QVERIFY(!radio.altModem()->running());
+        QVERIFY(!radio.hamdrm()->running());
+        radio.altModem()->setReceive(true);
+    }
+    const app::Radio radio(synthConfig(), {true, false, true});
+    QVERIFY(radio.altModem()->running());
+}
+
 void TstApp::altModemPanel() {
     resetUiSettings();
     QSettings().remove(QStringLiteral("altmodem"));
@@ -501,6 +526,9 @@ void TstApp::altModemPanel() {
     QTRY_VERIFY(!sender.sendInfo().value(QStringLiteral("preparing")).toBool());
     sender.send();
     QTRY_VERIFY(!sent.empty());
+    QVERIFY(modem->running()); // on from the start; the button switches it off and on
+    QMetaObject::invokeMethod(item("altReceive"), "clicked");
+    QTRY_VERIFY(!modem->running());
     QMetaObject::invokeMethod(item("altReceive"), "clicked");
     QTRY_VERIFY(modem->running());
     const std::string pcm = onAir(sent);
