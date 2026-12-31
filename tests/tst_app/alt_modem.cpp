@@ -465,6 +465,7 @@ void TstApp::fileModemWaitsFitTogether() {
         // PTT and the way over the satellite take about 1 s.
         QVERIFY(t.waitS >= app::FileModem::kBetweenS + 1.0 + noticedS);
         QVERIFY(t.resendS >= t.waitS + t.spreadS + 2.0);
+        QVERIFY(t.answerS >= t.resendS + 1.0 + noticedS + 2.0); // no second request into the answer
         QVERIFY(t.waitS + t.spreadS + t.resendS < 5.0 + 5.0 + 12.0); // as it was until 31 Dec 2026
     }
 }

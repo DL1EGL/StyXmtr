@@ -171,7 +171,9 @@ public:
     struct AutoTiming {
         double waitS = 4.0;
         double spreadS = 3.0;
-        double answerS = 60.0;
+        // For an answer: resendS and about 3 s until it is heard here, plus a reserve. Counts
+        // anew after every signal of others, because the answer waits for them, too.
+        double answerS = 15.0;
         // Before sending segments again: longer than waitS + spreadS, so that all others
         // have asked by then and one repetition serves them all. The 2 s on top are what it
         // takes until a request begun at the last moment is noticed here.

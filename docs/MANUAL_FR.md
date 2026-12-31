@@ -1998,8 +1998,8 @@ un seul renvoi les sert toutes. Sans la case
 manquants sans clic. Après la fin de l'émission, il attend 5 à 8 secondes et
 affiche le compte à rebours ; **Stop** l'annule. L'attente varie un peu à chaque
 fois, pour que plusieurs stations n'émettent pas en même temps. Deux demandes au
-plus partent par image, la seconde au plus tôt après une minute si rien de nouveau
-n'est arrivé. Si vous avez changé de fréquence entre-temps, StyXmtr n'émet pas.
+plus partent par image, la seconde au plus tôt après environ 20 secondes si rien de
+nouveau n'est arrivé. Si vous avez changé de fréquence entre-temps, StyXmtr n'émet pas.
 Écoutez tout de même la fréquence : StyXmtr n'y reconnaît que HamDRM, pas un contact
 en SSB. Ne cochez la case que lorsque vous êtes à la station. Elle est décochée à
 chaque démarrage.

@@ -1901,8 +1901,8 @@ reenvia nada sozinho.
 clique. Depois do fim da transmissão espera 5 a 8 segundos e mostra a contagem
 decrescente; **Stop** cancela-a. A espera varia um pouco de cada vez, para que várias
 estações não transmitam ao mesmo tempo. Por imagem saem no máximo dois pedidos, o
-segundo só passado um minuto se nada de novo tiver chegado. Se entretanto mudou de
-frequência, o StyXmtr não transmite. Escute a frequência mesmo assim: ali o StyXmtr
+segundo só passados cerca de 20 segundos se nada de novo tiver chegado. Se
+entretanto mudou de frequência, o StyXmtr não transmite. Escute a frequência mesmo assim: ali o StyXmtr
 só reconhece HamDRM, não um contacto em SSB. Ative a caixa só enquanto estiver na
 estação. Depois de cada arranque está desligada.
 

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: REQ Auto fragt früher zum zweiten Mal
+
+- **Was**: Bleibt eine Anforderung ohne Antwort, wartet StyXmtr nur noch 15 s statt 60 s, dazu die übliche Wartezeit. Die 15 s zählen nach jedem Signal einer anderen Station neu. ALT-Modem und HamDRM, Aussehen unverändert.
+- **Warum**: Vorgabe des Nutzers. Eine Antwort von selbst ist nach rund 13 s zu hören, deshalb nicht kürzer.
+
 ## 31.12.2026: Auch HamDRM empfängt ab Programmstart
 
 - **Was**: `Receive` im Bereich HamDRM ist ab Werk an und merkt sich die Wahl über den Neustart, wie im ALT-Modem. Der Preset für leistungsschwache Rechner schaltet beide dauerhaft aus. Aussehen unverändert, kein neues Token.

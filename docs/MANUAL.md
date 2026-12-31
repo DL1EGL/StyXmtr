@@ -1897,8 +1897,8 @@ that one repetition helps them all. Without the tick
 without a click. After the end of the transmission it waits 5 to 8 seconds and
 shows the countdown, **Stop** cancels it. The wait differs a little each time, so
 that several stations do not transmit at once. At most two requests go out for one
-picture, the second after a minute at the earliest if nothing new has come. If you
-have changed frequency in the meantime, StyXmtr does not transmit. Do listen to the
+picture, the second after about 20 seconds at the earliest if nothing new has come.
+If you have changed frequency in the meantime, StyXmtr does not transmit. Do listen to the
 frequency all the same: StyXmtr only recognises HamDRM there, not an SSB contact.
 Tick the box only while you are at the station. It is off after every program start.
 

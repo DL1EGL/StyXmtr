@@ -560,6 +560,9 @@ void TstApp::hamdrmFillsGapsOnRequest() {
     b.hamdrm.played(true);
     listens(600); // the answer may still come
     QCOMPARE(b.sent.size(), std::size_t(1));
+    play(b.hamdrm, onAir(a.sent[0], -1.0).substr(0, 960'000)); // ten seconds it has already
+    listens(800); // and later still after another signal
+    QCOMPARE(b.sent.size(), std::size_t(1));
     listens(1'500);
     QCOMPARE(b.sent.size(), std::size_t(2));
     b.hamdrm.played(true);

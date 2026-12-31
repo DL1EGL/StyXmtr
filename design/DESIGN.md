@@ -546,6 +546,7 @@ ALT stands for Adaptive LDPC Transfer, StyXmtr's own mode between two StyXmtr (r
 - Parts count in kB instead of segments: „6,2 von 10,0 kB“, „DL1EGL fordert 1,5 von 20,4 kB an: foto.png, 0:12 min“. The strip has up to 32 boxes, each for an equal share of the file.
 - In the frame: state, callsign, name, count, mode, S/N, offset. No bandwidth, it is always the same.
 - `REQ Auto` waits 4 to 7 s, `REQ Ack Auto` 9 s: it notices another signal sooner.
+- Without an answer `REQ Auto` asks a second time after 15 s plus its usual wait (HamDRM likewise). The 15 s count anew after every signal of another station.
 - The window is titled „ALT-Modem“ and remembers its own size and place.
 
 ### 4.10 CW Decoder (panel)

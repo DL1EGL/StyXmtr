@@ -1936,8 +1936,8 @@ e un solo rinvio serve a tutte. Senza la casella
 mancanti senza un clic. Dopo la fine della trasmissione aspetta da 5 a 8 secondi e
 mostra il conto alla rovescia; **Stop** lo annulla. L'attesa cambia un poco ogni
 volta, perché più stazioni non trasmettano insieme. Per ogni immagine partono al
-massimo due richieste, la seconda non prima di un minuto se non è arrivato nulla di
-nuovo. Se nel frattempo ha cambiato frequenza, StyXmtr non trasmette. Ascolti
+massimo due richieste, la seconda non prima di circa 20 secondi se non è arrivato nulla
+di nuovo. Se nel frattempo ha cambiato frequenza, StyXmtr non trasmette. Ascolti
 comunque la frequenza: lì StyXmtr riconosce solo HamDRM, non un collegamento in SSB.
 Attivi la casella solo mentre è alla stazione. A ogni avvio è disattivata.
 

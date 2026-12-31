@@ -1934,8 +1934,8 @@ las peticiones y un solo reenvío sirve a todas. Sin la casilla
 sin que haga clic. Tras el final de la transmisión espera de 5 a 8 segundos y
 muestra la cuenta atrás; **Stop** la cancela. La espera varía un poco cada vez, para
 que no transmitan varias estaciones a la vez. Por imagen salen como mucho dos
-peticiones, la segunda al cabo de un minuto como pronto si no ha llegado nada nuevo.
-Si entretanto ha cambiado de frecuencia, StyXmtr no transmite. Aun así, escuche la
+peticiones, la segunda al cabo de unos 20 segundos como pronto si no ha llegado nada
+nuevo. Si entretanto ha cambiado de frecuencia, StyXmtr no transmite. Aun así, escuche la
 frecuencia: StyXmtr solo reconoce allí HamDRM, no un contacto en SSB. Active la
 casilla solo mientras esté en la estación. Tras cada inicio está desactivada.
 

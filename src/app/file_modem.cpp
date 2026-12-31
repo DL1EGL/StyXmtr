@@ -699,6 +699,9 @@ void FileModem::updateAutoRequest(const Report& report) {
     const bool receiving = report.heard.signal == Heard::Signal::Receiving;
     if (receiving && !report.own) {
         autoHz_ = s.frequencyHz;
+        if (autoNotBeforeMs_ > nowMs()) { // others ask as well: the answer comes after them
+            autoNotBeforeMs_ = nowMs() + std::int64_t(autoTiming_.answerS * 1'000.0);
+        }
     }
     const std::array<std::int64_t, 3> picture{gap_.id, gap_.unitBytes, gap_.units};
     if (!gap_.missing.empty() && picture != autoPicture_) {

@@ -1957,7 +1957,7 @@ StyXmtr nie etwas von selbst nach.
 ohne Klick an. Es wartet nach dem Ende der Sendung 5 bis 8 Sekunden und zeigt den
 Countdown an, **Stop** bricht ab. Die Wartezeit ist jedes Mal etwas anders, damit
 nicht mehrere Stationen gleichzeitig senden. Je Bild gehen höchstens zwei
-Anforderungen hinaus, die zweite frühestens nach einer Minute, wenn nichts Neues
+Anforderungen hinaus, die zweite frühestens nach rund 20 Sekunden, wenn nichts Neues
 kam. Haben Sie inzwischen die Frequenz gewechselt, sendet StyXmtr nicht. Hören Sie
 trotzdem auf die Frequenz: StyXmtr erkennt dort nur HamDRM, kein Gespräch in SSB.
 Schalten Sie den Haken nur ein, solange Sie an der Station sind. Nach jedem
