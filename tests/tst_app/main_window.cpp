@@ -1727,7 +1727,7 @@ void TstApp::mainWindowMemoryRxWindows() {
     QTRY_COMPARE_WITH_TIMEOUT(slot(1).value(QStringLiteral("state")).toString(), QStringLiteral("out_of_range"), 5000);
     QQuickItem* note = findItem(windows.at(1), QStringLiteral("memoryRxNote"));
     QTRY_VERIFY_WITH_TIMEOUT(note && note->isVisible(), 3000);
-    QVERIFY(note->property("text").toString().contains(QStringLiteral("Empfangsbereich")));
+    QVERIFY(note->property("text").toString().contains(QStringLiteral("VFO-Offset")));
     // MR > VFO takes MR1 into the VFO.
     radio.setFrequency(center + 9000.0);
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 9000.0, 3000);
