@@ -561,6 +561,7 @@ private Q_SLOTS:
     void radioKeepsItsFrequency();
     void radioKeepsItsMode();
     void radioKeepsItsBeaconCorrection();
+    void radioKeepsItsPinnedBeacon();
     void radioSimplexAndPttOutput();
     void lnbAndCalibrationAreKept();
     void bulletinsShowLikePlutoTrx();

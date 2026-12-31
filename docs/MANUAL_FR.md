@@ -2101,10 +2101,10 @@ manière :
 *Source : Hans J. Hartfuss - DL2MDQ*
 
 À gauche, vous voyez la **Balise centrale** en spectre et cascade. Si la
-recherche se trompe, cliquez sur la balise. Elle est alors *fixée*, et
-**Auto** la libère de nouveau. **Décoder** ouvre le texte de balise
-(paragraphe 8.2). Au milieu, **Écart** montre l'écart mesuré sur les 5, 15 ou
-60 dernières minutes.
+recherche se trompe, cliquez sur la balise. Elle est alors *fixée*, et **Auto**
+la libère de nouveau. StyXmtr le retient pour chaque radio séparément.
+**Décoder** ouvre le texte de balise (paragraphe 8.2). Au milieu, **Écart**
+montre l'écart mesuré sur les 5, 15 ou 60 dernières minutes.
 
 À droite figure l'**État** : *recherche*, *verrouillée* ou *perdue,
 maintenue*. En dessous suivent l'écart, la dérive en Hz par minute, la marge

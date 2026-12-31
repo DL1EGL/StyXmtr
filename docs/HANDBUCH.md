@@ -2058,10 +2058,10 @@ aus:
 *Quelle: Hans J. Hartfuss - DL2MDQ*
 
 Links sehen Sie die **Mittlere Bake** in Spektrum und Wasserfall. Liegt die
-Suche daneben, klicken Sie auf die Bake. Sie ist dann *festgelegt*, und
-**Auto** gibt sie wieder frei. **Decode** öffnet den Bakentext
-(Abschnitt 8.2). In der Mitte zeigt **Versatz** die gemessene Abweichung über
-die letzten 5, 15 oder 60 Minuten.
+Suche daneben, klicken Sie auf die Bake. Sie ist dann *festgelegt*, und **Auto**
+gibt sie wieder frei. StyXmtr merkt sich das für jedes Radio einzeln. **Decode**
+öffnet den Bakentext (Abschnitt 8.2). In der Mitte zeigt **Versatz** die
+gemessene Abweichung über die letzten 5, 15 oder 60 Minuten.
 
 Rechts steht der **Zustand**: *sucht*, *gerastet* oder *verloren, gehalten*.
 Darunter folgen Versatz, Drift in Hz pro Minute, Trägerabstand, Güte und die

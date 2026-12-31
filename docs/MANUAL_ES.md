@@ -2031,11 +2031,11 @@ mismo modo:
 
 *Fuente: Hans J. Hartfuss - DL2MDQ*
 
-A la izquierda ve la **Baliza central** en espectro y cascada. Si la búsqueda
-se equivoca, haga clic en la baliza. Queda entonces *fijada*, y **Auto** la
-libera de nuevo. **Decodificar** abre el texto de baliza (apartado 8.2). En el
-centro, **Desviación** muestra la desviación medida durante los últimos 5, 15
-o 60 minutos.
+A la izquierda ve la **Baliza central** en espectro y cascada. Si la búsqueda se
+equivoca, haga clic en la baliza. Queda entonces *fijada*, y **Auto** la libera
+de nuevo. StyXmtr lo recuerda para cada radio por separado. **Decodificar** abre
+el texto de baliza (apartado 8.2). En el centro, **Desviación** muestra la
+desviación medida durante los últimos 5, 15 o 60 minutos.
 
 A la derecha está el **Estado**: *buscando*, *enganchada* o *perdida,
 mantenida*. Debajo siguen la desviación, la deriva en Hz por minuto, el margen

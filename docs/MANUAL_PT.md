@@ -1993,10 +1993,11 @@ que surgem no percurso de transmissão. O StyXmtr compensa-os da mesma forma:
 
 *Fonte: Hans J. Hartfuss - DL2MDQ*
 
-À esquerda vê o **Farol central** em espetro e cascata. Se a procura se
-enganar, clique no farol. Fica então *fixado*, e **Auto** liberta-o de novo.
-**Decodificar** abre o texto do farol (ponto 8.2). Ao centro, **Desvio**
-mostra o desvio medido nos últimos 5, 15 ou 60 minutos.
+À esquerda vê o **Farol central** em espetro e cascata. Se a procura se enganar,
+clique no farol. Fica então *fixado*, e **Auto** liberta-o de novo. O StyXmtr
+memoriza-o para cada rádio em separado. **Decodificar** abre o texto do farol
+(ponto 8.2). Ao centro, **Desvio** mostra o desvio medido nos últimos 5, 15 ou
+60 minutos.
 
 À direita está o **Estado**: *a procurar*, *travado* ou *perdido, mantido*.
 Por baixo seguem-se o desvio, a deriva em Hz por minuto, a margem da

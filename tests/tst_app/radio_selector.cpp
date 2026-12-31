@@ -548,6 +548,52 @@ void TstApp::radioKeepsItsBeaconCorrection() {
     QVERIFY(!radio.beaconCorrection());
 }
 
+// Pinned by hand, the beacon holds the error of one LNB and one oscillator: another radio
+// searches on its own, and the first one is pinned again when it opens.
+void TstApp::radioKeepsItsPinnedBeacon() {
+    const QString key = QStringLiteral("radio/beacon_pin");
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    const auto add = [&] {
+        return radio.addRadio() && radio.updateRadio({{QStringLiteral("address"), QStringLiteral("synth:1")}});
+    };
+    const auto pinned = [&] { return radio.beacon().value(QStringLiteral("pinned")).toBool(); };
+    // Until the first report of this radio the display holds that of the one before.
+    const auto opensWith = [&](bool wanted) {
+        radio.open();
+        return QTest::qWaitFor(
+            [&] {
+                return radio.connected() && radio.beacon().contains(QStringLiteral("pinned")) && pinned() == wanted;
+            },
+            10000);
+    };
+    QVERIFY(add());
+    const QString first = now(radio, "id").toString();
+    QVERIFY(opensWith(false));
+    radio.pinBeacon(10'489'750'000.0, 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(pinned(), 5000);
+
+    // Neither a new radio nor a copy takes it over: both are another device.
+    QVERIFY(add());
+    const QString second = now(radio, "id").toString();
+    QVERIFY(opensWith(false));
+    QVERIFY(radio.selectRadio(first));
+    QVERIFY(QSettings().contains(key));
+    QVERIFY(radio.copyRadio());
+    QVERIFY(!QSettings().contains(key));
+
+    QVERIFY(radio.selectRadio(first));
+    QVERIFY(opensWith(true));
+    radio.unpinBeacon();
+    QTRY_VERIFY_WITH_TIMEOUT(!pinned(), 5000);
+    QVERIFY(radio.selectRadio(second));
+    QVERIFY(radio.selectRadio(first));
+    QVERIFY(opensWith(false));
+    radio.close();
+}
+
 // Simplex and the PTT output belong to the radio and reach the rig when it opens.
 void TstApp::radioSimplexAndPttOutput() {
     const auto clean = qScopeGuard(forgetRadios);

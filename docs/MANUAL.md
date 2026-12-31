@@ -1995,8 +1995,9 @@ in the same way:
 
 On the left you see the **Middle beacon** in spectrum and waterfall. If the
 search is off, click on the beacon. It is then *pinned*, and **Auto** releases
-it again. **Decode** opens the beacon text (section 8.2). In the middle,
-**Offset** shows the measured deviation over the last 5, 15 or 60 minutes.
+it again. StyXmtr remembers this for each radio separately. **Decode** opens the
+beacon text (section 8.2). In the middle, **Offset** shows the measured
+deviation over the last 5, 15 or 60 minutes.
 
 On the right is the **State**: *searching*, *locked* or *lost, holding*. Below
 it follow offset, drift in Hz per minute, carrier margin, quality and the

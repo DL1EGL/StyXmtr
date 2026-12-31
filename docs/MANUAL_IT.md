@@ -2033,10 +2033,10 @@ li compensa allo stesso modo:
 *Fonte: Hans J. Hartfuss - DL2MDQ*
 
 A sinistra vede il **Faro centrale** in spettro e cascata. Se la ricerca
-sbaglia, faccia clic sul faro. Risulta allora *fissato*, e **Auto** lo libera
-di nuovo. **Decodifica** apre il testo del faro (paragrafo 8.2). Al centro,
-**Scostamento** mostra lo scostamento misurato negli ultimi 5, 15 o 60
-minuti.
+sbaglia, faccia clic sul faro. Risulta allora *fissato*, e **Auto** lo libera di
+nuovo. StyXmtr lo ricorda separatamente per ogni radio. **Decodifica** apre il
+testo del faro (paragrafo 8.2). Al centro, **Scostamento** mostra lo scostamento
+misurato negli ultimi 5, 15 o 60 minuti.
 
 A destra c'è lo **Stato**: *in ricerca*, *agganciato* o *perso, mantenuto*.
 Sotto seguono scostamento, deriva in Hz al minuto, margine di portante,

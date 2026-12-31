@@ -19,6 +19,7 @@ const QString kLocalUri = QStringLiteral("local/uri");
 const QString kRemoteAddress = QStringLiteral("remote/address");
 const QString kFrequency = QStringLiteral("radio/frequency_hz");
 const QString kMode = QStringLiteral("radio/mode");
+const QString kBeaconPin = QStringLiteral("radio/beacon_pin"); // by hand, the error of this one receiver
 const QString kUsbUri = QStringLiteral("ip:192.168.2.1"); // the Pluto as a network device on USB
 
 // The receivers on USB: model, reach at the device and the highest sample rate offered.
@@ -141,6 +142,7 @@ const QStringList& RadioProfiles::valueKeys() {
         kRemoteAddress,
         kFrequency,
         kMode,
+        kBeaconPin,
         QStringLiteral("rx_settings/filter_width"), // set by hand, it fits the mode
         QStringLiteral("remote/token"),
         QStringLiteral("rig/sample_rate_hz"),
@@ -424,7 +426,8 @@ QString RadioProfiles::copy(QSettings& settings) {
     all_.append(radio);
     write(settings, radio);
     putAside(settings, radio.id);
-    // Both were measured at one particular device.
+    // These were measured at one particular device.
+    settings.remove(valueKey(radio.id, kBeaconPin));
     settings.remove(valueKey(radio.id, QStringLiteral("calibration")));
     settings.remove(valueKey(radio.id, QStringLiteral("station/xo_ppm")));
     settings.remove(valueKey(radio.id, QStringLiteral("station/xo_apply")));
