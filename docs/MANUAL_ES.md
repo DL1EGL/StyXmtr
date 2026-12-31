@@ -358,17 +358,18 @@ Cada radio tiene:
   ALT-Modem y el ajuste TX necesitan dúplex.
 * **Salida PTT**: qué activa el amplificador, véase más abajo.
 
-StyXmtr recuerda además para cada radio: frecuencia del VFO, corrección del
-reloj, frecuencia de muestreo, potencia máxima, potencia y potencia de Tune,
-búfer de transmisión, modo 2R2T y antenas, calibración, ganancia de RF, AGC,
-conversores, offsets, nivel sin baliza y los relés USB. Todo lo demás vale para
-todas las radios.
+StyXmtr recuerda además para cada radio: frecuencia del VFO, modo, un ancho de
+filtro ajustado a mano, corrección del reloj, frecuencia de muestreo, potencia
+máxima, potencia y potencia de Tune, búfer de transmisión, modo 2R2T y antenas,
+calibración, ganancia de RF, AGC, conversores, offsets, nivel sin baliza y los
+relés USB. Todo lo demás vale para todas las radios.
 
 Al cambiar de radio, StyXmtr cierra la conexión y espera a *Conectar*. Después,
-el VFO vuelve a la última frecuencia que usó con esa radio. La primera vez, una
-radio nueva toma la frecuencia de la anterior. Si no puede recibirla, el VFO
-empieza al principio de su margen. Durante la transmisión, el cambio está
-bloqueado. Tipo, frecuencias y conexión se cambian con la conexión cerrada.
+el VFO vuelve a la última frecuencia que usó con esa radio, en el mismo modo.
+La primera vez, una radio nueva toma la frecuencia y el modo de la anterior. Si
+no puede recibir esa frecuencia, el VFO empieza al principio de su margen.
+Durante la transmisión, el cambio está bloqueado. Tipo, frecuencias y conexión
+se cambian con la conexión cerrada.
 
 *Conectar* abre el equipo. Una vez conectado, el botón se llama *Desconectar* y
 cierra la conexión. Más rápido es con **Connect**, a la izquierda en

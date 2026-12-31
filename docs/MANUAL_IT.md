@@ -361,17 +361,18 @@ Ogni radio ha:
   HamDRM e ALT-Modem e la taratura TX richiedono il duplex.
 * **Uscita PTT**: che cosa comanda l'amplificatore, vedi sotto.
 
-StyXmtr ricorda inoltre per ogni radio: frequenza del VFO, correzione del
-clock, frequenza di campionamento, potenza massima, potenza e potenza di Tune,
-buffer di trasmissione, modalità 2R2T e antenne, calibrazione, guadagno RF,
-AGC, convertitori, offset, livello senza beacon e i relè USB. Tutto il resto
-vale per tutte le radio.
+StyXmtr ricorda inoltre per ogni radio: frequenza del VFO, modo, una larghezza
+del filtro impostata a mano, correzione del clock, frequenza di campionamento,
+potenza massima, potenza e potenza di Tune, buffer di trasmissione, modalità
+2R2T e antenne, calibrazione, guadagno RF, AGC, convertitori, offset, livello
+senza beacon e i relè USB. Tutto il resto vale per tutte le radio.
 
 Quando cambia radio, StyXmtr chiude il collegamento e attende *Connetti*. Il
-VFO torna poi all'ultima frequenza usata con quella radio. La prima volta, una
-radio nuova riprende la frequenza della precedente. Se non può riceverla, il
-VFO parte dall'inizio del suo intervallo. Durante la trasmissione il cambio è
-bloccato. Tipo, frequenze e collegamento si modificano a collegamento chiuso.
+VFO torna poi all'ultima frequenza usata con quella radio, nello stesso modo.
+La prima volta, una radio nuova riprende la frequenza e il modo della
+precedente. Se non può ricevere quella frequenza, il VFO parte dall'inizio del
+suo intervallo. Durante la trasmissione il cambio è bloccato. Tipo, frequenze e
+collegamento si modificano a collegamento chiuso.
 
 *Connetti* apre l'apparato. A collegamento aperto il pulsante diventa
 *Disconnetti* e lo chiude. Più rapido è **Connect**, a sinistra

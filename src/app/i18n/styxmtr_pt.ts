@@ -422,11 +422,6 @@
         <translation>Sem aparelho: faróis e um tom para testar.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="68" />
-        <source>Frequenz, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
-        <translation>O StyXmtr memoriza para cada rádio a frequência, a calibração, a correção do relógio, a potência máxima, os conversores, os offsets e os relés USB. Mudar de rádio fecha a ligação. Um rádio novo começa com −20 dBm de potência máxima, uma cópia sem calibração nem correção do relógio. Apagar tem efeito imediato.</translation>
-    </message>
-    <message>
         <location filename="../qml/ConnectionPanel.qml" line="126" />
         <source>Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.</source>
         <translation>Desligue para mudar o modelo, o tipo, as frequências e a ligação.</translation>
@@ -455,6 +450,11 @@
         <location filename="../qml/ConnectionPanel.qml" line="96" />
         <source>Neu</source>
         <translation>Novo</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectionPanel.qml" line="68" />
+        <source>Frequenz, Betriebsart, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
+        <translation>O StyXmtr memoriza para cada rádio a frequência, o modo, a calibração, a correção do relógio, a potência máxima, os conversores, os offsets e os relés USB. Mudar de rádio fecha a ligação. Um rádio novo começa com −20 dBm de potência máxima, uma cópia sem calibração nem correção do relógio. Apagar tem efeito imediato.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="102" />

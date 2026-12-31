@@ -368,18 +368,18 @@ Chaque radio comporte :
   L'autotest de HamDRM et d'ALT-Modem et le réglage TX ont besoin du duplex.
 * **Sortie PTT** : ce qui commande l'amplificateur, voir plus bas.
 
-StyXmtr retient aussi pour chaque radio : fréquence du VFO, correction
-d'horloge, fréquence d'échantillonnage, puissance maximale, puissance et
-puissance de Tune, tampon d'émission, mode 2R2T et antennes, étalonnage, gain
-HF, AGC, convertisseurs, offsets, niveau sans balise et relais USB. Tout le
-reste vaut pour toutes les radios.
+StyXmtr retient aussi pour chaque radio : fréquence du VFO, mode, une largeur
+de filtre réglée à la main, correction d'horloge, fréquence d'échantillonnage,
+puissance maximale, puissance et puissance de Tune, tampon d'émission, mode
+2R2T et antennes, étalonnage, gain HF, AGC, convertisseurs, offsets, niveau
+sans balise et relais USB. Tout le reste vaut pour toutes les radios.
 
 Quand vous changez de radio, StyXmtr ferme la connexion et attend *Connecter*.
-Le VFO revient ensuite à la dernière fréquence utilisée avec cette radio. La
-première fois, une nouvelle radio reprend la fréquence de la précédente. Si
-elle ne peut pas la recevoir, le VFO commence au début de sa plage. Pendant
-l'émission, le changement est bloqué. Le type, les fréquences et la connexion
-se modifient une fois déconnecté.
+Le VFO revient ensuite à la dernière fréquence utilisée avec cette radio, dans
+le même mode. La première fois, une nouvelle radio reprend la fréquence et le
+mode de la précédente. Si elle ne peut pas recevoir cette fréquence, le VFO
+commence au début de sa plage. Pendant l'émission, le changement est bloqué. Le
+type, les fréquences et la connexion se modifient une fois déconnecté.
 
 *Connecter* ouvre l'appareil. Une fois connecté, le bouton devient
 *Déconnecter* et ferme la connexion. C'est plus rapide avec **Connect**, à

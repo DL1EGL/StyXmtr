@@ -2,9 +2,9 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
-## 31.12.2026: Radio merkt sich seine Frequenz
+## 31.12.2026: Radio merkt sich seine Frequenz und Betriebsart
 
-- **Was**: Der Hinweis neben der Radio-Auswahl nennt die Frequenz bei den Werten, die StyXmtr je Radio merkt. Aussehen unverändert, kein neues Token.
+- **Was**: Der Hinweis neben der Radio-Auswahl nennt Frequenz und Betriebsart bei den Werten, die StyXmtr je Radio merkt. Aussehen unverändert, kein neues Token.
 - **Warum**: Wunsch des Nutzers: Nach einem Wechsel soll jedes Radio dort weitermachen, wo es zuletzt stand.
 
 ## 31.12.2026: Preset für leistungsschwache Rechner schaltet den CW Decoder aus

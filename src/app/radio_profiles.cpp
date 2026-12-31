@@ -18,6 +18,7 @@ const QString kActive = QStringLiteral("radios/active");
 const QString kLocalUri = QStringLiteral("local/uri");
 const QString kRemoteAddress = QStringLiteral("remote/address");
 const QString kFrequency = QStringLiteral("radio/frequency_hz");
+const QString kMode = QStringLiteral("radio/mode");
 const QString kUsbUri = QStringLiteral("ip:192.168.2.1"); // the Pluto as a network device on USB
 
 // The receivers on USB: model, reach at the device and the highest sample rate offered.
@@ -139,6 +140,8 @@ const QStringList& RadioProfiles::valueKeys() {
         kLocalUri,
         kRemoteAddress,
         kFrequency,
+        kMode,
+        QStringLiteral("rx_settings/filter_width"), // set by hand, it fits the mode
         QStringLiteral("remote/token"),
         QStringLiteral("rig/sample_rate_hz"),
         QStringLiteral("calibration/gain_db"),
@@ -339,7 +342,7 @@ void RadioProfiles::takeUp(QSettings& settings, const QString& id) {
     for (const QString& key : valueKeys()) {
         if (settings.contains(valueKey(id, key))) {
             settings.setValue(key, settings.value(valueKey(id, key)));
-        } else if (key != kFrequency) { // never tuned: it goes on where the other one was
+        } else if (key != kFrequency && key != kMode) { // never tuned: it goes on where the other one was
             settings.remove(key);
         }
     }

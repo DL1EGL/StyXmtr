@@ -358,17 +358,19 @@ Zu jedem Radio gehören:
   ALT-Modem und der TX-Abgleich brauchen Duplex.
 * **PTT-Ausgang**: wer die Endstufe tastet, siehe unten.
 
-Außerdem merkt sich StyXmtr je Radio: VFO-Frequenz, Taktkorrektur, Abtastrate,
-Höchstleistung, Leistung und Tune-Leistung, Sendepuffer, 2R2T-Modus und
-Antennen, Kalibrierung, HF-Verstärkung, AGC, Konverter, Offsets, Pegel ohne
-Bake und die USB-Relais. Alles andere gilt für alle Radios.
+Außerdem merkt sich StyXmtr je Radio: VFO-Frequenz, Betriebsart, eine von Hand
+eingestellte Filterbreite, Taktkorrektur, Abtastrate, Höchstleistung, Leistung
+und Tune-Leistung, Sendepuffer, 2R2T-Modus und Antennen, Kalibrierung,
+HF-Verstärkung, AGC, Konverter, Offsets, Pegel ohne Bake und die USB-Relais.
+Alles andere gilt für alle Radios.
 
 Wechseln Sie das Radio, trennt StyXmtr die Verbindung und wartet auf
 *Verbinden*. Danach steht der VFO wieder auf der Frequenz, die Sie mit diesem
-Radio zuletzt benutzt haben. Ein neues Radio übernimmt beim ersten Mal die
-Frequenz des vorigen. Kann es sie nicht empfangen, beginnt der VFO am Anfang
-seines Frequenzbereichs. Während des Sendens ist der Wechsel gesperrt. Art,
-Frequenzbereich und Anschluss ändern Sie bei getrennter Verbindung.
+Radio zuletzt benutzt haben, und in derselben Betriebsart. Ein neues Radio
+übernimmt beim ersten Mal Frequenz und Betriebsart des vorigen. Kann es die
+Frequenz nicht empfangen, beginnt der VFO am Anfang seines Frequenzbereichs.
+Während des Sendens ist der Wechsel gesperrt. Art, Frequenzbereich und
+Anschluss ändern Sie bei getrennter Verbindung.
 
 Mit *Verbinden* öffnet StyXmtr das Gerät. Steht die Verbindung, heißt der Knopf
 *Trennen* und schließt sie wieder. Schneller geht beides mit **Connect** links

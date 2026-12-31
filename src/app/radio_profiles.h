@@ -1,7 +1,7 @@
 // The radios the operator has defined (Settings > Radio). One is in use.
 //
 // What belongs to a device (address, clock correction, calibration, maximum
-// power, frequency ...) lives under its usual key for the radio in use, so everything that
+// power, frequency, mode ...) lives under its usual key for the radio in use, so everything that
 // reads or writes these settings stays as it is. On changing the radio the
 // values are put aside under radios/<id>/values and those of the other radio
 // take their place.

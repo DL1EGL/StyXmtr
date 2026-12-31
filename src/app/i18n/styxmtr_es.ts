@@ -422,11 +422,6 @@
         <translation>Sin equipo: balizas y un tono para probar.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="68" />
-        <source>Frequenz, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
-        <translation>StyXmtr recuerda para cada radio la frecuencia, la calibración, la corrección del reloj, la potencia máxima, los conversores, los offsets y los relés USB. Al cambiar de radio se cierra la conexión. Una radio nueva empieza con −20 dBm de potencia máxima, una copia sin calibración ni corrección del reloj. Borrar tiene efecto inmediato.</translation>
-    </message>
-    <message>
         <location filename="../qml/ConnectionPanel.qml" line="126" />
         <source>Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.</source>
         <translation>Desconecte para cambiar modelo, tipo, frecuencias y conexión.</translation>
@@ -455,6 +450,11 @@
         <location filename="../qml/ConnectionPanel.qml" line="96" />
         <source>Neu</source>
         <translation>Nuevo</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectionPanel.qml" line="68" />
+        <source>Frequenz, Betriebsart, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
+        <translation>StyXmtr recuerda para cada radio la frecuencia, el modo, la calibración, la corrección del reloj, la potencia máxima, los conversores, los offsets y los relés USB. Al cambiar de radio se cierra la conexión. Una radio nueva empieza con −20 dBm de potencia máxima, una copia sin calibración ni corrección del reloj. Borrar tiene efecto inmediato.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="102" />

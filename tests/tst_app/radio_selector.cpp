@@ -445,6 +445,64 @@ void TstApp::radioKeepsItsFrequency() {
     radio.close();
 }
 
+// The mode goes with the radio as the frequency does, and with it a filter width set by
+// hand: that of AM does not end up in the USB of the other radio.
+void TstApp::radioKeepsItsMode() {
+    const QStringList keys = {QStringLiteral("radio/frequency_hz"), QStringLiteral("radio/mode"),
+                              QStringLiteral("rx_settings/filter_width")};
+    QVariantList before;
+    for (const QString& key : keys) {
+        before << QSettings().value(key);
+        QSettings().remove(key);
+    }
+    const auto clean = qScopeGuard([&] {
+        forgetRadios();
+        for (qsizetype i = 0; i < keys.size(); ++i) {
+            if (before[i].isValid()) {
+                QSettings().setValue(keys[i], before[i]);
+            } else {
+                QSettings().remove(keys[i]);
+            }
+        }
+    });
+    forgetRadios();
+    QSettings().setValue(keys[0], 145'500'000.0);
+    QSettings().setValue(keys[1], QStringLiteral("USB"));
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    const auto add = [&] {
+        return radio.addRadio() && radio.updateRadio({{QStringLiteral("address"), QStringLiteral("synth:1")}});
+    };
+    const auto connected = [&] {
+        radio.open();
+        [&] { QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000); }();
+        return radio.mode();
+    };
+    const auto width = [&] { return radio.rx().value(QStringLiteral("filter_width")).toInt(); };
+    QVERIFY(add());
+    const QString first = now(radio, "id").toString();
+    QCOMPARE(connected(), QStringLiteral("USB"));
+    const int usbWidth = width();
+
+    // The second one takes over USB, then goes to AM without another step of the VFO.
+    QVERIFY(add());
+    const QString second = now(radio, "id").toString();
+    QCOMPARE(connected(), QStringLiteral("USB"));
+    radio.setMode(QStringLiteral("AM"));
+    QTRY_COMPARE(radio.mode(), QStringLiteral("AM"));
+    radio.setRx(QStringLiteral("filter_width"), 5000);
+    const int amWidth = width();
+    QVERIFY(amWidth != usbWidth);
+
+    QVERIFY(radio.selectRadio(first));
+    QCOMPARE(connected(), QStringLiteral("USB"));
+    QCOMPARE(width(), usbWidth);
+    QVERIFY(radio.selectRadio(second));
+    QCOMPARE(connected(), QStringLiteral("AM"));
+    QCOMPARE(width(), amWidth);
+    radio.close();
+}
+
 // Simplex and the PTT output belong to the radio and reach the rig when it opens.
 void TstApp::radioSimplexAndPttOutput() {
     const auto clean = qScopeGuard(forgetRadios);

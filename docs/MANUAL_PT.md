@@ -353,17 +353,18 @@ Cada rádio tem:
   ajuste TX precisam de duplex.
 * **Saída PTT**: o que comanda o amplificador, ver abaixo.
 
-O StyXmtr memoriza ainda para cada rádio: frequência do VFO, correção do
-relógio, taxa de amostragem, potência máxima, potência e potência de Tune,
-buffer de emissão, modo 2R2T e antenas, calibração, ganho de RF, AGC,
-conversores, offsets, nível sem baliza e os relés USB. Tudo o resto vale para
-todos os rádios.
+O StyXmtr memoriza ainda para cada rádio: frequência do VFO, modo, uma largura
+de filtro ajustada à mão, correção do relógio, taxa de amostragem, potência
+máxima, potência e potência de Tune, buffer de emissão, modo 2R2T e antenas,
+calibração, ganho de RF, AGC, conversores, offsets, nível sem baliza e os relés
+USB. Tudo o resto vale para todos os rádios.
 
 Ao mudar de rádio, o StyXmtr fecha a ligação e espera por *Ligar*. Depois, o
-VFO volta à última frequência que usou com esse rádio. Da primeira vez, um
-rádio novo fica com a frequência do anterior. Se não a conseguir receber, o VFO
-começa no início da sua faixa. Durante a emissão, a mudança está bloqueada.
-Tipo, frequências e ligação alteram-se com a ligação fechada.
+VFO volta à última frequência que usou com esse rádio, no mesmo modo. Da
+primeira vez, um rádio novo fica com a frequência e o modo do anterior. Se não
+conseguir receber essa frequência, o VFO começa no início da sua faixa. Durante
+a emissão, a mudança está bloqueada. Tipo, frequências e ligação alteram-se com
+a ligação fechada.
 
 *Ligar* abre o equipamento. Com a ligação aberta, o botão passa a *Desligar* e
 fecha-a. Mais rápido é **Connect**, à esquerda na barra de estado,
