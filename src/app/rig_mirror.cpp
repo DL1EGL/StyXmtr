@@ -211,8 +211,9 @@ QByteArray keyDigest(const QByteArray& key) {
 } // namespace mirror
 
 RigMirror::RigMirror(Source source, const QString& keyFile, bool available, QObject* parent)
-    : QObject(parent), available_(available), source_(std::move(source)), keyFile_(keyFile), base_(QString::fromLatin1(kBaseUrl)),
-      net_(new QNetworkAccessManager(this)), session_(QString::fromLatin1(randomHex(16))) {
+    : QObject(parent), available_(available), source_(std::move(source)), keyFile_(keyFile),
+      base_(QString::fromLatin1(kBaseUrl)), net_(new QNetworkAccessManager(this)),
+      session_(QString::fromLatin1(randomHex(16))) {
     clock_.start();
     timer_.setInterval(timing_.tickMs);
     connect(&timer_, &QTimer::timeout, this, &RigMirror::tick);

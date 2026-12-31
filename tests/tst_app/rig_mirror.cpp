@@ -94,7 +94,8 @@ void TstApp::mainWindowRigMirror() {
     QVERIFY(box != nullptr && code != nullptr && pair != nullptr && unpair != nullptr);
     if (!sender.available()) { // a public build: nothing to see, and nothing goes out
         QTRY_VERIFY(item("interfacesPage")->isVisible());
-        for (const char* name : {"rigMirrorRow", "rigMirrorShareRow", "rigMirrorEnabled", "rigMirrorCode", "rigMirrorPower"}) {
+        for (const char* name :
+             {"rigMirrorRow", "rigMirrorShareRow", "rigMirrorEnabled", "rigMirrorCode", "rigMirrorPower"}) {
             QVERIFY2(!item(name)->isVisible(), name);
         }
         sender.pair(QStringLiteral("ab3k7q"));
