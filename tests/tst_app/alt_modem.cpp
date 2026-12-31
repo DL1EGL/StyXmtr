@@ -824,9 +824,10 @@ void TstApp::manualShotAltModem() {
     QTRY_COMPARE(modem->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
     onAirS = modem->sending().value(QStringLiteral("lengthS")).toDouble() * 0.4;
     QTest::qWait(1'500);
-    const QQuickItem* list = findItem(window->contentItem(), QStringLiteral("altSendList"));
-    QVERIFY(list != nullptr);
-    const QRectF column = list->mapRectToScene(QRectF(-6, -36, list->width() + 12, list->height() + 72));
+    const QQuickItem* strip = findItem(window->contentItem(), QStringLiteral("altSendStrip"));
+    QVERIFY(strip != nullptr && strip->isVisible());
+    const QQuickItem* frame = strip->parentItem(); // around the list and the bar
+    const QRectF column = frame->mapRectToScene(QRectF(-6, -36, frame->width() + 12, frame->height() + 72));
     const QRect part(int(column.x() * ratio), int(column.y() * ratio), int(column.width() * ratio),
                      int(column.height() * ratio));
     QVERIFY(window->grabWindow().copy(part).save(shots + QStringLiteral("/alt_modem_tx.png")));

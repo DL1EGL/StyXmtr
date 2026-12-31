@@ -1368,8 +1368,11 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(!hamdrm->autoResend());
     panel->setVisible(true);
 
-    // Receive starts and shows the picture in the panel and in the large window.
-    QVERIFY(item("hamdrmPictureNote")->isVisible());
+    // Receive, on from the start, off and on again: the picture is in the panel and in the
+    // large window.
+    QVERIFY(item("hamdrmPictureNote")->isVisible() && hamdrm->running());
+    QMetaObject::invokeMethod(item("hamdrmReceive"), "clicked");
+    QTRY_VERIFY(!hamdrm->running());
     QCOMPARE(item("hamdrmPictureNote")->property("text").toString(), QStringLiteral("Empfang nicht eingeschaltet."));
     QMetaObject::invokeMethod(item("hamdrmReceive"), "clicked");
     QTRY_VERIFY(hamdrm->running());
