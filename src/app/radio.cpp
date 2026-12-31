@@ -1602,7 +1602,7 @@ void Radio::setCwDataInputDevice(const QString& name) {
     Q_EMIT devicesChanged();
 }
 
-// Empty means: same as speaker or microphone respectively.
+// Empty means: same as speaker or microphone respectively; kNoAudioDevice: no cable.
 QString Radio::wantedOutput() const {
     const QString data = isCwDataMode(mode_) ? cwDataOutputDevice() : dataOutputDevice();
     return dataAudio_ && !data.isEmpty() ? data : outputDevice();

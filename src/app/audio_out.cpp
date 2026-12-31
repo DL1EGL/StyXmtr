@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "app/audio_devices.h"
 #include "app/audio_in.h"
 #include "base/log.h"
 #include "base/threads.h"
@@ -43,7 +44,7 @@ struct AudioOut::Device {
 };
 
 AudioOut::AudioOut(Source source, bool nullDevice, int prebufferMs, int capacityMs, std::string deviceName)
-    : source_(std::move(source)), nullDevice_(nullDevice),
+    : source_(std::move(source)), nullDevice_(nullDevice || deviceName == kNoAudioDevice),
       prebuffer_(static_cast<std::size_t>(kRateHz) * static_cast<std::size_t>(std::max(prebufferMs, 0)) / 1000U),
       ring_(static_cast<std::size_t>(kRateHz) * static_cast<std::size_t>(std::max(capacityMs, 50)) / 1000U),
       // High-water mark: prebuffer plus 200 ms, over the network (large prebuffer)
@@ -168,7 +169,8 @@ std::string AudioOut::openDevice() {
     device->deviceReady = true;
     char name[MA_MAX_DEVICE_NAME_LENGTH + 1] = {};
     std::size_t length = 0;
-    if (ma_device_get_name(&device->device, ma_device_type_playback, name, sizeof(name), &length) == MA_SUCCESS) {
+    if (wantedDevice_ != kNoAudioDevice &&
+        ma_device_get_name(&device->device, ma_device_type_playback, name, sizeof(name), &length) == MA_SUCCESS) {
         deviceName_ = name;
     }
     device_ = std::move(device);

@@ -7,6 +7,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die beiden Zeilen „RigMirror“ auf der Seite „Schnittstellen“ erscheinen nur noch in Bauten mit der CMake-Option `STYXMTR_RIGMIRROR`. Ohne sie bleibt kein Leerraum. Kein neues Token.
 - **Warum**: Vorgabe des Nutzers: RigMirror gehört noch nicht in das öffentliche Release.
 
+## 31.12.2026: „kein Kabel“ für die Datenbetriebsarten
+
+- **Was**: Einstellungen > Audio: Die vier Listen für Daten (USB-D, LSB-D) und CW-Daten (CW-D, CW-R-D) haben an zweiter Stelle „kein Kabel“, wie die Memory-Receiver. Das Feld **Pegel** darunter ist dann gesperrt und blass (0,55), wie andere Regler ohne Wirkung. Ein gewähltes Kabel, das gerade fehlt, bleibt in der Liste stehen. Vorhandene Komponenten, kein neues Token.
+- **Warum**: Wunsch des Nutzers: Wer den Ton über TCI führt oder HamDRM benutzt, braucht kein Kabel.
+
 ## 31.12.2026: Radio merkt sich die Bakenkorrektur
 
 - **Was**: Der Hinweis neben der Radio-Auswahl nennt die Bakenkorrektur bei den Werten, die StyXmtr je Radio merkt. Aussehen unverändert, kein neues Token.

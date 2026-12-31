@@ -2057,6 +2057,13 @@ USB-D ou LSB-D, o StyXmtr usa estes cabos em vez do altifalante e do
 microfone, e volta a mudar quando muda de modo outra vez. Escolha os mesmos
 cabos no WSJT-X.
 
+Se não precisar de cabo, por exemplo porque o WSJT-X recebe o áudio por TCI ou
+porque usa o HamDRM, escolha **sem cabo**. O StyXmtr não abre então nenhuma
+placa de som. Recording, HamDRM, o ALT-Modem e TCI continuam a receber o áudio.
+Com a entrada em *sem cabo*, a tecla PTT fica bloqueada, porque não chegaria
+áudio. Por TCI, HamDRM e ALT-Modem pode continuar a emitir. Os dados CW oferecem
+a mesma escolha (ponto 9.6).
+
 O áudio passa sem alterações: sem +20 dB, equalizador, ganho, Mic Mute,
 AF, AF Mute, VOX, compressor e passa-alto. Os outros reguladores do
 Conjunto AF 1 e do Conjunto AF 2 também não atuam aqui. Em vez disso vale um

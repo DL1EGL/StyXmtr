@@ -10,6 +10,7 @@
 #include <cmath>
 #include <filesystem>
 
+#include "app/audio_devices.h"
 #include "app/settings_file.h"
 #include "core/config.h"
 #include "base/log.h"
@@ -733,6 +734,11 @@ void Transmit::setPtt(bool on) {
         setNote(micMissing_.isEmpty()
                     ? QStringLiteral("Kein Mikrofon offen - Senden gesperrt")
                     : QStringLiteral("Mikrofon '%1' nicht gefunden - Senden gesperrt").arg(micMissing_));
+        return;
+    }
+    // The same without a cable; TCI, HamDRM and ALT modem bring their own audio and key past here.
+    if (on && micWanted_ == kNoAudioDevice) {
+        setNote(QStringLiteral("Kein Kabel gewählt (Einstellungen > Audio) - Senden gesperrt"));
         return;
     }
     applyPtt(on, true);

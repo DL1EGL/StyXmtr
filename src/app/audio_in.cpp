@@ -7,6 +7,7 @@
 #include <chrono>
 #include <stdexcept>
 
+#include "app/audio_devices.h"
 #include "base/log.h"
 #include "base/threads.h"
 
@@ -62,7 +63,8 @@ struct AudioIn::Device {
 
 // One second of buffer: if the consumer stalls, the newest samples are dropped.
 AudioIn::AudioIn(Sink sink, bool nullDevice, std::string deviceName)
-    : sink_(std::move(sink)), nullDevice_(nullDevice), ring_(kRateHz), wantedDevice_(std::move(deviceName)) {}
+    : sink_(std::move(sink)), nullDevice_(nullDevice || deviceName == kNoAudioDevice), ring_(kRateHz),
+      wantedDevice_(std::move(deviceName)) {}
 
 AudioIn::~AudioIn() {
     stop();
@@ -183,7 +185,8 @@ std::string AudioIn::openDevice() {
                                device->device.capture.internalSampleRate);
     char name[MA_MAX_DEVICE_NAME_LENGTH + 1] = {};
     std::size_t length = 0;
-    if (ma_device_get_name(&device->device, ma_device_type_capture, name, sizeof(name), &length) == MA_SUCCESS) {
+    if (wantedDevice_ != kNoAudioDevice &&
+        ma_device_get_name(&device->device, ma_device_type_capture, name, sizeof(name), &length) == MA_SUCCESS) {
         deviceName_ = name;
     }
     device_ = std::move(device);

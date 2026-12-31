@@ -508,6 +508,22 @@ ApplicationWindow {
     // visible as soon as the page does not fit.
     // Fixed level of the data path in dB, field as under "Pegel ohne Bake"
     // (level without beacon). Replaces AF and the AF set's fader.
+    // Sound card of a data path: as speaker or microphone, none, or one of the computer.
+    component DataDeviceBox: ComboBox {
+        id: deviceBox
+        property var radio
+        property string prop
+        property string asBefore
+        property var devices: []
+        readonly property string chosen: radio[prop]
+        Layout.preferredWidth: 360 // device names fit, the field does not fill the page
+        // A chosen card that is not plugged in stays in the list.
+        model: [asBefore, qsTr("kein Kabel")].concat(devices,
+            chosen !== "" && chosen !== radio.noDevice && devices.indexOf(chosen) < 0 ? [chosen] : [])
+        currentIndex: chosen === "" ? 0 : chosen === radio.noDevice ? 1 : model.indexOf(chosen, 2)
+        onActivated: radio[prop] = currentIndex === 0 ? "" : currentIndex === 1 ? radio.noDevice : currentText
+    }
+
     component DataLevelRow: RowLayout {
         id: levelRow
         property var radio
@@ -515,6 +531,7 @@ ApplicationWindow {
         property string fieldName
         property string label: qsTr("Pegel")
         spacing: 8
+        opacity: enabled ? 1.0 : 0.55 // no cable: without effect
         Label { text: levelRow.label; color: Theme.dim }
         TextField {
             objectName: levelRow.fieldName
@@ -1245,48 +1262,48 @@ ApplicationWindow {
                     HintRow {
                         hint: qsTr("In USB-D/LSB-D ersetzt dieser Weg Mikrofon und Lautsprecher. Der Ton bleibt unbearbeitet: keine Mic-/AF-Regler, EQ, VOX, Kompressor oder Hochpass. Nur der feste Ein-/Ausgangspegel gilt (−30 bis +12 dB, Standard 0 dB). Für WSJT-X, FreeDV, fldigi: virtuelles Kabel (z. B. VB-Cable) wählen und dort dasselbe einstellen.")
                         Label { text: qsTr("Ausgang zum Datenprogramm"); color: Theme.dim }
-                        ComboBox {
+                        DataDeviceBox {
                             objectName: "dataOutputBox"
-                            Layout.preferredWidth: 360 // device names fit, the field does not fill the page
-                            model: [qsTr("wie Lautsprecher")].concat(dialog.radio.outputDevices)
-                            currentIndex: Math.max(0, model.indexOf(dialog.radio.dataOutputDevice))
-                            onActivated: dialog.radio.dataOutputDevice = currentIndex === 0 ? "" : currentText
+                            radio: dialog.radio
+                            prop: "dataOutputDevice"
+                            asBefore: qsTr("wie Lautsprecher")
+                            devices: dialog.radio.outputDevices
                         }
-                        DataLevelRow { radio: dialog.radio; prop: "dataOutputDb"; fieldName: "dataOutputDb" }
+                        DataLevelRow { radio: dialog.radio; prop: "dataOutputDb"; fieldName: "dataOutputDb"; enabled: dialog.radio.dataOutputDevice !== dialog.radio.noDevice }
                         Label { visible: !dialog.receiveOnly; text: qsTr("Eingang vom Datenprogramm"); color: Theme.dim }
-                        ComboBox {
+                        DataDeviceBox {
                             objectName: "dataInputBox"
                             visible: !dialog.receiveOnly
-                            Layout.preferredWidth: 360 // device names fit, the field does not fill the page
-                            model: [qsTr("wie Mikrofon")].concat(dialog.radio.inputDevices)
-                            currentIndex: Math.max(0, model.indexOf(dialog.radio.dataInputDevice))
-                            onActivated: dialog.radio.dataInputDevice = currentIndex === 0 ? "" : currentText
+                            radio: dialog.radio
+                            prop: "dataInputDevice"
+                            asBefore: qsTr("wie Mikrofon")
+                            devices: dialog.radio.inputDevices
                         }
-                        DataLevelRow { visible: !dialog.receiveOnly; radio: dialog.radio; prop: "dataInputDb"; fieldName: "dataInputDb" }
+                        DataLevelRow { visible: !dialog.receiveOnly; radio: dialog.radio; prop: "dataInputDb"; fieldName: "dataInputDb"; enabled: dialog.radio.dataInputDevice !== dialog.radio.noDevice }
                     }
                     // CW-D and CW-R-D with separate sound cards.
                     Label { text: qsTr("CW-Daten (CW-D, CW-R-D)"); color: Theme.text; font.bold: true; topPadding: 6 }
                     HintRow {
                         hint: qsTr("In CW-D/CW-R-D ersetzt dieser Weg Mikrofon und Lautsprecher (MorseKeyer, CW-Dekoder). Ton unverändert wie in USB-D, eigener fester Pegel (Standard 0 dB). Empfang wie CW/CW-R. Gesendet wird der Programmton, um die CW-Tonhöhe versetzt (gleiche Tonhöhe: Träger auf angezeigter Frequenz). PTT wie USB-D.")
                         Label { text: qsTr("Ausgang zum CW-Programm"); color: Theme.dim }
-                        ComboBox {
+                        DataDeviceBox {
                             objectName: "cwDataOutputBox"
-                            Layout.preferredWidth: 360
-                            model: [qsTr("wie Lautsprecher")].concat(dialog.radio.outputDevices)
-                            currentIndex: Math.max(0, model.indexOf(dialog.radio.cwDataOutputDevice))
-                            onActivated: dialog.radio.cwDataOutputDevice = currentIndex === 0 ? "" : currentText
+                            radio: dialog.radio
+                            prop: "cwDataOutputDevice"
+                            asBefore: qsTr("wie Lautsprecher")
+                            devices: dialog.radio.outputDevices
                         }
-                        DataLevelRow { radio: dialog.radio; prop: "cwDataOutputDb"; fieldName: "cwDataOutputDb" }
+                        DataLevelRow { radio: dialog.radio; prop: "cwDataOutputDb"; fieldName: "cwDataOutputDb"; enabled: dialog.radio.cwDataOutputDevice !== dialog.radio.noDevice }
                         Label { visible: !dialog.receiveOnly; text: qsTr("Eingang vom CW-Programm"); color: Theme.dim }
-                        ComboBox {
+                        DataDeviceBox {
                             objectName: "cwDataInputBox"
                             visible: !dialog.receiveOnly
-                            Layout.preferredWidth: 360
-                            model: [qsTr("wie Mikrofon")].concat(dialog.radio.inputDevices)
-                            currentIndex: Math.max(0, model.indexOf(dialog.radio.cwDataInputDevice))
-                            onActivated: dialog.radio.cwDataInputDevice = currentIndex === 0 ? "" : currentText
+                            radio: dialog.radio
+                            prop: "cwDataInputDevice"
+                            asBefore: qsTr("wie Mikrofon")
+                            devices: dialog.radio.inputDevices
                         }
-                        DataLevelRow { visible: !dialog.receiveOnly; radio: dialog.radio; prop: "cwDataInputDb"; fieldName: "cwDataInputDb" }
+                        DataLevelRow { visible: !dialog.receiveOnly; radio: dialog.radio; prop: "cwDataInputDb"; fieldName: "cwDataInputDb"; enabled: dialog.radio.cwDataInputDevice !== dialog.radio.noDevice }
                     }
                     // Recording: where to and in which format.
                     Label { text: qsTr("Aufnahmen (Recording)"); color: Theme.text; font.bold: true; topPadding: 6 }

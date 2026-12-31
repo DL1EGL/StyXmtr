@@ -1172,6 +1172,90 @@ void TstApp::rogerPeepAfterRelease() {
     QSettings().remove(QStringLiteral("radio"));
 }
 
+// "No cable": no sound card is opened, the receive audio still reaches recording, HamDRM and TCI,
+// and the PTT stays off by hand because nothing would go out.
+void TstApp::dataModesWithoutCable() {
+    {
+        // Without the null devices of the tests: still no real sound card.
+        std::atomic<int> fed{0};
+        app::AudioOut out(
+            [&fed](double) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                ++fed;
+                return std::string(320, '\0');
+            },
+            false, 120, 500, app::kNoAudioDevice);
+        out.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fed > 20, 3000);
+        QCOMPARE(out.stats().device, std::string());
+        out.stop();
+        std::atomic<int> silent{0};
+        std::atomic<bool> loud{false};
+        app::AudioIn in(
+            [&](const std::vector<std::int16_t>& chunk) {
+                ++silent;
+                if (std::any_of(chunk.begin(), chunk.end(), [](std::int16_t v) { return v != 0; })) {
+                    loud = true;
+                }
+            },
+            false, app::kNoAudioDevice);
+        in.start();
+        QTRY_VERIFY_WITH_TIMEOUT(silent > 5, 3000);
+        QVERIFY(!loud);
+        QCOMPARE(in.deviceName(), std::string());
+        in.stop();
+        // Plugging in and out does not concern a path without a card.
+        app::AudioDevices now;
+        now.playback = {"Lautsprecher (Realtek)"};
+        now.capture = {"Mikrofon (Realtek)"};
+        const app::AudioRouteCheck check = app::checkAudioRoute(now, app::kNoAudioDevice, true, "", app::kNoAudioDevice,
+                                                                false, "");
+        QVERIFY(!check.restartSpeaker && !check.reopenMic && !check.micLost);
+    }
+    const auto clean = [] {
+        QSettings().remove(QStringLiteral("radio"));
+        QSettings().remove(QStringLiteral("audio"));
+    };
+    clean();
+    app::Radio radio(synthConfig(), {true, false, true});
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    app::Transmit* tx = radio.transmit();
+    QTRY_VERIFY_WITH_TIMEOUT(tx->available(), 5000);
+    for (const QString& mode : {QStringLiteral("USB-D"), QStringLiteral("CW-R-D")}) {
+        const bool cw = mode.startsWith(QStringLiteral("CW"));
+        radio.setMode(mode);
+        QVERIFY(radio.dataAudio());
+        if (cw) {
+            radio.setCwDataOutputDevice(radio.noDevice());
+            radio.setCwDataInputDevice(radio.noDevice());
+        } else {
+            radio.setDataOutputDevice(radio.noDevice());
+            radio.setDataInputDevice(radio.noDevice());
+        }
+        QVERIFY(radio.audio() != nullptr); // the audio still runs, only into no card
+        QCOMPARE(QString::fromStdString(radio.audio()->wantedDevice()), radio.noDevice());
+        QCOMPARE(radio.audioDevice(), QString());
+        tx->setPtt(true);
+        QVERIFY(!tx->ptt());
+        QVERIFY2(tx->note().contains(QStringLiteral("Kein Kabel")), qPrintable(tx->note()));
+        // A TCI program brings its own audio.
+        QVERIFY(tx->startStream());
+        QVERIFY(tx->ptt());
+        tx->stopStream();
+        QTRY_VERIFY_WITH_TIMEOUT(!tx->onAir(), 5000);
+    }
+    // Back to voice: speaker and microphone as before.
+    radio.setMode(QStringLiteral("USB"));
+    QCOMPARE(QString::fromStdString(radio.audio()->wantedDevice()), radio.outputDevice());
+    tx->setPtt(true);
+    QVERIFY(tx->ptt());
+    tx->setPtt(false);
+    QTRY_VERIFY_WITH_TIMEOUT(!tx->onAir(), 5000);
+    radio.close();
+    clean();
+}
+
 // USB-D/LSB-D use their own sound cards and bypass the processing. With null devices:
 // the path is what is checked.
 void TstApp::dataModesUseTheirOwnAudio() {

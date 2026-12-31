@@ -538,6 +538,7 @@ private Q_SLOTS:
     void dataModesFixedLevelsNoRitSql();
     void rogerPeepAfterRelease();
     void dataModesUseTheirOwnAudio();
+    void dataModesWithoutCable();
     void mmBeaconFilesShowSafely();
     void micEqReachesTheRig();
     void micNrPausesOnReceive();

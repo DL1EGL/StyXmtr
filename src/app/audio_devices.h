@@ -16,6 +16,10 @@ struct AudioDevices {
     std::string defaultCapture;
 };
 
+// Chosen in the settings instead of a sound card: no cable. The path runs on miniaudio's
+// null device, so recording, HamDRM, ALT modem and TCI go on; its device name is empty.
+inline constexpr char kNoAudioDevice[] = "(none)";
+
 AudioDevices listAudioDevices();
 
 } // namespace styxmtr::app

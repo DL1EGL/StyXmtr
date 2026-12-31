@@ -2121,6 +2121,13 @@ oder LSB-D wählen, nimmt StyXmtr diese Kabel statt Lautsprecher und Mikrofon
 und schaltet beim Wechsel zurück wieder um. Wählen Sie dieselben Kabel in
 WSJT-X.
 
+Brauchen Sie kein Kabel, etwa weil WSJT-X den Ton über TCI holt oder Sie HamDRM
+benutzen, wählen Sie **kein Kabel**. StyXmtr öffnet dann keine Soundkarte.
+Recording, HamDRM, ALT-Modem und TCI bekommen den Ton trotzdem. Steht der
+Eingang auf *kein Kabel*, bleibt die PTT-Taste gesperrt, denn es käme kein Ton
+an. Über TCI, HamDRM und ALT-Modem senden Sie weiter. Dieselbe Wahl gibt es bei
+den CW-Daten (Abschnitt 9.6).
+
 Der Ton geht dabei unverändert durch: ohne +20 dB, Equalizer, Verstärkung,
 Mic-Mute, AF, AF Mute, VOX, Kompressor und Hochpass. Auch die übrigen Regler
 von AF-Set 1 und AF-Set 2 wirken hier nicht. Es gilt ein fester Pegel: Unter

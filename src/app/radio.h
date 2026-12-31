@@ -285,6 +285,7 @@ class Radio : public QObject {
     Q_PROPERTY(QString outputDevice2 READ outputDevice2 WRITE setOutputDevice2 NOTIFY devicesChanged)
     Q_PROPERTY(QString inputDevice2 READ inputDevice2 WRITE setInputDevice2 NOTIFY devicesChanged)
     // Separate input and output for USB-D/LSB-D (empty = same as microphone/speaker).
+    Q_PROPERTY(QString noDevice READ noDevice CONSTANT) // stored for "no cable"
     Q_PROPERTY(QString dataOutputDevice READ dataOutputDevice WRITE setDataOutputDevice NOTIFY devicesChanged)
     Q_PROPERTY(QString dataInputDevice READ dataInputDevice WRITE setDataInputDevice NOTIFY devicesChanged)
     // Separate input and output for CW-D/CW-R-D (empty = same as microphone/speaker).
@@ -560,6 +561,7 @@ public:
     void setInputDevice1(const QString& name) { setSetDevice(1, true, name); }
     void setOutputDevice2(const QString& name) { setSetDevice(2, false, name); }
     void setInputDevice2(const QString& name) { setSetDevice(2, true, name); }
+    QString noDevice() const { return QLatin1String(kNoAudioDevice); }
     QString dataOutputDevice() const;
     QString dataInputDevice() const;
     void setDataOutputDevice(const QString& name);

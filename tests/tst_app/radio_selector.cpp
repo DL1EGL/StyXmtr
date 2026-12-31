@@ -925,6 +925,32 @@ void TstApp::mainWindowReceiver() {
     }
     setReceiver(false);
     pages(false);
+    // "No cable" in all four boxes of the data paths; the level next to it is then without effect.
+    tabs->setProperty("currentIndex", 1);
+    for (const QString& prop : names("dataOutput dataInput cwDataOutput cwDataInput")) {
+        const QByteArray device = (prop + QStringLiteral("Device")).toLatin1();
+        QQuickItem* box = findItem(dialog->contentItem(), prop + QStringLiteral("Box"));
+        QQuickItem* level = findItem(dialog->contentItem(), prop + QStringLiteral("Db"));
+        QVERIFY(box != nullptr && level != nullptr);
+        QCOMPARE(box->property("currentIndex").toInt(), 0);
+        QVERIFY(level->isEnabled());
+        box->setProperty("currentIndex", 1);
+        QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 1)));
+        QCOMPARE(radio.property(device).toString(), radio.noDevice());
+        QCOMPARE(box->property("currentText").toString(), QStringLiteral("kein Kabel"));
+        QVERIFY(!level->isEnabled());
+        // A chosen cable that is not plugged in stays visible.
+        radio.setProperty(device, QStringLiteral("CABLE-A"));
+        QTRY_COMPARE(box->property("currentText").toString(), QStringLiteral("CABLE-A"));
+        QVERIFY(level->isEnabled());
+        radio.setProperty(device, radio.noDevice());
+        QTRY_COMPARE(box->property("currentIndex").toInt(), 1);
+    }
+    if (qEnvironmentVariableIsSet("STYXMTR_SHOT_DIR")) {
+        QTest::qWait(300);
+        dialog->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT_DIR") + QStringLiteral("/data_no_cable.png"));
+    }
+    QSettings().remove(QStringLiteral("audio"));
     dialog->close();
     radio.close();
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join(QLatin1Char('\n'))));

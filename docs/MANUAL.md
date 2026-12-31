@@ -2056,6 +2056,13 @@ as you choose USB-D or LSB-D, StyXmtr uses these cables instead of speaker
 and microphone, and switches back when you change mode again. Choose the same
 cables in WSJT-X.
 
+If you need no cable, for example because WSJT-X takes the audio over TCI or
+because you use HamDRM, choose **no cable**. StyXmtr then opens no sound card.
+Recording, HamDRM, ALT-Modem and TCI still get the audio. With the input on *no
+cable* the PTT button stays locked, because no audio would arrive. Over TCI,
+HamDRM and ALT-Modem you can still transmit. The CW data path offers the same
+choice (section 9.6).
+
 The audio passes through unchanged: without +20 dB, equalizer, gain, Mic
 Mute, AF, AF Mute, VOX, compressor and high-pass. The other controls of AF
 set 1 and AF set 2 have no effect here either. A fixed level applies instead:

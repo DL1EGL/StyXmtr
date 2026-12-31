@@ -2167,6 +2167,13 @@ utilise ces câbles au lieu du haut-parleur et du microphone, et rebascule
 quand vous changez de nouveau de mode. Choisissez les mêmes câbles dans
 WSJT-X.
 
+Si vous n'avez pas besoin de câble, par exemple parce que WSJT-X reçoit le son
+par TCI ou que vous utilisez HamDRM, choisissez **aucun câble**. StyXmtr n'ouvre
+alors aucune carte son. Recording, HamDRM, l'ALT-Modem et TCI reçoivent toujours
+le son. Si l'entrée est sur *aucun câble*, la touche PTT reste verrouillée, car
+aucun son n'arriverait. Par TCI, HamDRM et l'ALT-Modem, vous pouvez toujours
+émettre. Les données CW offrent le même choix (paragraphe 9.6).
+
 Le son passe sans modification : sans +20 dB, égaliseur, gain, Mic Mute,
 AF, AF Mute, VOX, compresseur ni passe-haut. Les autres réglages du Jeu AF 1
 et du Jeu AF 2 n'agissent pas non plus ici. Un niveau fixe s'applique à la
