@@ -213,7 +213,10 @@ void AuxReceivers::build(Slot& slot, const AuxContext& context) {
     // RADE has no voice decoder here: the chain demodulates it as USB, for the
     // detail view and the S/N.
     const std::string mode = (setup.mode == "RADE" || setup.mode == "RADE2") ? "USB" : setup.mode;
-    if (!slot.chain || slot.rateHz != context.rateHz) {
+    // Another mode is another memory: a new chain too. The old one is still tuned to its last
+    // frequency, and setMode tunes there again: after a jump of the LO to another band that
+    // threw, and the slot closed.
+    if (!slot.chain || slot.rateHz != context.rateHz || slot.chain->mode() != mode) {
         // RxChain tunes itself to QO-100 when it is built. On a direct band (2 m, 70 cm) that
         // lies hundreds of MHz from the LO and throws, which closed the slot at once: build it
         // on the QO-100 IF of that frequency, the retarget below moves it to the real LO.
@@ -225,8 +228,6 @@ void AuxReceivers::build(Slot& slot, const AuxContext& context) {
         slot.chain->setDetail(slot.detail);
         slot.rateHz = context.rateHz;
         slot.loHz = std::nan("");
-    } else if (slot.chain->mode() != mode) {
-        slot.chain->setMode(mode);
     }
     if (slot.loHz != context.loHz || slot.lnbLoHz != context.lnbLoHz) {
         slot.chain->retarget(context.loHz, context.lnbLoHz, context.beaconOffsetHz);

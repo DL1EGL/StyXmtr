@@ -802,6 +802,41 @@ private Q_SLOTS:
         QVERIFY(call(*f.rig, "aux_detail", {Value::integer(1)}).isNull());
     }
 
+    // Stored anew with another mode after a jump of the VFO to another band: the chain of the
+    // slot was still tuned to QO-100, the change of mode threw and closed the slot (31 Dec 2026,
+    // RTL-SDR on the FM broadcast band). Outside the amateur bands as on them.
+    void auxReceiverFollowsToAnotherBand() {
+        Fixture f(45.0, 0.0, false, 2'304'000.0);
+        call(*f.rig, "open");
+        const auto stateAt = [&](double hz, const char* mode) {
+            call(*f.rig, "aux_open", {Value::integer(0), Value::integer(std::int64_t(hz)), Value::string(mode)});
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+            std::string state = "waiting";
+            while (state == "waiting" && std::chrono::steady_clock::now() < until) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                state = auxSlot(*f.rig, 0).get("state").asString();
+            }
+            return state;
+        };
+        QCOMPARE(stateAt(kDial, "CW"), std::string("receiving"));
+        const std::pair<double, const char*> steps[] = {{89.3036e6, "USB"},  {435.4e6, "FM"}, {335.4e6, "AM"},
+                                                        {145.5e6, "USB"},    {1'000.4e6, "USB"}, {99.4e6, "FM"},
+                                                        {kDial, "USB"}};
+        for (const auto& [hz, mode] : steps) {
+            call(*f.rig, "set_frequency", {Value::integer(std::int64_t(hz))});
+            // By hand it takes a while from tuning to storing: the slot has seen the new LO.
+            QTRY_COMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("out_of_range"));
+            const std::string state = stateAt(hz, mode);
+            QVERIFY2(state == "receiving", (std::to_string(hz) + " " + mode + ": " + state).c_str());
+        }
+        // The VFO moves on, further than the sampled window: only then it is outside, and
+        // back again it receives.
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(89'300'000))});
+        QTRY_COMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("out_of_range"));
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(kDial))});
+        QTRY_COMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("receiving"));
+    }
+
     void auxReceiverModesAndSlots() {
         Fixture f;
         call(*f.rig, "open");
