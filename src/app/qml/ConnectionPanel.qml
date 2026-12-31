@@ -19,7 +19,7 @@ ColumnLayout {
     readonly property var current: radio.activeRadio
     readonly property bool simulated: current.link === "synth"
     readonly property bool bridge: current.link === "bridge"
-    readonly property bool usbReceiver: !!current.usb_receiver // RTL-SDR, Airspy: always a receiver on USB
+    readonly property bool usbReceiver: !!current.usb_receiver // RTL-SDR, Airspy: always a receiver
     // The device is described while it is closed.
     readonly property bool editable: !radio.connected && !radio.busy && !radio.pttChecking
     // Another radio is in use now: the controls of the page show other values.
@@ -117,6 +117,8 @@ ColumnLayout {
         leftWidth: panel.columnWidth
         hint: panel.current.prefix === "airspyhf:"
               ? qsTr("Ein Airspy HF+ Discovery empfängt nur. Adresse: airspyhf:0 ist der erste, oder airspyhf: mit der Seriennummer. Er reicht von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz, dazwischen empfängt er nichts. Der Bereich gilt am Gerät, also hinter dem Konverter. StyXmtr braucht libairspyhf. Windows: airspyhf.dll mit den DLLs daneben in den Ordner StyXmtr/AIRSPY im Benutzerordner. Raspberry Pi: Paket libairspyhf1. Mac: brew install airspyhf. Antenne beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
+              : panel.usbReceiver && panel.bridge
+              ? qsTr("Adresse und Schlüssel der StyXmtr-Bridge, an deren Rechner der RTL-SDR-Stick steckt. Unter „Gerät“ steht der Stick: rtl:0 ist der erste, rtl:1 der zweite, oder rtl: mit der Seriennummer. Er empfängt nur. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. Die Bridge braucht librtlsdr (Raspberry Pi: Paket librtlsdr0, neuer librtlsdr2). Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
               : panel.usbReceiver
               ? qsTr("Ein RTL-SDR-Stick (RTL2832) empfängt nur. Adresse: rtl:0 ist der erste Stick, rtl:1 der zweite, oder rtl: mit der Seriennummer. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. StyXmtr braucht librtlsdr. Windows: rtlsdr.dll und libusb-1.0.dll in den Ordner StyXmtr/RTL im Benutzerordner, dazu der Treiber WinUSB (Programm Zadig). Raspberry Pi: Paket librtlsdr2. Mac: brew install librtlsdr. Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
               : (panel.bridge
@@ -186,9 +188,10 @@ ColumnLayout {
             ComboBox {
                 objectName: "radioLink"
                 Layout.preferredWidth: panel.fieldWidth
-                enabled: panel.editable && !panel.usbReceiver
-                readonly property var keys: ["usb", "ethernet", "bridge"]
-                model: ["USB", "Ethernet", "StyXmtr-Bridge"]
+                // A receiver on USB has no network socket of its own.
+                enabled: panel.editable && (!panel.usbReceiver || !!panel.current.bridge_possible)
+                readonly property var keys: panel.usbReceiver ? ["usb", "bridge"] : ["usb", "ethernet", "bridge"]
+                model: panel.usbReceiver ? ["USB", "StyXmtr-Bridge"] : ["USB", "Ethernet", "StyXmtr-Bridge"]
                 currentIndex: Math.max(0, keys.indexOf(panel.current.link))
                 onActivated: index => {
                     panel.commit()
@@ -221,7 +224,7 @@ ColumnLayout {
                 objectName: "deviceUri"
                 visible: panel.bridge
                 enabled: panel.editable
-                placeholderText: "ip:192.168.2.1"
+                placeholderText: panel.usbReceiver ? panel.current.prefix + "0" : "ip:192.168.2.1"
                 stored: panel.current.device
                 apply: value => panel.radio.updateRadio({ device: value })
             }

@@ -409,11 +409,11 @@ I relè USB commutano in aggiunta a questa impostazione. Si trovano in **Control
 #### Una chiavetta RTL-SDR come ricevitore
 
 Anche una chiavetta con RTL2832 può fare da radio. Creare una radio con
-**Nuovo** e scegliere il modello **RTL-SDR**. La chiavetta può solo ricevere ed è
-sempre collegata all'USB, perciò tipo e collegamento sono fissi. Come indirizzo,
-`rtl:0` è la prima chiavetta e `rtl:1` la seconda. Se ne ha più d'una, usi
-piuttosto il numero di serie, per esempio `rtl:00000001`. Così StyXmtr ritrova la
-stessa chiavetta anche in un'altra presa.
+**Nuovo** e scegliere il modello **RTL-SDR**. La chiavetta può solo ricevere,
+perciò il tipo è fisso. Come indirizzo, `rtl:0` è la prima chiavetta e `rtl:1`
+la seconda. Se ne ha più d'una, usi piuttosto il numero di serie, per esempio
+`rtl:00000001`. Così StyXmtr ritrova la stessa chiavetta anche in un'altra
+presa.
 
 StyXmtr parla con la chiavetta tramite la libreria librtlsdr, che non è inclusa:
 
@@ -423,6 +423,13 @@ StyXmtr parla con la chiavetta tramite la libreria librtlsdr, che non è inclusa
 * **Raspberry Pi e Linux**: il pacchetto `librtlsdr2`, sui sistemi più vecchi
   `librtlsdr0`.
 * **Mac**: `brew install librtlsdr`.
+
+La chiavetta può stare anche al computer della StyXmtr-Bridge, per esempio al
+Raspberry Pi. Scelga allora *StyXmtr-Bridge* come **Collegamento**. Indirizzo e
+chiave sono quelli della Bridge, e in *Dispositivo* sta la chiavetta, per
+esempio `rtl:0`. In questo caso la libreria librtlsdr va sul computer della
+Bridge. Se lì è collegato anche un Pluto, crei per lui una radio propria e cambi
+con la selezione.
 
 Ecco che cosa cambia rispetto al Pluto:
 

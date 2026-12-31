@@ -266,6 +266,100 @@ void TstApp::radioRangeOnlyNarrows() {
     QCOMPARE(now(radio, "high_mhz").toDouble(), app::RadioProfiles::kHighMhz);
 }
 
+// The stick at the computer of a StyXmtr-Bridge: address and key are those of the bridge, the
+// stick goes along as its device.
+void TstApp::radioStickAtTheBridge() {
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    const auto change = [&](const char* key, const QVariant& value) {
+        return radio.updateRadio({{QLatin1String(key), value}});
+    };
+    QVERIFY(change("link", QStringLiteral("bridge")));
+    QVERIFY(change("address", QStringLiteral("192.0.2.5:52100")));
+    QVERIFY(change("token", QStringLiteral("geheim")));
+    QVERIFY(change("device", QStringLiteral("ip:192.0.2.9")));
+    // Another device at the same bridge: its address and key stay.
+    QVERIFY(change("model", QStringLiteral("RTL-SDR")));
+    QCOMPARE(now(radio, "link").toString(), QStringLiteral("bridge"));
+    QVERIFY(now(radio, "bridge_possible").toBool());
+    QCOMPARE(radio.uri(), QStringLiteral("192.0.2.5:52100"));
+    QCOMPARE(now(radio, "token").toString(), QStringLiteral("geheim"));
+    QCOMPARE(now(radio, "device").toString(), QStringLiteral("rtl:0"));
+    QCOMPARE(now(radio, "suggested").toString(), QStringLiteral("RTL-SDR 192.0.2.5:52100"));
+    QVERIFY(radio.receiveOnly());
+    // The stick belongs under "device", the bridge under "address".
+    QVERIFY(!change("address", QStringLiteral("rtl:0")));
+    QVERIFY2(radio.errorText().contains(QStringLiteral("Gerät")), qPrintable(radio.errorText()));
+    QVERIFY(!change("device", QStringLiteral("ip:192.0.2.9")));
+    QVERIFY(change("device", QStringLiteral("00000001")));
+    QCOMPARE(now(radio, "device").toString(), QStringLiteral("rtl:00000001"));
+    QVERIFY(change("address", QStringLiteral("plutopi.local"))); // no "rtl:" in front
+    QCOMPARE(radio.uri(), QStringLiteral("plutopi.local"));
+    {
+        app::Radio again(wire::Value::map(), {true, false, true}); // the next start
+        again.useActiveRadio();
+        QCOMPARE(again.uri(), QStringLiteral("plutopi.local"));
+        QCOMPARE(now(again, "link").toString(), QStringLiteral("bridge"));
+        QCOMPARE(now(again, "device").toString(), QStringLiteral("rtl:00000001"));
+        QVERIFY(again.receiveOnly());
+    }
+    // Plugged into this computer instead, and back.
+    QVERIFY(change("link", QStringLiteral("usb")));
+    QCOMPARE(radio.uri(), QStringLiteral("rtl:00000001"));
+    QVERIFY(change("link", QStringLiteral("bridge")));
+    QCOMPARE(radio.uri(), QStringLiteral("plutopi.local"));
+    // The Pluto has its own address behind the bridge; the Airspy is not offered there.
+    QVERIFY(change("model", QStringLiteral("ADALM-Pluto")));
+    QCOMPARE(now(radio, "link").toString(), QStringLiteral("bridge"));
+    QCOMPARE(now(radio, "device").toString(), QStringLiteral("ip:192.0.2.9"));
+    QVERIFY(change("model", QStringLiteral("Airspy HF+ Discovery")));
+    QCOMPARE(now(radio, "link").toString(), QStringLiteral("usb"));
+    QVERIFY(change("link", QStringLiteral("bridge")));
+    QCOMPARE(now(radio, "link").toString(), QStringLiteral("usb"));
+    QCOMPARE(radio.uri(), QStringLiteral("airspyhf:0"));
+}
+
+// An RTL-SDR stick at the computer of the service. Without one the service has to look for it
+// by the address sent along; with STYXMTR_RTL_LIVE=rtl:0 a real stick has to receive.
+void TstApp::stickOverTheService() {
+    NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+    const int port = service.port();
+    QVERIFY2(port > 0, qPrintable(service.log()));
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    QVERIFY(radio.updateRadio({{QStringLiteral("model"), QStringLiteral("RTL-SDR")}}));
+    QVERIFY(radio.updateRadio({{QStringLiteral("link"), QStringLiteral("bridge")}}));
+    const QString live = qEnvironmentVariable("STYXMTR_RTL_LIVE");
+    QVERIFY(radio.updateRadio({{QStringLiteral("address"), QStringLiteral("127.0.0.1:%1").arg(port)},
+                               {QStringLiteral("token"), service.token},
+                               {QStringLiteral("device"), live.isEmpty() ? QStringLiteral("rtl:keiner-da") : live}}));
+    QSignalSpy sweeps(&radio, &app::Radio::sweep);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.busy(), 20000);
+    if (live.isEmpty()) {
+        QVERIFY(!radio.connected());
+        // Without librtlsdr that name, otherwise that there is no such stick.
+        QVERIFY2(radio.errorText().contains(QStringLiteral("RTL-SDR-Stick")) ||
+                     radio.errorText().contains(QStringLiteral("librtlsdr")),
+                 qPrintable(radio.errorText()));
+        return;
+    }
+    QVERIFY2(radio.connected(), qPrintable(radio.errorText() + QLatin1Char('\n') + service.log()));
+    QVERIFY(radio.describe().contains(QStringLiteral("RTL")));
+    QVERIFY(!radio.transmit()->available());
+    QTRY_VERIFY_WITH_TIMEOUT(sweeps.count() >= 30, 10000);
+    QVERIFY(radio.audio() != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.audio()->stats().played > 48'000, 10000);
+    qInfo("%s, %.0f Hz, %d Bilder", qPrintable(radio.describe()), radio.frequencyHz(), int(sweeps.count()));
+    radio.close();
+}
+
 // An RTL-SDR stick: a receiver on USB with a reach, an address and rates of its own. What
 // belongs to the Pluto is kept until the model changes back.
 void TstApp::radioStickIsAReceiver() {
@@ -293,9 +387,9 @@ void TstApp::radioStickIsAReceiver() {
     QCOMPARE(radio.sampleRateChoices().size(), 3);
     QCOMPARE(radio.sampleRateHz().toDouble(), 768'000.0);
 
-    // Always a receiver on USB, whatever is asked for.
+    // Always a receiver without a network socket, whatever is asked for.
     QVERIFY(change("receiver", false));
-    QVERIFY(change("link", QStringLiteral("bridge")));
+    QVERIFY(change("link", QStringLiteral("ethernet")));
     QVERIFY(radio.receiveOnly());
     QCOMPARE(now(radio, "link").toString(), QStringLiteral("usb"));
     QVERIFY(!change("high_mhz", 2000));
@@ -750,13 +844,26 @@ void TstApp::mainWindowRadioSelector() {
         qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
                                                                  QStringLiteral("/settings_radio_plus.png"));
     }
-    // An RTL-SDR stick: kind and connection are given, the Pluto's own is gone.
+    // An RTL-SDR stick: always a receiver, on USB or at a bridge; the Pluto's own is gone.
     QVERIFY(radio->updateRadio({{QStringLiteral("model"), QStringLiteral("RTL-SDR")}}));
     QTRY_VERIFY(!item("token")->isVisible());
     QVERIFY(!item("radioKind")->isEnabled());
     QCOMPARE(item("radioKind")->property("currentIndex").toInt(), 1);
-    QVERIFY(!item("radioLink")->isEnabled());
+    QVERIFY(item("radioLink")->isEnabled());
+    QCOMPARE(item("radioLink")->property("count").toInt(), 2);
     QCOMPARE(item("address")->property("text").toString(), QStringLiteral("rtl:0"));
+    item("radioLink")->setProperty("currentIndex", 1);
+    QMetaObject::invokeMethod(item("radioLink"), "activated", Q_ARG(int, 1));
+    QTRY_VERIFY(item("token")->isVisible());
+    QTRY_COMPARE(item("deviceUri")->property("text").toString(), QStringLiteral("rtl:0"));
+    QCOMPARE(item("radioLink")->property("currentText").toString(), QStringLiteral("StyXmtr-Bridge"));
+    if (!mainWindow_->shots.isEmpty()) {
+        QTest::qWait(300);
+        qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
+                                                                 QStringLiteral("/settings_radio_rtl_bridge.png"));
+    }
+    QVERIFY(radio->updateRadio({{QStringLiteral("link"), QStringLiteral("usb")}}));
+    QTRY_VERIFY(!item("token")->isVisible());
     for (const char* name : {"mode2r2tRow", "xoApply", "powerMaxField", "radioTransmit"}) {
         QTRY_VERIFY2(!item(name)->isVisible(), name);
     }
@@ -772,6 +879,7 @@ void TstApp::mainWindowRadioSelector() {
     QVERIFY(radio->updateRadio({{QStringLiteral("name"), QString()},
                                 {QStringLiteral("model"), QStringLiteral("Airspy HF+ Discovery")}}));
     QTRY_COMPARE(item("address")->property("text").toString(), QStringLiteral("airspyhf:0"));
+    QVERIFY(!item("radioLink")->isEnabled());
     QCOMPARE(item("plutoGroupHeading")->property("text").toString(), QStringLiteral("Airspy HF+"));
     QCOMPARE(item("radioLow")->property("text").toString(), QStringLiteral("0,0005"));
     QVERIFY(item("radioLow")->property("acceptableInput").toBool());

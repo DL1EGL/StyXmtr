@@ -566,7 +566,7 @@ Requested by the author, 30 Dec 2026. While the radio in use is a receiver (Sett
 
 The band selection of every radio only offers bands inside its „Frequenzbereich“.
 
-**RTL-SDR stick and Airspy HF+ Discovery** (models „RTL-SDR“ and „Airspy HF+ Discovery“; `activeRadio.usb_receiver`): always a receiver on USB, so „Art“ and „Anschlussart“ are **disabled** and show „Empfänger“ and „USB“. The group „Pluto“ is headed „RTL-SDR“ or „Airspy HF+“ and has neither „2R2T-Modus“ nor the CheckBox „Beim Verbinden anwenden“ (the correction is always written); the sample rates end at 2.304 MS/s with the stick, the Airspy has 0.768 MS/s only. The explanations and the warnings about the link name the device instead of the Pluto. The fields of „Frequenzbereich“ take four decimals, because the Airspy begins at 0,0005 MHz.
+**RTL-SDR stick and Airspy HF+ Discovery** (models „RTL-SDR“ and „Airspy HF+ Discovery“; `activeRadio.usb_receiver`): always a receiver, so „Art“ is **disabled** and shows „Empfänger“. „Anschlussart“ offers „USB“ and „StyXmtr-Bridge“ for the stick (requested by the author, 31 Dec 2026; no „Ethernet“, „Gerät“ then holds the stick, e.g. `rtl:0`); for the Airspy it is **disabled** and shows „USB“. The group „Pluto“ is headed „RTL-SDR“ or „Airspy HF+“ and has neither „2R2T-Modus“ nor the CheckBox „Beim Verbinden anwenden“ (the correction is always written); the sample rates end at 2.304 MS/s with the stick, the Airspy has 0.768 MS/s only. The explanations and the warnings about the link name the device instead of the Pluto. The fields of „Frequenzbereich“ take four decimals, because the Airspy begins at 0,0005 MHz.
 
 ### 4.12 Mode and PTT output of the radio
 

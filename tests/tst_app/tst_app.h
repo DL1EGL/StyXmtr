@@ -557,6 +557,8 @@ private Q_SLOTS:
     void radioReceiverHasNoTransmitControls();
     void radioRangeOnlyNarrows();
     void radioStickIsAReceiver();
+    void radioStickAtTheBridge();
+    void stickOverTheService();
     void radioAirspyHasItsOwnReach();
     void radioStartsWhereItsRangeBegins();
     void radioKeepsItsFrequency();

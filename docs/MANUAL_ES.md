@@ -405,10 +405,10 @@ Los relés USB conmutan además de este ajuste. Están en **Control IO**.
 #### Un receptor RTL-SDR
 
 También un receptor USB con RTL2832 sirve como radio. Cree una radio con
-**Nuevo** y elija el modelo **RTL-SDR**. Solo puede recibir y va siempre por USB,
-por eso el tipo y la conexión están fijados. Como dirección, `rtl:0` es el primer
-receptor y `rtl:1` el segundo. Si tiene varios, use mejor el número de serie, por
-ejemplo `rtl:00000001`. Así StyXmtr lo encuentra también en otro puerto.
+**Nuevo** y elija el modelo **RTL-SDR**. Solo puede recibir, por eso el tipo
+está fijado. Como dirección, `rtl:0` es el primer receptor y `rtl:1` el segundo.
+Si tiene varios, use mejor el número de serie, por ejemplo `rtl:00000001`. Así
+StyXmtr lo encuentra también en otro puerto.
 
 StyXmtr habla con el receptor mediante la biblioteca librtlsdr, que no viene
 incluida:
@@ -419,6 +419,13 @@ incluida:
 * **Raspberry Pi y Linux**: el paquete `librtlsdr2`, en sistemas más antiguos
   `librtlsdr0`.
 * **Mac**: `brew install librtlsdr`.
+
+El receptor también puede estar en el ordenador de la StyXmtr-Bridge, por
+ejemplo en la Raspberry Pi. Elija entonces *StyXmtr-Bridge* como **Conexión**.
+La dirección y la clave son las de la Bridge, y en *Dispositivo* va el receptor,
+por ejemplo `rtl:0`. En ese caso la biblioteca librtlsdr debe estar en el
+ordenador de la Bridge. Si allí hay también un Pluto, cree para él una radio
+propia y cambie con la selección.
 
 Esto es distinto del Pluto:
 

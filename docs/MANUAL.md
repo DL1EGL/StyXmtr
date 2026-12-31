@@ -396,10 +396,10 @@ USB relays switch in addition to this setting. You find them under **IO control*
 #### An RTL-SDR stick as a receiver
 
 A stick with an RTL2832 can be a radio as well. Create a radio with **New** and
-choose the model **RTL-SDR**. The stick can only receive and is always on USB, so
-kind and connection are fixed. As the address, `rtl:0` means the first stick and
-`rtl:1` the second. If you have several, use the serial number instead, for
-example `rtl:00000001`. That finds the same stick in another socket too.
+choose the model **RTL-SDR**. The stick can only receive, so the kind is fixed.
+As the address, `rtl:0` means the first stick and `rtl:1` the second. If you
+have several, use the serial number instead, for example `rtl:00000001`. That
+finds the same stick in another socket too.
 
 StyXmtr talks to the stick through the library librtlsdr. It is not included:
 
@@ -409,6 +409,13 @@ StyXmtr talks to the stick through the library librtlsdr. It is not included:
 * **Raspberry Pi and Linux**: the package `librtlsdr2`, on older systems
   `librtlsdr0`.
 * **Mac**: `brew install librtlsdr`.
+
+The stick can also be plugged into the computer of the StyXmtr-Bridge, for
+example the Raspberry Pi. Then choose *StyXmtr-Bridge* as the **Connection**.
+Address and key are those of the Bridge, and *Device* holds the stick, for
+example `rtl:0`. In this case the library librtlsdr belongs on the computer of
+the Bridge. If a Pluto is connected there as well, create a radio of its own for
+it and switch with the selection.
 
 This is different from the Pluto:
 

@@ -45,6 +45,7 @@ QVariantMap Radio::activeRadio() const {
             {QStringLiteral("low_mhz"), radio.lowMhz},
             {QStringLiteral("high_mhz"), radio.highMhz},
             {QStringLiteral("usb_receiver"), RadioProfiles::isUsbReceiver(radio.model)},
+            {QStringLiteral("bridge_possible"), RadioProfiles::bridgePossible(radio.model)},
             {QStringLiteral("device_name"), RadioProfiles::deviceName(RadioProfiles::deviceOf(radio.model))},
             {QStringLiteral("prefix"), RadioProfiles::addressPrefix(RadioProfiles::deviceOf(radio.model))},
             {QStringLiteral("lowest_mhz"), RadioProfiles::lowestMhz(radio.model)},
@@ -274,8 +275,11 @@ bool Radio::updateRadio(const QVariantMap& change) {
     if (has("receiver") && !usbReceiver) {
         radio.receiver = change.value(QStringLiteral("receiver")).toBool();
     }
-    if (has("link") && !usbReceiver && linkFromKey(text("link")) != Link::Synth) {
-        radio.link = linkFromKey(text("link"));
+    if (const Link link = linkFromKey(text("link")); has("link") && link != Link::Synth) {
+        // A receiver on USB has no network socket, but a bridge can hold it.
+        if (!usbReceiver || link == Link::Usb || (link == Link::Bridge && RadioProfiles::bridgePossible(model))) {
+            radio.link = link;
+        }
     }
     if (has("simplex")) {
         radio.simplex = change.value(QStringLiteral("simplex")).toBool();
@@ -305,7 +309,17 @@ bool Radio::updateRadio(const QVariantMap& change) {
         return address.isEmpty() || address.contains(QLatin1Char(':')) ? address
                                                                        : RadioProfiles::addressPrefix(device) + address;
     };
+    const bool bridge = radio.link == Link::Bridge;
+    if (bridge && has("address") && RadioProfiles::deviceAt(text("address")) != RadioProfiles::Device::Pluto) {
+        setError(
+            QStringLiteral("Hier steht die Adresse der StyXmtr-Bridge. %1 gehört unter „Gerät“.").arg(text("address")));
+        Q_EMIT radiosChanged();
+        return false;
+    }
     for (const char* key : {"address", "device"}) {
+        if (bridge && std::string_view(key) == "address") {
+            continue; // a computer, not a device
+        }
         const QString address = deviceAddress(key);
         const RadioProfiles::Device named = RadioProfiles::deviceAt(address);
         if (has(key) && !address.isEmpty() && named != device && !address.startsWith(QLatin1String("fake:"))) {
@@ -319,14 +333,14 @@ bool Radio::updateRadio(const QVariantMap& change) {
     }
     QSettings settings;
     if (has("address")) {
-        settings.setValue(radio.link == Link::Bridge ? QStringLiteral("remote/address") : QStringLiteral("local/uri"),
-                          deviceAddress("address"));
+        settings.setValue(bridge ? QStringLiteral("remote/address") : QStringLiteral("local/uri"),
+                          bridge ? text("address") : deviceAddress("address"));
     }
     if (has("token")) {
         settings.setValue(QStringLiteral("remote/token"), text("token"));
     }
     if (has("device")) {
-        settings.setValue(QStringLiteral("local/uri"), text("device"));
+        settings.setValue(QStringLiteral("local/uri"), deviceAddress("device"));
     }
     if (has("name")) {
         // The suggestion is not a name of its own: it follows model and address.

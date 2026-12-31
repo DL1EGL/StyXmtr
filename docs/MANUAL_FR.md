@@ -416,11 +416,10 @@ Les relais USB commutent en plus de ce réglage. Ils se trouvent sous **Commande
 #### Une clé RTL-SDR comme récepteur
 
 Une clé avec RTL2832 peut aussi servir de radio. Créez une radio avec
-**Nouveau** et choisissez le modèle **RTL-SDR**. La clé ne fait que recevoir et
-se branche toujours en USB, le type et la connexion sont donc fixés. Comme
-adresse, `rtl:0` désigne la première clé et `rtl:1` la deuxième. Si vous en avez
-plusieurs, prenez plutôt le numéro de série, par exemple `rtl:00000001`. StyXmtr
-retrouve ainsi la même clé sur un autre port.
+**Nouveau** et choisissez le modèle **RTL-SDR**. La clé ne fait que recevoir, le
+type est donc fixé. Comme adresse, `rtl:0` désigne la première clé et `rtl:1` la
+deuxième. Si vous en avez plusieurs, prenez plutôt le numéro de série, par
+exemple `rtl:00000001`. StyXmtr retrouve ainsi la même clé sur un autre port.
 
 StyXmtr parle à la clé par la bibliothèque librtlsdr, qui n'est pas fournie :
 
@@ -430,6 +429,13 @@ StyXmtr parle à la clé par la bibliothèque librtlsdr, qui n'est pas fournie :
 * **Raspberry Pi et Linux** : le paquet `librtlsdr2`, sur les systèmes plus
   anciens `librtlsdr0`.
 * **Mac** : `brew install librtlsdr`.
+
+La clé peut aussi être branchée à l'ordinateur de la StyXmtr-Bridge, par exemple
+au Raspberry Pi. Choisissez alors *StyXmtr-Bridge* comme **Connexion**.
+L'adresse et la clé d'accès sont celles de la Bridge, et *Appareil* contient la
+clé RTL-SDR, par exemple `rtl:0`. Dans ce cas, la bibliothèque librtlsdr doit se
+trouver sur l'ordinateur de la Bridge. Si un Pluto y est aussi branché, créez
+pour lui une radio à part et changez avec la sélection.
 
 Voici ce qui change par rapport au Pluto :
 

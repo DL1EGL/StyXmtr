@@ -427,27 +427,27 @@
         <translation>StyXmtr ricorda per ogni radio la frequenza, il modo, la calibrazione, la correzione del clock, la potenza massima, i convertitori, gli offset, la correzione con beacon e i relè USB. Cambiando radio il collegamento si chiude. Una radio nuova parte con −20 dBm di potenza massima, una copia senza calibrazione né correzione del clock. Elimina ha effetto subito.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="126" />
+        <location filename="../qml/ConnectionPanel.qml" line="128" />
         <source>Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.</source>
         <translation>Disconnettere per cambiare modello, tipo, frequenze e collegamento.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="198" />
+        <location filename="../qml/ConnectionPanel.qml" line="201" />
         <source>Adresse</source>
         <translation>Indirizzo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="203" />
+        <location filename="../qml/ConnectionPanel.qml" line="206" />
         <source>plutopi.local oder 192.168.1.50:52100</source>
         <translation>plutopi.local o 192.168.1.50:52100</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="207" />
+        <location filename="../qml/ConnectionPanel.qml" line="210" />
         <source>Schlüssel</source>
         <translation>Chiave</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="214" />
+        <location filename="../qml/ConnectionPanel.qml" line="217" />
         <source>aus PlutoService/schluessel.txt auf dem Pi</source>
         <translation>da PlutoService/schluessel.txt sul Pi</translation>
     </message>
@@ -473,138 +473,143 @@
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="121" />
+        <source>Adresse und Schlüssel der StyXmtr-Bridge, an deren Rechner der RTL-SDR-Stick steckt. Unter „Gerät“ steht der Stick: rtl:0 ist der erste, rtl:1 der zweite, oder rtl: mit der Seriennummer. Er empfängt nur. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. Die Bridge braucht librtlsdr (Raspberry Pi: Paket librtlsdr0, neuer librtlsdr2). Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.</source>
+        <translation>Indirizzo e chiave della StyXmtr-Bridge al cui computer è collegata la chiavetta RTL-SDR. In «Dispositivo» sta la chiavetta: rtl:0 è la prima, rtl:1 la seconda, oppure rtl: con il numero di serie. Riceve soltanto. Il tuner R820T/R828D copre da 24 a 1766 MHz; il campo vale alla chiavetta, cioè dietro il convertitore. La Bridge ha bisogno di librtlsdr (Raspberry Pi: pacchetto librtlsdr0, più recente librtlsdr2). Staccare l'antenna della chiavetta quando si trasmette con un altro apparato, troppa potenza distrugge l'ingresso.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectionPanel.qml" line="123" />
         <source>Ein RTL-SDR-Stick (RTL2832) empfängt nur. Adresse: rtl:0 ist der erste Stick, rtl:1 der zweite, oder rtl: mit der Seriennummer. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. StyXmtr braucht librtlsdr. Windows: rtlsdr.dll und libusb-1.0.dll in den Ordner StyXmtr/RTL im Benutzerordner, dazu der Treiber WinUSB (Programm Zadig). Raspberry Pi: Paket librtlsdr2. Mac: brew install librtlsdr. Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.</source>
         <translation>Una chiavetta RTL-SDR (RTL2832) riceve soltanto. Indirizzo: rtl:0 è la prima chiavetta, rtl:1 la seconda, oppure rtl: con il numero di serie. Il tuner R820T/R828D copre da 24 a 1766 MHz; il campo vale alla chiavetta, cioè dietro il convertitore. StyXmtr ha bisogno di librtlsdr. Windows: rtlsdr.dll e libusb-1.0.dll nella cartella StyXmtr/RTL della cartella utente, più il driver WinUSB (programma Zadig). Raspberry Pi: pacchetto librtlsdr2. Mac: brew install librtlsdr. Staccare l'antenna della chiavetta quando si trasmette con un altro apparato, troppa potenza distrugge l'ingresso.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="123" />
+        <location filename="../qml/ConnectionPanel.qml" line="125" />
         <source>Adresse und Schlüssel der StyXmtr-Bridge. Unter „Gerät“ steht die Adresse des Pluto, wie die Bridge ihn erreicht.</source>
         <translation>Indirizzo e chiave della StyXmtr-Bridge. In «Dispositivo» c'è l'indirizzo con cui la Bridge raggiunge il Pluto.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="124" />
+        <location filename="../qml/ConnectionPanel.qml" line="126" />
         <source>Am USB meldet sich der Pluto meist unter 192.168.2.1. Am Netzkabel vergibt der Router die Adresse.</source>
         <translation>Su USB il Pluto si presenta di solito a 192.168.2.1. Con il cavo di rete l'indirizzo lo assegna il router.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="125" />
+        <location filename="../qml/ConnectionPanel.qml" line="127" />
         <source>Der Frequenzbereich gilt am Gerät, also hinter dem Konverter, und engt nur ein. Ein AD9363 reicht ab Werk von 325 bis 3800 MHz. Ein Empfänger sendet nie.</source>
         <translation>Le frequenze valgono all'apparato, cioè dietro il convertitore, e possono solo restringere. Di fabbrica un AD9363 copre da 325 a 3800 MHz. Un ricevitore non trasmette mai.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="131" />
+        <location filename="../qml/ConnectionPanel.qml" line="133" />
         <source>Bezeichnung</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="140" />
+        <location filename="../qml/ConnectionPanel.qml" line="142" />
         <source>Modell</source>
         <translation>Modello</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="149" />
+        <location filename="../qml/ConnectionPanel.qml" line="151" />
         <source>Art</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="154" />
+        <location filename="../qml/ConnectionPanel.qml" line="156" />
         <source>Transmitter</source>
         <translation>Trasmettitore</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="154" />
+        <location filename="../qml/ConnectionPanel.qml" line="156" />
         <source>Empfänger</source>
         <translation>Ricevitore</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="158" />
+        <location filename="../qml/ConnectionPanel.qml" line="160" />
         <source>Frequenzbereich</source>
         <translation>Frequenze</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="172" />
+        <location filename="../qml/ConnectionPanel.qml" line="174" />
         <source>bis</source>
         <translation>a</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="185" />
+        <location filename="../qml/ConnectionPanel.qml" line="187" />
         <source>Anschlussart</source>
         <translation>Collegamento</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="218" />
+        <location filename="../qml/ConnectionPanel.qml" line="221" />
         <source>Gerät</source>
         <translation>Dispositivo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="234" />
+        <location filename="../qml/ConnectionPanel.qml" line="237" />
         <source>Duplex: Sie hören sich beim Senden über den Satelliten selbst. Simplex: Beim Senden schweigt der Empfang, Wasserfall und S-Meter stehen still, auch die Memory-Receiver. Auf den direkten Bändern gilt immer Simplex. Das Gerät selbst läuft weiter in beiden Richtungen, eine Antennenumschaltung ersetzt Simplex also nicht. Selbsttest und TX-Abgleich brauchen Duplex.</source>
         <translation>Duplex: trasmettendo si sente attraverso il satellite. Simplex: durante la trasmissione la ricezione tace, la cascata e l’S-meter si fermano, anche i ricevitori di memoria. Sulle bande dirette è sempre simplex. L’apparato continua a lavorare in entrambe le direzioni, quindi il simplex non sostituisce una commutazione d’antenna. Autotest e taratura TX richiedono il duplex.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="235" />
+        <location filename="../qml/ConnectionPanel.qml" line="238" />
         <source>PTT-Ausgang: Mit „Firmware“ schaltet der Pluto seinen Ausgang selbst. „MIO0“ schaltet den Optokoppler des Pluto Plus über SSH. Dafür braucht der Rechner am Pluto den Schlüssel ~/.ssh/pluto_ecdsa, bei der StyXmtr-Bridge also der Pi. Kommt keine Verbindung zustande, sendet StyXmtr nicht. USB-Relais stehen unter IO-Steuerung und schalten zusätzlich.</source>
         <translation>Uscita PTT: con «Firmware» il Pluto commuta da solo la sua uscita. «MIO0» commuta il fotoaccoppiatore del Pluto Plus via SSH. Per questo il computer vicino al Pluto ha bisogno della chiave ~/.ssh/pluto_ecdsa; con la StyXmtr-Bridge è il Pi. Senza collegamento StyXmtr non trasmette. I relè USB si trovano in Controllo IO e commutano in aggiunta.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="241" />
+        <location filename="../qml/ConnectionPanel.qml" line="244" />
         <source>Betriebsart</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="250" />
+        <location filename="../qml/ConnectionPanel.qml" line="253" />
         <source>PTT-Ausgang</source>
         <translation>Uscita PTT</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="258" />
+        <location filename="../qml/ConnectionPanel.qml" line="261" />
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="271" />
+        <location filename="../qml/ConnectionPanel.qml" line="274" />
         <source>PTT prüfen</source>
         <translation>Prova PTT</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="280" />
+        <location filename="../qml/ConnectionPanel.qml" line="283" />
         <source>Zieht den PTT-Ausgang eine halbe Sekunde an, ohne HF. Eine angeschlossene Endstufe schaltet dabei auf Senden. Geht nur ohne Verbindung.</source>
         <translation>Attiva l’uscita PTT per mezzo secondo, senza RF. Un amplificatore collegato passa intanto in trasmissione. Possibile solo senza collegamento.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="286" />
+        <location filename="../qml/ConnectionPanel.qml" line="289" />
         <source>prüft</source>
         <translation>prova in corso</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="286" />
+        <location filename="../qml/ConnectionPanel.qml" line="289" />
         <source>in Ordnung</source>
         <translation>a posto</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="303" />
-        <location filename="../qml/ConnectionPanel.qml" line="309" />
+        <location filename="../qml/ConnectionPanel.qml" line="306" />
+        <location filename="../qml/ConnectionPanel.qml" line="312" />
         <source>Trennen</source>
         <translation>Disconnetti</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="324" />
+        <location filename="../qml/ConnectionPanel.qml" line="327" />
         <source>offen</source>
         <translation>aperto</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="324" />
+        <location filename="../qml/ConnectionPanel.qml" line="327" />
         <source>öffnet</source>
         <translation>in apertura</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="324" />
+        <location filename="../qml/ConnectionPanel.qml" line="327" />
         <source>zu</source>
         <translation>chiuso</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="303" />
-        <location filename="../qml/ConnectionPanel.qml" line="308" />
+        <location filename="../qml/ConnectionPanel.qml" line="306" />
+        <location filename="../qml/ConnectionPanel.qml" line="311" />
         <source>Verbinden</source>
         <translation>Connetti</translation>
     </message>

@@ -32,6 +32,8 @@ RTL-SDR-Stick als Empfänger
   StyXmtr\RTL in Ihrem Benutzerordner legen.
 * Raspberry Pi und Linux: das Paket librtlsdr2 (älter librtlsdr0).
   Mac: brew install librtlsdr.
+* Der Stick kann auch am Rechner der StyXmtr-Bridge stecken. Wählen Sie dann
+  als Anschlussart StyXmtr-Bridge und unter Gerät den Stick, etwa rtl:0.
 * Senden Sie mit einem anderen Gerät in der Nähe, ziehen Sie die Antenne des
   Sticks ab: Zu viel Leistung zerstört den Eingang.
 

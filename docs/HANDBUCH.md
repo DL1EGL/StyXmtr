@@ -407,11 +407,11 @@ USB-Relais schalten zusätzlich zu dieser Einstellung. Sie stehen unter
 #### Ein RTL-SDR-Stick als Empfänger
 
 Auch ein Stick mit RTL2832 taugt als Radio. Legen Sie mit **Neu** ein Radio an
-und wählen Sie das Modell **RTL-SDR**. Der Stick kann nur empfangen und hängt
-immer am USB, deshalb stehen Art und Anschlussart fest. Als Adresse meint
-`rtl:0` den ersten Stick und `rtl:1` den zweiten. Haben Sie mehrere, nehmen Sie
-besser die Seriennummer, etwa `rtl:00000001`. Den gleichen Stick finden Sie so
-auch in einer anderen Buchse wieder.
+und wählen Sie das Modell **RTL-SDR**. Der Stick kann nur empfangen, deshalb
+steht die Art fest. Als Adresse meint `rtl:0` den ersten Stick und `rtl:1` den
+zweiten. Haben Sie mehrere, nehmen Sie besser die Seriennummer, etwa
+`rtl:00000001`. Den gleichen Stick finden Sie so auch in einer anderen Buchse
+wieder.
 
 StyXmtr spricht den Stick über die Bibliothek librtlsdr an. Sie gehört nicht zum
 Lieferumfang:
@@ -422,6 +422,13 @@ Lieferumfang:
 * **Raspberry Pi und Linux**: das Paket `librtlsdr2`, bei älteren Systemen
   `librtlsdr0`.
 * **Mac**: `brew install librtlsdr`.
+
+Der Stick kann auch am Rechner der StyXmtr-Bridge stecken, etwa am Raspberry Pi.
+Wählen Sie dann als **Anschlussart** *StyXmtr-Bridge*. Adresse und Schlüssel
+sind die der Bridge, und unter *Gerät* steht der Stick, etwa `rtl:0`. Die
+Bibliothek librtlsdr gehört in diesem Fall auf den Rechner der Bridge. Hängt
+dort auch ein Pluto, legen Sie für ihn ein eigenes Radio an und wechseln über
+die Auswahl.
 
 Das ist anders als beim Pluto:
 

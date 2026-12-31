@@ -17,6 +17,7 @@ const QString kOrder = QStringLiteral("radios/order");
 const QString kActive = QStringLiteral("radios/active");
 const QString kLocalUri = QStringLiteral("local/uri");
 const QString kRemoteAddress = QStringLiteral("remote/address");
+const QString kRemoteToken = QStringLiteral("remote/token");
 const QString kFrequency = QStringLiteral("radio/frequency_hz");
 const QString kMode = QStringLiteral("radio/mode");
 const QString kBeaconPin = QStringLiteral("radio/beacon_pin"); // by hand, the error of this one receiver
@@ -32,15 +33,16 @@ struct UsbReceiver {
     double lowMhz;
     double highMhz;
     double maxRateHz;
+    bool atBridge; // offered at the StyXmtr-Bridge as well
 };
 // RTL-SDR: the reach of the R820T2 and R828D; at 3.072 MS/s one lost a quarter of the
 // samples (29 Dec 2026). Airspy: nothing between 31 and 60 MHz (core/bands.cpp), and
 // 768 kS/s is all it has that StyXmtr can use.
 const UsbReceiver kUsbReceivers[] = {
     {RadioProfiles::Device::RtlSdr, QStringLiteral("RTL-SDR"), QStringLiteral("RTL-SDR"), QStringLiteral("rtl:"),
-     QStringLiteral("stick"), 24.0, 1766.0, 2'304'000.0},
+     QStringLiteral("stick"), 24.0, 1766.0, 2'304'000.0, true},
     {RadioProfiles::Device::AirspyHf, QStringLiteral("Airspy HF+ Discovery"), QStringLiteral("Airspy HF+"),
-     QStringLiteral("airspyhf:"), QStringLiteral("airspyhf"), 0.0005, 260.0, 768'000.0}};
+     QStringLiteral("airspyhf:"), QStringLiteral("airspyhf"), 0.0005, 260.0, 768'000.0, false}};
 
 const UsbReceiver* usbReceiver(RadioProfiles::Device device) {
     const auto it = std::find_if(std::begin(kUsbReceivers), std::end(kUsbReceivers),
@@ -117,6 +119,11 @@ QString RadioProfiles::addressPrefix(Device device) {
     return one != nullptr ? one->prefix : QString();
 }
 
+bool RadioProfiles::bridgePossible(const QString& model) {
+    const UsbReceiver* one = usbReceiver(deviceOf(model));
+    return one == nullptr || one->atBridge;
+}
+
 double RadioProfiles::maxRateHz(const QString& model) {
     const UsbReceiver* one = usbReceiver(deviceOf(model));
     return one != nullptr ? one->maxRateHz : std::numeric_limits<double>::infinity();
@@ -144,7 +151,7 @@ const QStringList& RadioProfiles::valueKeys() {
         kMode,
         kBeaconPin,
         QStringLiteral("rx_settings/filter_width"), // set by hand, it fits the mode
-        QStringLiteral("remote/token"),
+        kRemoteToken,
         QStringLiteral("rig/sample_rate_hz"),
         QStringLiteral("calibration/gain_db"),
         QStringLiteral("calibration/noise_dbfs_per_hz"),
@@ -195,7 +202,9 @@ void RadioProfiles::load(QSettings& settings) {
         }
         if (isUsbReceiver(radio.model)) {
             radio.receiver = true;
-            radio.link = RadioProfile::Link::Usb;
+            if (radio.link != RadioProfile::Link::Bridge || !bridgePossible(radio.model)) {
+                radio.link = RadioProfile::Link::Usb;
+            }
         }
         const double lowest = lowestMhz(radio.model);
         const double highest = highestMhz(radio.model);
@@ -396,7 +405,9 @@ void RadioProfiles::setModel(QSettings& settings, const QString& model) {
     if (now != before) {
         if (now != Device::Pluto) {
             radio.receiver = true; // and it stays one, should the model change back
-            radio.link = RadioProfile::Link::Usb;
+            if (radio.link != RadioProfile::Link::Bridge || !bridgePossible(model)) {
+                radio.link = RadioProfile::Link::Usb;
+            }
         }
         radio.lowMhz = lowestMhz(model);
         radio.highMhz = highestMhz(model);
@@ -404,8 +415,15 @@ void RadioProfiles::setModel(QSettings& settings, const QString& model) {
             const UsbReceiver* one = usbReceiver(device);
             return radio.id + QLatin1Char('/') + (one != nullptr ? one->key : QStringLiteral("pluto"));
         };
+        const QVariant bridge = settings.value(kRemoteAddress);
+        const QVariant token = settings.value(kRemoteToken);
         putAside(settings, keptFor(before));
         takeUp(settings, keptFor(now));
+        // The same bridge with another device at it.
+        if (radio.link == RadioProfile::Link::Bridge && settings.value(kRemoteAddress).toString().isEmpty()) {
+            settings.setValue(kRemoteAddress, bridge);
+            settings.setValue(kRemoteToken, token);
+        }
         if (!settings.contains(kLocalUri)) {
             startValues(settings, QString(), now);
         }

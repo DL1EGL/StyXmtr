@@ -52,6 +52,8 @@ public:
     static QString deviceName(Device device);
     static QString addressPrefix(Device device); // empty for the Pluto
     static bool isUsbReceiver(const QString& model) { return deviceOf(model) != Device::Pluto; }
+    // Whether the StyXmtr-Bridge can hold this model.
+    static bool bridgePossible(const QString& model);
     static double maxRateHz(const QString& model);
     static bool hasMioPtt(const QString& model); // the Pluto Plus with its optocoupler at MIO0
     static double lowestMhz(const QString& model);
