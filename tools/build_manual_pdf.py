@@ -230,7 +230,7 @@ hr { display: none; }
 .toc-page h2.toc-head { font-size: 21pt; font-weight: 800; color: var(--navy); letter-spacing: -.02em;
                         margin: 1.5mm 0 0; break-before: auto; }
 .toc-page .rule { width: 22mm; height: 1.1mm; border-radius: 1mm; background: var(--accent); margin: 4mm 0 6mm; }
-.toc { columns: 2; column-gap: 9mm; font-size: 8.4pt; line-height: 1.35; }
+.toc { columns: 2; column-gap: 9mm; font-size: 8.3pt; line-height: 1.3; }
 .toc .t2 { break-inside: avoid; break-after: avoid; display: flex; gap: 2.2mm; align-items: baseline;
            margin: 3.2mm 0 1.2mm; font-weight: 700; color: var(--navy); font-size: 9.2pt; }
 .toc .t2:first-child { margin-top: 0; }
