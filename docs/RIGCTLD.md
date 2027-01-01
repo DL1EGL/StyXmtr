@@ -28,6 +28,7 @@ on). Names are not case sensitive.
 | `t`, `T 0/1` | PTT; a connection that keyed and drops releases it |
 | `v`, `V VFOA/VFOB` | current VFO, select VFO A or B |
 | `s`, `S 0/1 <vfo>` | split off or on |
+| `i` | transmit frequency, split and XIT included, in the same scale as `f`: on QO-100 the downlink, so subtract 8089.5 MHz for the uplink. `RPRT -11` with a receiver. Read only |
 | `l <name>`, `L <name> <value>` | levels and choices, see below |
 | `u <name>`, `U <name> 0/1` | switches, see below |
 | `j`, `J <Hz>` | RIT offset, −2500 to +2500 Hz |

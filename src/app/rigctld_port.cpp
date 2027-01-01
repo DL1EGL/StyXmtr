@@ -44,6 +44,13 @@ public:
         if (hz > 0) {
             out.freqHz = hz;
         }
+        if (std::int64_t txHz = std::llround(radio_.txFrequencyHz()); hz > 0 && txHz > 0) {
+            // Without split the transmit frequency moves along with one that was just set.
+            if (!radio_.vfo().value(QStringLiteral("split")).toBool()) {
+                txHz += hz - std::llround(radio_.frequencyHz());
+            }
+            out.txFreqHz = txHz;
+        }
         if (!radio_.mode().isEmpty()) {
             out.mode = rigctld::hamlibName(radio_.mode().toStdString());
         }

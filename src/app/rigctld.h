@@ -3,7 +3,7 @@
 //
 // WSJT-X selects "Hamlib NET rigctl" with 127.0.0.1:4532 as its rig and then
 // speaks the text protocol of Hamlib's rigctld. Implemented is what Hamlib's
-// netrigctl uses: f/F, m/M, t/T, v/V, s/S, \chk_vfo, \dump_state, q, plus
+// netrigctl uses: f/F, m/M, t/T, v/V, s/S, i, \chk_vfo, \dump_state, q, plus
 // \get_vfo_info, \get_powerstat, \get_lock_mode. The answers follow
 // rigctld 4.7.1. Whatever does not work gets a Hamlib error code instead of
 // silence.
@@ -49,6 +49,9 @@ struct Reading {
     std::optional<std::int64_t> freqHz;
     std::optional<std::string> mode;
     std::optional<bool> tx;
+    // Where it would transmit, split and XIT included; in the scale of freqHz
+    // (on QO-100 the downlink). Nothing: the radio does not say.
+    std::optional<std::int64_t> txFreqHz;
 };
 
 // How a control or button answers a request.

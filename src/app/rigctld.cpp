@@ -62,11 +62,13 @@ std::optional<std::int64_t> parseFloatInt(const std::string& text) {
 }
 
 const std::map<std::string, std::string> kLong = {
-    {"\\get_freq", "f"}, {"\\set_freq", "F"},  {"\\get_mode", "m"},  {"\\set_mode", "M"},      {"\\get_ptt", "t"},
-    {"\\set_ptt", "T"},  {"\\get_vfo", "v"},   {"\\set_vfo", "V"},   {"\\get_split_vfo", "s"}, {"\\set_split_vfo", "S"},
-    {"\\quit", "q"},     {"\\get_level", "l"}, {"\\set_level", "L"}, {"\\get_func", "u"},      {"\\set_func", "U"},
-    {"\\get_rit", "j"},  {"\\set_rit", "J"},   {"\\get_xit", "z"},   {"\\set_xit", "Z"},       {"\\get_ts", "n"},
-    {"\\set_ts", "N"},   {"\\get_mem", "e"},   {"\\set_mem", "E"},   {"\\vfo_op", "G"},
+    {"\\get_freq", "f"},      {"\\set_freq", "F"},      {"\\get_mode", "m"},       {"\\set_mode", "M"},
+    {"\\get_ptt", "t"},       {"\\set_ptt", "T"},       {"\\get_vfo", "v"},        {"\\set_vfo", "V"},
+    {"\\get_split_vfo", "s"}, {"\\set_split_vfo", "S"}, {"\\get_split_freq", "i"}, {"\\quit", "q"},
+    {"\\get_level", "l"},     {"\\set_level", "L"},     {"\\get_func", "u"},       {"\\set_func", "U"},
+    {"\\get_rit", "j"},       {"\\set_rit", "J"},       {"\\get_xit", "z"},        {"\\set_xit", "Z"},
+    {"\\get_ts", "n"},        {"\\set_ts", "N"},        {"\\get_mem", "e"},        {"\\set_mem", "E"},
+    {"\\vfo_op", "G"},
 };
 
 // Write numbers without locale: fixed with `decimals` places.
@@ -763,6 +765,17 @@ std::optional<std::string> Session::answer(const std::string& line) {
             return report(code(rig_.act("vfo_b", {})));
         }
         return report(kRigEnavail);
+    }
+    if (command == "i") {
+        // The transmit frequency with split and XIT, in the same scale as f.
+        const Reading r = rig_.reading();
+        if (!r.connected) {
+            return report(kRigEio);
+        }
+        if (rig_.receiveOnly() || !r.txFreqHz) {
+            return report(kRigEnavail);
+        }
+        return std::to_string(*r.txFreqHz) + "\n";
     }
     if (command == "s") {
         // With split, the other VFO transmits.

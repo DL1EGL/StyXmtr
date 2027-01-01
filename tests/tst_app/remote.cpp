@@ -908,9 +908,22 @@ void TstApp::rigctldControlsProtocol() {
     app::rigctld::Session bare(plain);
     QCOMPARE(QString::fromStdString(*bare.answer("v\n")), QStringLiteral("VFOA\n"));
     QCOMPARE(QString::fromStdString(*bare.answer("s\n")), QStringLiteral("0\nNone\n"));
+    QCOMPARE(QString::fromStdString(*bare.answer("i\n")), QStringLiteral("RPRT -11\n")); // says no transmit frequency
     QCOMPARE(QString::fromStdString(*bare.answer("l AF\n")), QStringLiteral("RPRT -11\n"));
     plain.connected = false;
     QCOMPARE(QString::fromStdString(*bare.answer("l AF\n")), QStringLiteral("RPRT -6\n"));
+    QCOMPARE(QString::fromStdString(*bare.answer("i\n")), QStringLiteral("RPRT -6\n"));
+    class TransmitPort : public FakePort {
+        app::rigctld::Reading reading() override {
+            app::rigctld::Reading r = FakePort::reading();
+            r.txFreqHz = freqHz + 300;
+            return r;
+        }
+    } sender;
+    app::rigctld::Session withTx(sender);
+    QCOMPARE(QString::fromStdString(*withTx.answer("i\n")), QStringLiteral("10489800300\n"));
+    sender.receiver = true; // a receiver transmits nowhere
+    QCOMPARE(QString::fromStdString(*withTx.answer("i\n")), QStringLiteral("RPRT -11\n"));
 }
 
 // On the real Radio (emulated transponder): set over TCP what the user interface
@@ -973,6 +986,23 @@ void TstApp::rigctldControlsReachTheRadio() {
     QVERIFY(radio.vfo().value(QStringLiteral("split")).toBool());
     QCOMPARE(ask(socket, "s", 2), QByteArray("1\nVFOB\n"));
     QCOMPARE(ask(socket, "S 0 VFOA"), QByteArray("RPRT 0\n"));
+    // The transmit frequency: alone the dial, with XIT its offset, with split the other VFO.
+    const qlonglong txA = qlonglong(qo100::beaconMiddle().downlinkHz) + 20'000;
+    const qlonglong txB = txA + 35'000;
+    QCOMPARE(ask(socket, "V VFOB"), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "F " + QByteArray::number(txB)), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "V VFOA"), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "F " + QByteArray::number(txA)), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "i"), QByteArray::number(txA) + "\n");
+    QCOMPARE(ask(socket, "Z 300"), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "U XIT 1"), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "i"), QByteArray::number(txA + 300) + "\n");
+    QCOMPARE(ask(socket, "S 1 VFOB"), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "\\get_split_freq"), QByteArray::number(txB + 300) + "\n");
+    QCOMPARE(ask(socket, "f"), QByteArray::number(txA) + "\n");
+    QCOMPARE(ask(socket, "U XIT 0"), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "S 0 VFOA"), QByteArray("RPRT 0\n"));
+    QCOMPARE(ask(socket, "i"), QByteArray::number(txA) + "\n");
     QCOMPARE(ask(socket, "L MODE am"), QByteArray("RPRT 0\n"));
     QCOMPARE(radio.mode(), QStringLiteral("AM"));
     QCOMPARE(ask(socket, "L MODE SSTV"), QByteArray("RPRT -9\n"));
