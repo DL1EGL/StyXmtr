@@ -2851,7 +2851,7 @@ such as /P. This sign refreshes itself every 30 seconds:
 
 ```html
 <iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
-  width="340" height="64" style="border:0"></iframe>
+  width="340" height="64" style="border:0;border-radius:6px"></iframe>
 ```
 
 If your website does not accept an iframe, use the picture. It only changes

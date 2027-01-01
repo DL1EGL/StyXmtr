@@ -2938,7 +2938,7 @@ Zusätze wie /P. Dieses Schild aktualisiert sich alle 30 Sekunden von selbst:
 
 ```html
 <iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
-  width="340" height="64" style="border:0"></iframe>
+  width="340" height="64" style="border:0;border-radius:6px"></iframe>
 ```
 
 Nimmt Ihre Webseite kein iframe an, benutzen Sie die Grafik. Sie ändert sich

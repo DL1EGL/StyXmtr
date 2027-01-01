@@ -2857,7 +2857,7 @@ como /P. Este letreiro atualiza-se sozinho a cada 30 segundos:
 
 ```html
 <iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
-  width="340" height="64" style="border:0"></iframe>
+  width="340" height="64" style="border:0;border-radius:6px"></iframe>
 ```
 
 Se a sua página não aceitar um iframe, use a imagem. Só muda quando o visitante

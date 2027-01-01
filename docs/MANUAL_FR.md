@@ -3008,7 +3008,7 @@ ajout comme /P. Ce panneau s'actualise de lui-même toutes les 30 secondes :
 
 ```html
 <iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
-  width="340" height="64" style="border:0"></iframe>
+  width="340" height="64" style="border:0;border-radius:6px"></iframe>
 ```
 
 Si votre site n'accepte pas d'iframe, utilisez l'image. Elle ne change que

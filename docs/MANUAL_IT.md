@@ -2905,7 +2905,7 @@ come /P. Questo cartello si aggiorna da solo ogni 30 secondi:
 
 ```html
 <iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
-  width="340" height="64" style="border:0"></iframe>
+  width="340" height="64" style="border:0;border-radius:6px"></iframe>
 ```
 
 Se il Suo sito non accetta un iframe, usi l'immagine. Cambia solo quando il

@@ -2910,7 +2910,7 @@ como /P. Este letrero se actualiza solo cada 30 segundos:
 
 ```html
 <iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
-  width="340" height="64" style="border:0"></iframe>
+  width="340" height="64" style="border:0;border-radius:6px"></iframe>
 ```
 
 Si su página web no admite un iframe, use la imagen. Solo cambia cuando el
