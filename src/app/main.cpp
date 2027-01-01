@@ -424,6 +424,7 @@ int main(int argc, char* argv[]) {
     const int code = QGuiApplication::exec();
     radio.close();
     radio.rigMirror()->shutdown(); // after the transmitter: it waits up to a second for the server
+    radio.reporter()->shutdown();  // the same
     log::info("styxmtr", "StyXmtr beendet (" + std::to_string(code) + ")");
     log::shutdown();
     return code;

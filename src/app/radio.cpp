@@ -317,6 +317,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
         false
 #endif
     );
+    reporter_ = std::make_unique<Reporter>([this] { return report::snapshotOf(reportInputs()); });
     midi_ = std::make_unique<Midi>(*rigctldPort_);
     console_ = std::make_unique<Console>(*rigctldPort_);
     footSwitch_ = std::make_unique<FootSwitch>(*rigctldPort_);
@@ -486,6 +487,17 @@ mirror::Inputs Radio::mirrorInputs() const {
     in.beacon = beacon_;
     in.txMeter = transmit_->meter();
     in.health = health_;
+    return in;
+}
+
+report::Inputs Radio::reportInputs() const {
+    report::Inputs in;
+    in.connected = connected_;
+    in.iqPlayback = iqPlaying_;
+    in.describe = describe_;
+    in.callsign = txCallsign();
+    in.frequencyHz = frequencyHz_;
+    in.mode = mode_;
     return in;
 }
 

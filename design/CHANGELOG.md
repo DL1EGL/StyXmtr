@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 01.01.2027: Einstellungsseite StyXmtr-Reporter
+
+- **Was**: Neue Seite 14 „StyXmtr-Reporter“ mit dem Haken „Empfangsfrequenz melden“ (ab Werk aus), einer Statuszeile und der Erklärung rechts. Beim ersten Einschalten fragt ein Popup wie K21 nach und nennt, was öffentlich wird. Keine neuen Tokens oder Komponenten.
+- **Warum**: Vorgabe des Nutzers (Stufe R2 des Konzepts). Wer meldet, soll vorher wissen, dass Rufzeichen und Frequenz im Internet stehen.
+
 ## 01.01.2027: ALT-Modem mit Auswahl Reserve, breiterer Fangbereich
 
 - **Was**: Vierte Auswahl `Reserve` unter „Senden mit“ (`off`, `10 %`, `20 %`, ab Werk 10 %), zwischen `Mode` und `Size`, gleiche Maße wie die anderen. Die Streifen der Hilfslinien in der Feinansicht sind beim ALT-Modem ±320 Hz breit statt ±70 Hz. Keine neuen Tokens oder Komponenten.

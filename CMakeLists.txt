@@ -652,6 +652,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/tci_protocol.h src/app/tci_protocol.cpp
         src/app/tci_server.h src/app/tci_server.cpp
         src/app/rig_mirror.h src/app/rig_mirror.cpp
+        src/app/reporter.h src/app/reporter.cpp
         src/app/share_host.h src/app/share_host.cpp
         src/app/midi_map.h src/app/midi_map.cpp
         src/app/vfo_dyn.h src/app/vfo_dyn.cpp
@@ -871,6 +872,12 @@ target_link_libraries(tst_rigmirror PRIVATE styxmtr_ui Qt6::Test)
 target_compile_options(tst_rigmirror PRIVATE ${STYXMTR_WARNINGS})
 add_test(NAME tst_rigmirror COMMAND tst_rigmirror ${STYXMTR_TEST_ARGS})
 
+# The StyXmtr-Reporter: when it reports, against a server on this computer.
+add_executable(tst_reporter tests/tst_reporter.cpp)
+target_link_libraries(tst_reporter PRIVATE styxmtr_ui Qt6::Test)
+target_compile_options(tst_reporter PRIVATE ${STYXMTR_WARNINGS})
+add_test(NAME tst_reporter COMMAND tst_reporter ${STYXMTR_TEST_ARGS})
+
 # The UI without a screen: offscreen and software rendering.
 add_executable(tst_app
     tests/tst_app/tst_app.h tests/tst_app/main.cpp
@@ -878,7 +885,7 @@ add_executable(tst_app
     tests/tst_app/settings.cpp tests/tst_app/remote.cpp tests/tst_app/cw_midi.cpp
     tests/tst_app/console.cpp tests/tst_app/views.cpp tests/tst_app/layout.cpp
     tests/tst_app/recorder.cpp tests/tst_app/hamdrm.cpp tests/tst_app/alt_modem.cpp
-    tests/tst_app/tci.cpp tests/tst_app/rig_mirror.cpp tests/tst_app/cw_reader.cpp
+    tests/tst_app/tci.cpp tests/tst_app/rig_mirror.cpp tests/tst_app/reporter.cpp tests/tst_app/cw_reader.cpp
     tests/tst_app/radio_selector.cpp)
 target_link_libraries(tst_app PRIVATE styxmtr_ui styxmtr_uiplugin Qt6::Test)
 target_compile_definitions(tst_app PRIVATE STYXMTR_SERVICE_EXE="$<TARGET_FILE:styxmtr-service>"

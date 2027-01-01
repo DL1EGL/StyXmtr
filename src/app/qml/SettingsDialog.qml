@@ -122,7 +122,7 @@ ApplicationWindow {
 
     Shortcut {
         sequence: "Esc"
-        enabled: !closeQuestion.visible
+        enabled: !closeQuestion.visible && !reporterNote.visible
         onActivated: dialog.close()
     }
 
@@ -503,6 +503,72 @@ ApplicationWindow {
         }
     }
 
+    // Before the first report: what becomes public. Built like the confirmation on closing.
+    Popup {
+        id: reporterNote
+        objectName: "reporterNote"
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 520
+        modal: true
+        closePolicy: Popup.CloseOnEscape
+        padding: 0
+        background: Rectangle { color: Theme.popup; border.color: Theme.highlight; border.width: 2; radius: 6 }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.margins: 2 // inside the frame
+                Layout.bottomMargin: 0
+                implicitHeight: 28
+                color: Theme.shadow
+                topLeftRadius: 4
+                topRightRadius: 4
+                Label {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.text
+                    font.bold: true
+                    text: qsTr("Empfangsfrequenz veröffentlichen?")
+                }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.margins: 12
+                spacing: 10
+                Label {
+                    objectName: "reporterNoteText"
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Theme.text
+                    text: qsTr("StyXmtr veröffentlicht dann Ihr Rufzeichen %1, Ihre Empfangsfrequenz und den Modus im Internet. Jeder kann sehen, wann Sie auf QO-100 hören. Der Eintrag verschwindet, wenn Sie die Funktion ausschalten, das Radio trennen oder StyXmtr beenden, ohne Internetverbindung spätestens nach 60 Minuten.").arg(dialog.radio.txCallsign)
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Item { Layout.fillWidth: true }
+                    Button {
+                        objectName: "reporterNoteAccept"
+                        text: qsTr("Einschalten")
+                        highlighted: true
+                        onClicked: {
+                            dialog.radio.reporter.noticed = true
+                            dialog.radio.reporter.enabled = true
+                            reporterNote.close()
+                        }
+                    }
+                    Button {
+                        objectName: "reporterNoteCancel"
+                        text: qsTr("Abbrechen")
+                        onClicked: reporterNote.close()
+                    }
+                }
+            }
+        }
+    }
+
     // Every page scrolls, with the same bar as the main window: twice as wide
     // as the style's default, at the window edge, its space always kept free,
     // visible as soon as the page does not fit.
@@ -604,7 +670,8 @@ ApplicationWindow {
                 { key: "cwTab", text: qsTr("CW-Taste") },
                 { key: "colorSchemesTab", text: qsTr("Farbschemata") },
                 { key: "userTab", text: "User-Btn" }, // before "User" (until 18 Dec 2026)
-                { key: "specialFrequenciesTab", text: qsTr("Frequenzlabels") }
+                { key: "specialFrequenciesTab", text: qsTr("Frequenzlabels") },
+                { key: "reporterTab", text: "StyXmtr-Reporter" }
             ]
             // Alphabetical in the selected language; "Registrierung" and "Über" at the
             // bottom right, "Fehlerbericht" to their left.
@@ -4229,6 +4296,72 @@ ApplicationWindow {
                                 forceActiveFocus()
                                 Theme.resetSpecialFrequencies()
                             }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- StyXmtr-Reporter ------------------------------------------------------
+            // Who listens where on QO-100. Page 14, so that the numbers of the other
+            // pages stay the same. For every radio and every layout.
+            SettingsPage {
+                id: reporterPage
+                objectName: "reporterPage"
+                readonly property var reporter: dialog.radio.reporter
+                readonly property string stateText: {
+                    switch (reporter.state) {
+                    case "off": return qsTr("Ausgeschaltet")
+                    case "starting": return qsTr("Meldung folgt in Kürze …")
+                    case "online": return qsTr("Gemeldet um %1 UTC").arg(reporter.reportedAt.toISOString().slice(11, 16))
+                    case "disconnected": return qsTr("Keine Meldung: kein Radio verbunden")
+                    case "simulated": return qsTr("Keine Meldung: nachgebauter Transponder")
+                    case "playback": return qsTr("Keine Meldung: I/Q-Wiedergabe")
+                    case "band": return qsTr("Keine Meldung: außerhalb des QO-100-Schmalbandtransponders")
+                    case "callsign": return qsTr("Keine Meldung: Rufzeichen fehlt oder ist ungültig")
+                    case "blocked": return qsTr("Der Server nimmt dieses Rufzeichen nicht an")
+                    case "rejected": return qsTr("Der Server nimmt die Meldung nicht an")
+                    case "rate": return qsTr("Pause: zu viele Meldungen")
+                    case "offline": return qsTr("Keine Verbindung zum Server, neuer Versuch folgt")
+                    case "http": return qsTr("Der Server antwortet nicht wie erwartet, neuer Versuch folgt")
+                    default: return ""
+                    }
+                }
+                readonly property bool stateBad: ["callsign", "blocked", "rejected", "rate", "offline", "http"]
+                                                 .indexOf(reporter.state) >= 0
+                ColumnLayout {
+                    width: reporterPage.availableWidth
+                    spacing: 8
+                    HintRow {
+                        id: reporterRow
+                        objectName: "reporterRow"
+                        hint: qsTr("Zeigt anderen Stationen, auf welcher QO-100-Frequenz Sie hören. Rufzeichen, Empfangsfrequenz und Modus stehen dann für alle sichtbar im Internet, unter logrunner.dl1egl.de/StyXmtr-Reporter. StyXmtr meldet alle 5 Minuten und nach einem Frequenzwechsel, höchstens einmal je Minute. Beim Ausschalten verschwindet der Eintrag sofort.")
+                        warning: dialog.radio.txCallsign === ""
+                                 ? qsTr("Tragen Sie zuerst auf der Seite „Radio“ Ihr Rufzeichen ein.") : ""
+                        CheckBox {
+                            id: reporterBox
+                            objectName: "reporterEnabled"
+                            text: qsTr("Empfangsfrequenz melden")
+                            // Switched on, it can be switched off in any case.
+                            enabled: checked || dialog.radio.txCallsign !== ""
+                            checked: reporterPage.reporter.enabled
+                            onToggled: {
+                                if (checked && !reporterPage.reporter.noticed) {
+                                    checked = Qt.binding(() => reporterPage.reporter.enabled) // off until confirmed
+                                    reporterNote.open()
+                                } else {
+                                    reporterPage.reporter.enabled = checked
+                                }
+                            }
+                        }
+                        Label {
+                            objectName: "reporterState"
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: reporterRow.leftWidth
+                            wrapMode: Text.WordWrap
+                            font.pixelSize: 12
+                            color: reporterPage.stateBad ? Theme.warn : Theme.dim
+                            text: reporterPage.stateText
                         }
                     }
                     Item { Layout.fillHeight: true }

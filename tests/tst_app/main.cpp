@@ -30,6 +30,8 @@ void TstApp::initTestCase() {
     // The windows start in an own layout "Test" holding the factory values (tst_app.h);
     // tests of the standard layouts choose one and return to "Test" afterwards.
     useTestLayout();
+    // Nothing of a test reaches the StyXmtr-Reporter on the web.
+    qputenv("STYXMTR_REPORTER_URL", "http://127.0.0.1:9");
     // Do not touch a real MX Console: it may be operating a running StyXmtr right now.
     qputenv("STYXMTR_NO_CONSOLE", "1");
     // The voice keyer stores in ~/StyXmtr/voicekeyer and takes over old recordings from
