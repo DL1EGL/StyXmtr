@@ -148,7 +148,9 @@ void TstApp::reporterWindowList() {
     QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
     QTRY_VERIFY(!dialog->isVisible());
     QTRY_VERIFY(window->isVisible());
-    QTRY_COMPARE(reporter.listState(), QStringLiteral("offline")); // no server in the tests
+    // No server in the tests. Qt on the Mac does not notice a refused connection, there
+    // the limit of 10 s for a request ends it.
+    QTRY_COMPARE_WITH_TIMEOUT(reporter.listState(), QStringLiteral("offline"), 20000);
 
     reporter.takeList(QJsonDocument::fromJson(R"({"v":1,"now":"2027-01-01T08:33:10Z","poll_s":600,"stations":[
         {"call":"DL0TEST","hz":10489870100,"mode":"USB","utc":"2027-01-01T08:32:10Z"},
