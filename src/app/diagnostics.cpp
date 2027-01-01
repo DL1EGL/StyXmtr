@@ -352,6 +352,8 @@ QString standaloneReport() {
     } else if (last == QLatin1String("bridge")) {
         connection += line(QStringLiteral("StyXmtr-Bridge"),
                            settings.value(QStringLiteral("remote/address")).toString());
+    } else if (last == QLatin1String("web")) {
+        connection += line(QStringLiteral("Web-SDR"), settings.value(QStringLiteral("local/uri")).toString());
     }
     std::string libiioDir;
     QFile file(QString::fromStdString(core::configPath()));

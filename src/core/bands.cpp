@@ -98,6 +98,8 @@ Reach reachOf(const std::string& uri) {
         // Discovery: HF 0.5 kHz to 31 MHz, VHF 60 to 260 MHz. libairspyhf holds its LO at
         // 180 kHz or above.
         reach = {500, 260'000'000, 31'000'000, 60'000'000, 200'000.0};
+    } else if (uri.rfind("web:", 0) == 0) {
+        reach = {10'000, 12'000'000'000}; // what it really has, the receiver says when connected
     }
     return reach;
 }

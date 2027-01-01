@@ -211,6 +211,8 @@ ColumnLayout {
         target: root.radio
         function onMemoryReceiverChange(index, values) { root.change(index, values) }
         function onMemoryReceiverRequested(index, action) {
+            if (root.radio.activeRadio.web)
+                return // hidden there, so nothing of it changes unseen
             switch (action) {
             case "toggle": root.switchOn(index, !(root.receivers[index] && root.receivers[index].on)); break
             case "audio": root.toggleAudio(index); break

@@ -3,6 +3,7 @@
 #include "app/memory_rx_port.h"
 #include "app/settings_file.h"
 #include "app/rigctld_port.h"
+#include "app/web_rig.h"
 #include "app/machine_info.h"
 #include "dsp/rade.h"
 #include "core/bands.h"
@@ -423,7 +424,7 @@ void Radio::setShare(bool on) {
     shareWanted_ = on;
     if (!on) {
         stopShare();
-    } else if (connected_ && remoteAddress_.isEmpty()) {
+    } else if (connected_ && remoteAddress_.isEmpty() && !webRadio()) { // that one is public already
         if (hub_) {
             startShare();
         } else {
@@ -640,13 +641,18 @@ bool Radio::localDevice() const {
            textOf(config_.get("uri")) != QStringLiteral("synth:");
 }
 
+bool Radio::webRadio() const {
+    return targetFromRadio_ && profiles_.active().link == RadioProfile::Link::Web;
+}
+
 QStringList Radio::modes() const {
     QStringList out = {QStringLiteral("USB"),  QStringLiteral("LSB"),    QStringLiteral("CW"),
                        QStringLiteral("CW-R"), QStringLiteral("USB-D"),  QStringLiteral("LSB-D"),
                        QStringLiteral("CW-D"), QStringLiteral("CW-R-D"), QStringLiteral("AM"),
                        QStringLiteral("FM")};
     // RADE only where the library is present (on the network the service decides and rejects otherwise).
-    if (!remoteAddress_.isEmpty() || dsp::rade::available()) {
+    // A Web-SDR delivers audio, RADE needs more than that.
+    if (!webRadio() && (!remoteAddress_.isEmpty() || dsp::rade::available())) {
         out << QStringLiteral("RADE") << QStringLiteral("RADE2");
     }
     out << QStringLiteral("WFM");
@@ -1875,7 +1881,16 @@ void Radio::open() {
     setError({});
     try {
         auto sink = [this](Value sweep) { onSweep(std::move(sweep)); };
-        if (remoteAddress_.isEmpty()) {
+        if (webRadio()) {
+            const QString address =
+                savedLocalUri().mid(RadioProfiles::addressPrefix(RadioProfiles::Device::Web).size()).trimmed();
+            const auto moved = [this] { QMetaObject::invokeMethod(this, [this] { refresh(); }, Qt::QueuedConnection); };
+            const auto notice = [this](const QString& what) {
+                QMetaObject::invokeMethod(this, [this, what] { setError(what); }, Qt::QueuedConnection);
+            };
+            hub_.reset();
+            client_ = std::make_unique<LocalRig>(std::make_shared<WebRig>(address, savedToken(), sink, moved, notice));
+        } else if (remoteAddress_.isEmpty()) {
             // Compute here: without a uri on the simulated transponder, never
             // on the Pluto without being asked.
             Value config = config_;
@@ -2277,7 +2292,8 @@ void Radio::restoreRig() {
         };
         // Out of reach of this radio: where its range begins (requested by the author, 31 Dec 2026).
         const RadioProfile& radio = profiles_.active();
-        if (!tune(hz) && targetFromRadio_ && radio.link != RadioProfile::Link::Synth) {
+        // A Web-SDR knows its range itself and stays where it starts.
+        if (!tune(hz) && targetFromRadio_ && radio.link != RadioProfile::Link::Synth && !webRadio()) {
             const double start = bands::reachOf(uri().toStdString()).startHz(std::ceil(radio.lowMhz * 1e6 - 0.5));
             log::info(kLog, "VFO auf die Anfangsfrequenz des Radios: " + numtext::mhz(start, 6) + " MHz");
             tune(start);
@@ -2783,14 +2799,11 @@ void Radio::poll() {
     if (!client_ || !connected_) {
         return;
     }
-    if (auto* remote = dynamic_cast<RemoteRig*>(client_.get())) {
-        const std::string gone = remote->gone();
-        if (!gone.empty()) {
-            // The connection is gone: close and say why.
-            close();
-            setError(QString::fromStdString(gone));
-            return;
-        }
+    if (const std::string gone = client_->gone(); !gone.empty()) {
+        // The connection is gone: close and say why.
+        close();
+        setError(QString::fromStdString(gone));
+        return;
     }
     try {
         levelDbfs_ = numberOr(client_->get("level_dbfs"), -300.0);

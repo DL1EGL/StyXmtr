@@ -55,6 +55,12 @@ An address `airspyhf:0` (or `airspyhf:<serial number>`) opens an Airspy HF+ thro
 
 `bands::receiveOnlyBands` holds the amateur bands StyXmtr only receives on. `bands::directBands` stays the list of where the transmitter may go; a band never belongs into both.
 
+## A Web-SDR
+
+An address `web:<as in the browser>` is not a device: a KiwiSDR, an OpenWebRX or an UberSDR delivers finished audio and a finished spectrum instead of I/Q. So it does not sit below the rig but takes its place: `app::WebRig` (`src/app/web_rig.h`) is a `rig::Rig` of its own in the application, because only the application links QtWebSockets. Behind it stands a `web::Receiver` (`src/app/web_receiver.h`), one class per protocol (`web_kiwi`, `web_openwebrx`, `web_ubersdr`); `web::detect` asks the server for known pages and finds out which one it is. Receiver, sockets and processing live in one thread with an event loop. What the program asks goes there as a posted call, and tuning and view at most every 50 ms, so that turning the VFO does not flood a public receiver.
+
+The distant receiver tunes, filters and demodulates. `WebRig` resamples its audio from the exact reported rate to 48 kHz, runs noise reduction, limiter and squelch over it, cuts the waterfall out of the spectrum and takes the S/N from there. Whatever needs I/Q is not in `names()`, so the interface leaves it out. Settings that have no effect here are accepted in silence, otherwise the program would forget them for the other radios. A connection that breaks off is reported through `Rig::gone()` and not opened again by itself, because many public receivers limit the time. It is never shared through the hub.
+
 ## From the antenna to the speaker
 
 1. `device::IioBackend` reads I/Q blocks from the Pluto through libiio (thread `plutotrx-rx`).

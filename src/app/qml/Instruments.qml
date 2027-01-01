@@ -29,6 +29,7 @@ ColumnLayout {
     // A receiver has no TX group, and nothing to switch with (DESIGN.md 4.11).
     readonly property bool showTx: (part === "all" || part === "tx") && !radio.receiveOnly
     readonly property bool showStatus: !overlay && (part === "all" || part === "status")
+                                       && !radio.activeRadio.web // no beacon and no device of one's own there
     // Settings > Darstellung: group names as headings, and switching RX/TX (the RX
     // group while receiving, the TX group while transmitting). Both apply together:
     // when switching, the shown group keeps its name (requested by the author, 12 Dec 2026).
@@ -223,6 +224,7 @@ ColumnLayout {
     }
     Meter {
         roles: root.roles
+        objectName: root.namePrefix + "fpgaMeter"
         label: "FPGA"
         visible: root.showStatus
         inertia: false
@@ -232,6 +234,7 @@ ColumnLayout {
     }
     Meter {
         roles: root.roles
+        objectName: root.namePrefix + "rfTempMeter"
         label: "RF"
         visible: root.showStatus
         inertia: false

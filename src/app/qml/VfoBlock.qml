@@ -268,8 +268,10 @@ ColumnLayout {
     OffsetRow { key: "rit"; offsetKey: "rit_offset"; name: "RIT"; buttonName: "ritBox"; tip: qsTr("Ablage") }
     OffsetRow { key: "xit"; offsetKey: "xit_offset"; name: "XIT"; buttonName: "xitBox"; tip: qsTr("XIT-Ablage"); visible: !root.radio.receiveOnly }
 
-    // Auto-VFO and Auto-RIT side by side below XIT.
+    // Auto-VFO and Auto-RIT side by side below XIT; both need the I/Q of QO-100, which a
+    // Web-SDR does not deliver.
     RowLayout {
+        visible: !root.radio.activeRadio.web
         Layout.fillWidth: true
         spacing: 6
         Button {
@@ -302,7 +304,7 @@ ColumnLayout {
     Label {
         objectName: "autoVfoState"
         Layout.fillWidth: true
-        visible: text !== ""
+        visible: text !== "" && !root.radio.activeRadio.web
         wrapMode: Text.WordWrap
         color: Theme.dim
         font.pixelSize: 12

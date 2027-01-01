@@ -42,6 +42,7 @@ RowLayout {
     readonly property var v: radio.vfo || ({})
     readonly property var b: radio.band || ({})
     readonly property var bc: radio.beacon || ({})
+    readonly property bool web: !!radio.activeRadio.web // without the beacon and the AGC
     readonly property var mm: radio.multimedia || ({})
     readonly property var health: (radio.status || ({})).health || ({})
     readonly property bool usable: radio.connected
@@ -112,7 +113,7 @@ RowLayout {
     // The tabs: key, label, visible. Sorted as in LogRunner.
     readonly property var tabs: {
         const list = [
-            { key: "beacon", label: qsTr("Baken-Sync."), button: "Beacon sync", show: root.bc.lock !== undefined },
+            { key: "beacon", label: qsTr("Baken-Sync."), button: "Beacon sync", show: root.bc.lock !== undefined && !root.web },
             { key: "band", label: qsTr("Band"), button: "Band", show: true },
             { key: "rx", label: qsTr("Empfang"), button: "Receive", show: true },
             // Without RADE and RADE V2 in the Mode menu there is no FreeDV section either.
@@ -122,7 +123,7 @@ RowLayout {
             // Only on QO-100, like Baken-Sync.: what the receiver has read ("frames" and
             // more) stays after leaving the band, so that alone kept the button on 2 m
             // (reported 12 Dec 2026). The rig sets "qo100" only on QO-100 with the device open.
-            { key: "mmbeacon", label: qsTr("MM-Bake"), button: "MM beacon", show: root.mm.qo100 === true },
+            { key: "mmbeacon", label: qsTr("MM-Bake"), button: "MM beacon", show: root.mm.qo100 === true && !root.web },
             { key: "mode", label: qsTr("Mode"), button: "Mode", show: true },
             { key: "tx", label: qsTr("Senden"), button: "Transmit", show: !root.radio.receiveOnly },
             { key: "audio", label: qsTr("Ton"), button: "Audio", show: true },
@@ -232,6 +233,7 @@ RowLayout {
                         CtlChoice {
                             uniform: true
                             objectName: "rxAgcChoice"
+                            visible: !root.web
                             prefix: "AGC "
                             options: [["off", "Off"], ["slow", "Slow"], ["fast", "Fast"]]
                             value: root.rxValue("agc", "off")

@@ -48,7 +48,7 @@ struct Reach {
     double turnedHz(double fromHz, double toHz) const;
     std::string text() const; // "von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz"
 };
-// By the address: rtl:, airspyhf:, otherwise a Pluto.
+// By the address: rtl:, airspyhf:, web:, otherwise a Pluto.
 Reach reachOf(const std::string& uri);
 
 const std::vector<DirectBand>& directBands();

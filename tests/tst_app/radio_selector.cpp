@@ -1,9 +1,12 @@
 // The radios of Settings > Radio: migration, their own values, and that a
 // receiver never transmits.
+#include <QJSValue>
+
 #include "tst_app.h"
 
 #include "app/console_face.h"
 #include "app/radio_profiles.h"
+#include "../fake_web_sdr.h"
 
 namespace {
 
@@ -459,6 +462,62 @@ void TstApp::radioAirspyHasItsOwnReach() {
     QCOMPARE(radio.uri(), QStringLiteral("airspyhf:3B52ABCD12345678"));
 }
 
+// A KiwiSDR on the Internet: the address as in the browser, its password apart from it, and
+// the connection with everything the program asks a radio for.
+void TstApp::radioWebSdr() {
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    const auto change = [&](const char* key, const QVariant& value) {
+        return radio.updateRadio({{QLatin1String(key), value}});
+    };
+    QVERIFY(radio.modes().contains(QStringLiteral("WFM")));
+    QVERIFY(change("model", QStringLiteral("Web-SDR")));
+    QVERIFY(radio.receiveOnly());
+    QVERIFY(now(radio, "web").toBool());
+    QVERIFY(!now(radio, "usb_receiver").toBool());
+    QCOMPARE(now(radio, "link").toString(), QStringLiteral("web"));
+    QVERIFY(!radio.modes().contains(QStringLiteral("RADE")));
+    QCOMPARE(now(radio, "address").toString(), QString());
+    radio.open();
+    QVERIFY2(radio.errorText().contains(QStringLiteral("fehlt die Adresse")), qPrintable(radio.errorText()));
+    QVERIFY(!change("address", QStringLiteral("ftp://a.example")));
+    QVERIFY(change("link", QStringLiteral("bridge"))); // stays what it is
+    QCOMPARE(now(radio, "link").toString(), QStringLiteral("web"));
+
+    // A password in the address goes where it is not shown, and not to another server.
+    QVERIFY(change("address", QStringLiteral("http://:geheim@a.example:8073/")));
+    QCOMPARE(now(radio, "address").toString(), QStringLiteral("http://a.example:8073/"));
+    QCOMPARE(now(radio, "token").toString(), QStringLiteral("geheim"));
+    QVERIFY(change("address", QStringLiteral("b.example")));
+    QCOMPARE(now(radio, "token").toString(), QString());
+    QCOMPARE(now(radio, "suggested").toString(), QStringLiteral("Web-SDR b.example"));
+
+    fake_web::FakeKiwi kiwi;
+    QVERIFY(change("address", kiwi.address()));
+    QSettings().setValue(QStringLiteral("radio/frequency_hz"), 10'489'750'000.0); // not there
+    QSettings().setValue(QStringLiteral("scope/scope_resolution"), QStringLiteral("fine"));
+    radio.setShare(false);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    QCOMPARE(radio.frequencyHz(), 7'100'000.0);
+    QCOMPARE(QSettings().value(QStringLiteral("scope/scope_resolution")).toString(), QStringLiteral("fine"));
+    radio.setFrequency(7'101'000.0);
+    radio.setMode(QStringLiteral("LSB"));
+    QTRY_VERIFY(kiwi.last(QStringLiteral("SET mod=")).startsWith(QLatin1String("SET mod=lsb")));
+    QVERIFY(kiwi.last(QStringLiteral("SET mod=")).endsWith(QLatin1String("freq=7101.000")));
+    QTest::qWait(1'500); // several rounds of polling
+    QCOMPARE(radio.errorText(), QString());
+    radio.setShare(true); // not for somebody else's receiver: no new connection
+    QVERIFY(radio.connected());
+    radio.setShare(false);
+    kiwi.drop();
+    QTRY_VERIFY(!radio.connected());
+    QVERIFY2(radio.errorText().contains(QStringLiteral("beendet")), qPrintable(radio.errorText()));
+}
+
 // The remembered frequency is out of reach of the radio: it starts where its range begins.
 // Within reach it stays (requested by the author, 31 Dec 2026).
 void TstApp::radioStartsWhereItsRangeBegins() {
@@ -894,6 +953,136 @@ void TstApp::mainWindowRadioSelector() {
         qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
                                                                  QStringLiteral("/settings_radio_airspy.png"));
         window->grabWindow().save(mainWindow_->shots + QStringLiteral("/main_radio_airspy.png"));
+    }
+    // A Web-SDR: an address and a password, nothing to set at the device.
+    {
+        fake_web::FakeKiwi kiwi;
+        // What needs I/Q is hidden, and nothing stored changes by that.
+        const auto stored = [] {
+            QMap<QString, QVariant> out;
+            QSettings settings;
+            for (const QString& key : settings.allKeys()) {
+                if (key.startsWith(QLatin1String("memory_rx")) || key.startsWith(QLatin1String("ui/"))) {
+                    out.insert(key, settings.value(key));
+                }
+            }
+            return out;
+        };
+        const QMap<QString, QVariant> storedBefore = stored();
+        QQuickItem* content = window->contentItem();
+        const QStringList iqSettings = {QStringLiteral("memoryRxHeading"), QStringLiteral("memoryRxTciHint"),
+                                        QStringLiteral("memoryRxRefSlider"), QStringLiteral("iqBitsBox"),
+                                        QStringLiteral("freedvHeading"), QStringLiteral("radeWholeNbRow")};
+        const auto panelHidden = [&](const char* key) {
+            QVariant out;
+            QMetaObject::invokeMethod(window, "panelHidden", Q_RETURN_ARG(QVariant, out), Q_ARG(QVariant, key));
+            return out.toBool();
+        };
+        QVERIFY(!panelHidden("tune"));
+        const QStringList devices = {QStringLiteral("autoNotchButton"), QStringLiteral("agcChoice"),
+                                     QStringLiteral("rxAgcChoice"),     QStringLiteral("autoVfoButton"),
+                                     QStringLiteral("autoRitBox"),      QStringLiteral("fpgaMeter"),
+                                     QStringLiteral("rfTempMeter"),     QStringLiteral("beaconRow")};
+        // What of them stands in the window; rxAgcChoice only with its tab open.
+        const auto devicesShown = [&] {
+            QStringList out;
+            for (const QString& name : devices) {
+                QQuickItem* found = findItem(content, name);
+                if (found != nullptr && found->isVisible()) {
+                    out << name;
+                }
+            }
+            return out;
+        };
+        const QStringList devicesBefore = devicesShown();
+        QVERIFY2(devicesBefore.size() >= 7, qPrintable(devicesBefore.join(QLatin1Char(' '))));
+        const auto tiles = [&] {
+            QVariant rows;
+            QMetaObject::invokeMethod(window, "statusRows", Q_RETURN_ARG(QVariant, rows));
+            const QVariant list = rows.canConvert<QJSValue>() ? rows.value<QJSValue>().toVariant() : rows;
+            const QString all = QString::fromUtf8(QJsonDocument::fromVariant(list).toJson(QJsonDocument::Compact));
+            QStringList out;
+            for (const char* key : {"rit", "nr", "notch", "agc", "autovfo", "autorit", "iqrecord", "qtoc"}) {
+                if (all.contains(QStringLiteral("\"key\":\"%1\"").arg(QLatin1String(key)))) {
+                    out << QLatin1String(key);
+                }
+            }
+            return out;
+        };
+        const QStringList tilesBefore = tiles();
+        QVERIFY2(tilesBefore.size() == 8, qPrintable(tilesBefore.join(QLatin1Char(' '))));
+        // A page of the settings is only laid out while it is shown.
+        const auto onAnyPage = [&](const QString& name) {
+            QQuickItem* tabs = item("settingsTabs");
+            const int shown = tabs->property("currentIndex").toInt();
+            bool seen = false;
+            for (int page = 0; page < 5 && !seen; ++page) {
+                tabs->setProperty("currentIndex", page);
+                QTest::qWait(50);
+                QQuickItem* found = item(name.toLatin1().constData());
+                seen = found != nullptr && found->isVisible();
+            }
+            tabs->setProperty("currentIndex", shown);
+            QTest::qWait(50);
+            return seen;
+        };
+        QVERIFY(radio->updateRadio({{QStringLiteral("model"), QStringLiteral("Web-SDR")}}));
+        QVERIFY(radio->updateRadio({{QStringLiteral("address"), kiwi.address()}}));
+        QTRY_COMPARE(item("address")->property("text").toString(), kiwi.address());
+        QVERIFY(item("token")->isVisible());
+        QCOMPARE(item("radioLink")->property("currentText").toString(), QStringLiteral("Internet"));
+        QVERIFY(!item("radioLink")->isEnabled());
+        QVERIFY(!item("radioKind")->isEnabled());
+        for (const char* name : {"radioLow", "deviceUri", "plutoGroupHeading", "xoRow", "sampleRateChoice",
+                                 "calibrationRow", "mode2r2tRow", "band", "rxOffsetOn", "beaconCorrectionRow"}) {
+            QTRY_VERIFY2(!item(name)->isVisible(), name);
+        }
+        QVERIFY(item("levelOffsetField")->isVisible());
+        radio->open();
+        QTRY_VERIFY_WITH_TIMEOUT(radio->connected(), 10000);
+        QTest::qWait(1'500);
+        QCOMPARE(radio->errorText(), QString());
+        QVERIFY(panelHidden("tune"));
+        QCOMPARE(devicesShown(), QStringList());
+        QCOMPARE(tiles(), (QStringList{QStringLiteral("rit"), QStringLiteral("nr")}));
+        // The button of the left column only goes with its last group.
+        QCOMPARE(findItem(content, QStringLiteral("memoryRxToggle"))->isVisible(),
+                 !findItem(content, QStringLiteral("leftColumn"))->property("order").toStringList().isEmpty());
+        for (const char* name : {"memoryRxColumn", "sidebarGroup_memoryRx", "iqRecordButton",
+                                 "beaconText", "area2_tune", "tab1_tune"}) {
+            QQuickItem* found = findItem(content, QLatin1String(name));
+            QVERIFY2(found == nullptr || !found->isVisible(), name);
+        }
+        bool tabsSeen = false;
+        for (QObject* object : window->findChildren<QObject*>()) {
+            const QVariant tabs = object->property("tabs");
+            for (const QVariant& tab : tabs.toList()) {
+                const QString key = tab.toMap().value(QStringLiteral("key")).toString();
+                tabsSeen |= key == QLatin1String("band");
+                QVERIFY2(key != QLatin1String("beacon") && key != QLatin1String("mmbeacon") &&
+                             key != QLatin1String("freedv"),
+                         qPrintable(key));
+            }
+        }
+        QVERIFY(tabsSeen);
+        for (const QString& name : iqSettings) {
+            QVERIFY2(!onAnyPage(name), qPrintable(name));
+        }
+        QCOMPARE(stored(), storedBefore);
+        if (!mainWindow_->shots.isEmpty()) {
+            qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
+                                                                     QStringLiteral("/settings_radio_web.png"));
+            window->grabWindow().save(mainWindow_->shots + QStringLiteral("/main_radio_web.png"));
+        }
+        radio->close();
+        QVERIFY(radio->updateRadio({{QStringLiteral("model"), QStringLiteral("ADALM-Pluto")}}));
+        QVERIFY(!panelHidden("tune")); // and back again
+        QTRY_COMPARE(devicesShown(), devicesBefore);
+        QCOMPARE(tiles(), tilesBefore);
+        for (const QString& name : iqSettings) {
+            QVERIFY2(onAnyPage(name), qPrintable(name));
+        }
+        QVERIFY(radio->updateRadio({{QStringLiteral("model"), QStringLiteral("Web-SDR")}}));
     }
     QVERIFY(radio->updateRadio({{QStringLiteral("name"), QString(60, QLatin1Char('W'))}}));
     QTRY_COMPARE(item("statusRadio")->width(), 200.0);

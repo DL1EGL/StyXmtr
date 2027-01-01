@@ -17,7 +17,7 @@ namespace styxmtr::app {
 
 struct RadioProfile {
     // How StyXmtr reaches the device. Synth is the simulated transponder.
-    enum class Link { Synth, Usb, Ethernet, Bridge };
+    enum class Link { Synth, Usb, Ethernet, Bridge, Web };
 
     QString id;
     QString name; // empty: RadioProfiles::suggestedName
@@ -45,13 +45,18 @@ public:
 
     // The models on offer; the first is the default.
     static const QStringList& models();
-    // What a model is driven as. The two receivers hang on USB and never transmit.
-    enum class Device { Pluto, RtlSdr, AirspyHf };
+    // What a model is driven as. All but the Pluto never transmit; RTL-SDR and Airspy hang
+    // on USB, the Web-SDR is a receiver on the Internet (web_rig.h).
+    enum class Device { Pluto, RtlSdr, AirspyHf, Web };
     static Device deviceOf(const QString& model);
-    static Device deviceAt(const QString& address); // rtl:0, airspyhf:<serial number>
+    static Device deviceAt(const QString& address); // rtl:0, airspyhf:<serial number>, web:<as typed>
     static QString deviceName(Device device);
     static QString addressPrefix(Device device); // empty for the Pluto
-    static bool isUsbReceiver(const QString& model) { return deviceOf(model) != Device::Pluto; }
+    static bool isUsbReceiver(const QString& model) {
+        return deviceOf(model) == Device::RtlSdr || deviceOf(model) == Device::AirspyHf;
+    }
+    static bool isWeb(const QString& model) { return deviceOf(model) == Device::Web; }
+    static bool isReceiver(const QString& model) { return deviceOf(model) != Device::Pluto; }
     // Whether the StyXmtr-Bridge can hold this model.
     static bool bridgePossible(const QString& model);
     static double maxRateHz(const QString& model);
@@ -81,7 +86,7 @@ public:
     QString copy(QSettings& settings);                         // of the one in use, selects it
     bool remove(QSettings& settings);                          // the one in use; the next takes over
     void update(QSettings& settings, const RadioProfile& radio); // by its id
-    // The radio in use becomes this model. Between Pluto, RTL-SDR and Airspy nothing of the
+    // The radio in use becomes this model. Between Pluto, RTL-SDR, Airspy and Web-SDR nothing of the
     // device before holds: address, range and values are kept aside until it changes back.
     void setModel(QSettings& settings, const QString& model);
 

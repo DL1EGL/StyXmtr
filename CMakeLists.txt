@@ -461,6 +461,18 @@ else()
     target_link_libraries(styxmtr_openjpeg PUBLIC m)
 endif()
 
+# The audio of an UberSDR (app/web_ubersdr.cpp) is packed with zstd, BSD license:
+# third_party/zstd/README.md. Its symbols stay hidden: Qt may bring a zstd of its own.
+add_library(styxmtr_zstddec STATIC third_party/zstd/zstddeclib.c)
+target_include_directories(styxmtr_zstddec SYSTEM PUBLIC third_party/zstd)
+target_compile_definitions(styxmtr_zstddec PRIVATE ZSTDLIB_VISIBLE= ZSTDERRORLIB_VISIBLE=)
+set_target_properties(styxmtr_zstddec PROPERTIES C_VISIBILITY_PRESET hidden)
+if(MSVC)
+    target_compile_options(styxmtr_zstddec PRIVATE /W0)
+else()
+    target_compile_options(styxmtr_zstddec PRIVATE -w)
+endif()
+
 # AV1 for the pictures of the ALT-Modem (app/strip_picture.h): libaom, BSD license,
 # the release of the project, loaded while building. It is a project of its own here,
 # because it sets compiler flags for everything around it. It needs Perl, and on x86-64
@@ -619,6 +631,9 @@ qt_add_qml_module(styxmtr_ui
         src/app/tcp_link.h src/app/tcp_link.cpp
         src/app/radio.h src/app/radio.cpp src/app/radio_station.cpp src/app/radio_diagnostics.cpp
         src/app/radio_profiles.h src/app/radio_profiles.cpp src/app/radio_selector.cpp
+        src/app/web_receiver.h src/app/web_receiver.cpp src/app/web_kiwi.h src/app/web_kiwi.cpp
+        src/app/web_openwebrx.h src/app/web_openwebrx.cpp src/app/web_ubersdr.h src/app/web_ubersdr.cpp
+        src/app/web_rig.h src/app/web_rig.cpp
         src/app/diagnostics.h src/app/diagnostics.cpp
         src/app/machine_info.h src/app/machine_info.cpp
         src/app/mm_page.h src/app/mm_page.cpp
@@ -730,7 +745,7 @@ set_source_files_properties(src/app/qml/KeyField.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(src/app/qml/ColorSchemeEditor.qml PROPERTIES QT_RESOURCE_ALIAS ColorSchemeEditor.qml)
 set_source_files_properties(src/app/qml/ColorSwatch.qml PROPERTIES QT_RESOURCE_ALIAS ColorSwatch.qml)
 set_source_files_properties(src/app/qml/GradientBar.qml PROPERTIES QT_RESOURCE_ALIAS GradientBar.qml)
-target_link_libraries(styxmtr_ui PRIVATE styxmtr_openjpeg styxmtr_aom)
+target_link_libraries(styxmtr_ui PRIVATE styxmtr_openjpeg styxmtr_aom styxmtr_zstddec)
 target_link_libraries(styxmtr_ui PUBLIC styxmtr_service styxmtr_miniaudio styxmtr_rtmidi styxmtr_hidapi
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::WebSockets Qt6::WebEngineQuick)
 if(WIN32)
@@ -880,6 +895,12 @@ target_link_libraries(tst_reporter PRIVATE styxmtr_ui Qt6::Test)
 target_compile_options(tst_reporter PRIVATE ${STYXMTR_WARNINGS})
 add_test(NAME tst_reporter COMMAND tst_reporter ${STYXMTR_TEST_ARGS})
 
+# The Web-SDR as a radio, against servers on this computer.
+add_executable(tst_web tests/tst_web.cpp tests/fake_web_sdr.h)
+target_link_libraries(tst_web PRIVATE styxmtr_ui Qt6::Test Qt6::WebSockets)
+target_compile_options(tst_web PRIVATE ${STYXMTR_WARNINGS})
+add_test(NAME tst_web COMMAND tst_web ${STYXMTR_TEST_ARGS})
+
 # The UI without a screen: offscreen and software rendering.
 add_executable(tst_app
     tests/tst_app/tst_app.h tests/tst_app/main.cpp
@@ -889,7 +910,7 @@ add_executable(tst_app
     tests/tst_app/recorder.cpp tests/tst_app/hamdrm.cpp tests/tst_app/alt_modem.cpp
     tests/tst_app/tci.cpp tests/tst_app/rig_mirror.cpp tests/tst_app/reporter.cpp tests/tst_app/cw_reader.cpp
     tests/tst_app/radio_selector.cpp)
-target_link_libraries(tst_app PRIVATE styxmtr_ui styxmtr_uiplugin Qt6::Test)
+target_link_libraries(tst_app PRIVATE styxmtr_ui styxmtr_uiplugin Qt6::Test Qt6::WebSockets)
 target_compile_definitions(tst_app PRIVATE STYXMTR_SERVICE_EXE="$<TARGET_FILE:styxmtr-service>"
     STYXMTR_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
 add_dependencies(tst_app styxmtr-service)

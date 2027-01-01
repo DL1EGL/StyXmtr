@@ -91,6 +91,8 @@ public:
     virtual bool transmitting() = 0;
     virtual void releasePtt() = 0;
     virtual void close() = 0;
+    // Empty while it can be used; otherwise why the device broke off by itself.
+    virtual std::string gone() { return {}; }
 };
 
 // The rig for LogRunner's configuration (Config.to_dict() of plutotrx).

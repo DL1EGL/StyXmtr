@@ -106,7 +106,7 @@ class Radio : public QObject {
     Q_PROPERTY(double frequencyHz READ frequencyHz NOTIFY stateChanged)
     Q_PROPERTY(double txFrequencyHz READ txFrequencyHz NOTIFY stateChanged)
     Q_PROPERTY(QString mode READ mode NOTIFY stateChanged)
-    Q_PROPERTY(QStringList modes READ modes CONSTANT)
+    Q_PROPERTY(QStringList modes READ modes NOTIFY targetChanged)
     Q_PROPERTY(double tuningLowHz READ tuningLowHz NOTIFY stateChanged)
     Q_PROPERTY(double tuningHighHz READ tuningHighHz NOTIFY stateChanged)
     Q_PROPERTY(int stepHz READ stepHz WRITE setStepHz NOTIFY stepHzChanged)
@@ -370,6 +370,7 @@ public:
     double txFrequencyHz() const { return txFrequencyHz_; }
     QString mode() const { return mode_; }
     QStringList modes() const;
+    bool webRadio() const; // a receiver on the Internet is in use
     double tuningLowHz() const { return tuningLowHz_; }
     double tuningHighHz() const { return tuningHighHz_; }
     int stepHz() const { return stepHz_; }

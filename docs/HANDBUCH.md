@@ -325,8 +325,8 @@ Zu jedem Radio gehören:
 
 * **Bezeichnung**: ein Name Ihrer Wahl. Bleibt das Feld leer, nimmt StyXmtr
   Modell und Adresse.
-* **Modell**: ADALM-Pluto, Pluto Plus, LibreSDR, RTL-SDR oder Airspy HF+
-  Discovery (siehe unten).
+* **Modell**: ADALM-Pluto, Pluto Plus, LibreSDR, RTL-SDR, Airspy HF+
+  Discovery oder Web-SDR (siehe unten).
 * **Art**: Transmitter oder Empfänger. Mit einem Empfänger sendet StyXmtr nie,
   auch wenn das Gerät es könnte. Dann verschwindet alles, was nur zum Senden
   gehört: die Gruppe Senden, die TX-Instrumente, Split und XIT, die Bereiche
@@ -483,6 +483,47 @@ Das ist anders als beim Pluto:
   Bake** ein.
 
 Ziehen Sie auch seine Antenne ab, wenn Sie in der Nähe senden.
+
+#### Ein Web-SDR als Empfänger
+
+Ohne eigene Antenne hören Sie mit einem Empfänger im Internet. Legen Sie mit
+**Neu** ein Radio an und wählen Sie das Modell **Web-SDR**. Unter **Adresse**
+genügt, was im Browser steht, zum Beispiel `sdr.example.org:8073`. Verlangt der
+Betreiber ein Kennwort, tragen Sie es darunter ein, sonst bleibt das Feld leer.
+
+StyXmtr spricht mit drei Programmen und erkennt selbst, welches antwortet:
+
+* **KiwiSDR** empfängt von 10 kHz bis 30 MHz. Er hat nur wenige Plätze, und
+  manche davon haben keinen Wasserfall. Das meldet StyXmtr dann. Viele Betreiber
+  begrenzen die Hörzeit. Trennen Sie bitte, wenn Sie fertig sind.
+* **OpenWebRX** zeigt immer einen Ausschnitt, und zwar allen Hörern denselben.
+  Liegt Ihre Frequenz außerhalb, sucht StyXmtr den passenden Ausschnitt und
+  schaltet um, **auch für alle anderen**. Schaltet jemand anderes um, folgt Ihre
+  Anzeige.
+* **UberSDR** empfängt von 10 kHz bis 30 MHz, manche auch bis 60 MHz. Jeder
+  Hörer stimmt für sich ab. Die Betreiber begrenzen oft die Hörzeit am Tag.
+  Einige lassen nur Browser oder freigegebene Programme zu, oder sie verlangen
+  eine Prüfung im Browser. Dann sagt StyXmtr das und verbindet nicht.
+
+Die WebSDR-Software von PA3FWM geht nicht. StyXmtr sagt es beim Verbinden.
+
+Das ist anders als beim Pluto:
+
+* Ton und Spektrum kommen fertig aus dem Internet. Deshalb fehlen RADE, die
+  Memory-Receiver, IQ Record und alles, was die Bake auswertet. StyXmtr blendet
+  die Tasten und Einstellungen dafür aus. Was Sie dort gespeichert haben, bleibt
+  und ist am nächsten Radio wieder da. Auch Auto-VFO, Auto-RIT, AGC, Auto notch
+  und die Temperaturen sind ausgeblendet. WFM geht nur mit OpenWebRX. Filter, NR
+  und Squelch arbeiten wie gewohnt.
+* Was er empfängt, sagt der Web-SDR beim Verbinden. Eine andere Frequenz lehnt
+  StyXmtr ab und nennt die Bereiche.
+* KiwiSDR und UberSDR melden ihren Pegel in dBm. OpenWebRX ist nicht geeicht,
+  dort ist das S-Meter nur ein Anhalt.
+* Bricht die Verbindung ab, verbindet StyXmtr nicht von selbst neu.
+* Der StyXmtr-Reporter meldet nichts, und die Freigabe als StyXmtr-Bridge ruht.
+
+Beim Betreiber meldet sich StyXmtr nur mit seinem Programmnamen. Ihr Rufzeichen
+schickt es nicht mit.
 
 ### 3.2 Die Konfiguration
 

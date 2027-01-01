@@ -1,5 +1,6 @@
 #include "app/radio_profiles.h"
 
+#include <QRegularExpression>
 #include <QSettings>
 #include <QVariant>
 
@@ -23,8 +24,8 @@ const QString kMode = QStringLiteral("radio/mode");
 const QString kBeaconPin = QStringLiteral("radio/beacon_pin"); // by hand, the error of this one receiver
 const QString kUsbUri = QStringLiteral("ip:192.168.2.1"); // the Pluto as a network device on USB
 
-// The receivers on USB: model, reach at the device and the highest sample rate offered.
-struct UsbReceiver {
+// The models that only receive: model, reach at the device and the highest sample rate offered.
+struct ReceiverOnly {
     RadioProfiles::Device device;
     QString model;
     QString name; // in messages
@@ -38,22 +39,26 @@ struct UsbReceiver {
 // RTL-SDR: the reach of the R820T2 and R828D; at 3.072 MS/s one lost a quarter of the
 // samples (29 Dec 2026). Airspy: nothing between 31 and 60 MHz (core/bands.cpp), and
 // 768 kS/s is all it has that StyXmtr can use.
-const UsbReceiver kUsbReceivers[] = {
+const ReceiverOnly kReceivers[] = {
     {RadioProfiles::Device::RtlSdr, QStringLiteral("RTL-SDR"), QStringLiteral("RTL-SDR"), QStringLiteral("rtl:"),
      QStringLiteral("stick"), 24.0, 1766.0, 2'304'000.0, true},
     {RadioProfiles::Device::AirspyHf, QStringLiteral("Airspy HF+ Discovery"), QStringLiteral("Airspy HF+"),
-     QStringLiteral("airspyhf:"), QStringLiteral("airspyhf"), 0.0005, 260.0, 768'000.0, false}};
+     QStringLiteral("airspyhf:"), QStringLiteral("airspyhf"), 0.0005, 260.0, 768'000.0, false},
+    // What it can tune in, the receiver says when it is connected.
+    {RadioProfiles::Device::Web, QStringLiteral("Web-SDR"), QStringLiteral("Web-SDR"), QStringLiteral("web:"),
+     QStringLiteral("web"), 0.01, 12'000.0, std::numeric_limits<double>::infinity(), false}};
 
-const UsbReceiver* usbReceiver(RadioProfiles::Device device) {
-    const auto it = std::find_if(std::begin(kUsbReceivers), std::end(kUsbReceivers),
-                                 [&](const UsbReceiver& one) { return one.device == device; });
-    return it != std::end(kUsbReceivers) ? &*it : nullptr;
+const ReceiverOnly* receiverOnly(RadioProfiles::Device device) {
+    const auto it = std::find_if(std::begin(kReceivers), std::end(kReceivers),
+                                 [&](const ReceiverOnly& one) { return one.device == device; });
+    return it != std::end(kReceivers) ? &*it : nullptr;
 }
 
 const std::pair<RadioProfile::Link, const char*> kLinks[] = {{RadioProfile::Link::Synth, "synth"},
                                                              {RadioProfile::Link::Usb, "usb"},
                                                              {RadioProfile::Link::Ethernet, "ethernet"},
-                                                             {RadioProfile::Link::Bridge, "bridge"}};
+                                                             {RadioProfile::Link::Bridge, "bridge"},
+                                                             {RadioProfile::Link::Web, "web"}};
 
 QString base(const QString& id) {
     return QStringLiteral("radios/%1/").arg(id);
@@ -87,12 +92,13 @@ RadioProfile::Link linkFromKey(const QString& wanted) {
 
 const QStringList& RadioProfiles::models() {
     static const QStringList list = {QStringLiteral("ADALM-Pluto"), QStringLiteral("Pluto Plus"),
-                                     QStringLiteral("LibreSDR"), kUsbReceivers[0].model, kUsbReceivers[1].model};
+                                     QStringLiteral("LibreSDR"),    kReceivers[0].model,
+                                     kReceivers[1].model,           kReceivers[2].model};
     return list;
 }
 
 RadioProfiles::Device RadioProfiles::deviceOf(const QString& model) {
-    for (const UsbReceiver& one : kUsbReceivers) {
+    for (const ReceiverOnly& one : kReceivers) {
         if (model == one.model) {
             return one.device;
         }
@@ -101,7 +107,7 @@ RadioProfiles::Device RadioProfiles::deviceOf(const QString& model) {
 }
 
 RadioProfiles::Device RadioProfiles::deviceAt(const QString& address) {
-    for (const UsbReceiver& one : kUsbReceivers) {
+    for (const ReceiverOnly& one : kReceivers) {
         if (address.trimmed().startsWith(one.prefix, Qt::CaseInsensitive)) {
             return one.device;
         }
@@ -110,22 +116,22 @@ RadioProfiles::Device RadioProfiles::deviceAt(const QString& address) {
 }
 
 QString RadioProfiles::deviceName(Device device) {
-    const UsbReceiver* one = usbReceiver(device);
+    const ReceiverOnly* one = receiverOnly(device);
     return one != nullptr ? one->name : QStringLiteral("Pluto");
 }
 
 QString RadioProfiles::addressPrefix(Device device) {
-    const UsbReceiver* one = usbReceiver(device);
+    const ReceiverOnly* one = receiverOnly(device);
     return one != nullptr ? one->prefix : QString();
 }
 
 bool RadioProfiles::bridgePossible(const QString& model) {
-    const UsbReceiver* one = usbReceiver(deviceOf(model));
+    const ReceiverOnly* one = receiverOnly(deviceOf(model));
     return one == nullptr || one->atBridge;
 }
 
 double RadioProfiles::maxRateHz(const QString& model) {
-    const UsbReceiver* one = usbReceiver(deviceOf(model));
+    const ReceiverOnly* one = receiverOnly(deviceOf(model));
     return one != nullptr ? one->maxRateHz : std::numeric_limits<double>::infinity();
 }
 
@@ -134,12 +140,12 @@ bool RadioProfiles::hasMioPtt(const QString& model) {
 }
 
 double RadioProfiles::lowestMhz(const QString& model) {
-    const UsbReceiver* one = usbReceiver(deviceOf(model));
+    const ReceiverOnly* one = receiverOnly(deviceOf(model));
     return one != nullptr ? one->lowMhz : kLowMhz;
 }
 
 double RadioProfiles::highestMhz(const QString& model) {
-    const UsbReceiver* one = usbReceiver(deviceOf(model));
+    const ReceiverOnly* one = receiverOnly(deviceOf(model));
     return one != nullptr ? one->highMhz : kHighMhz;
 }
 
@@ -199,6 +205,12 @@ void RadioProfiles::load(QSettings& settings) {
         radio.pttOutput = read("ptt_output").toString();
         if (!models().contains(radio.model)) {
             radio.model = models().first();
+        }
+        if (isWeb(radio.model)) {
+            radio.receiver = true;
+            radio.link = RadioProfile::Link::Web;
+        } else if (radio.link == RadioProfile::Link::Web) {
+            radio.link = RadioProfile::Link::Usb;
         }
         if (isUsbReceiver(radio.model)) {
             radio.receiver = true;
@@ -273,6 +285,9 @@ QString RadioProfiles::suggestedName(const RadioProfile& radio, const QString& a
     QString plain = address.trimmed();
     if (plain.startsWith(QLatin1String("ip:"), Qt::CaseInsensitive)) {
         plain = plain.mid(3);
+    } else if (radio.link == RadioProfile::Link::Web) {
+        plain.remove(
+            QRegularExpression(QStringLiteral("^web:(https?://)?"), QRegularExpression::CaseInsensitiveOption));
     }
     return (radio.model + QLatin1Char(' ') + plain).trimmed();
 }
@@ -387,8 +402,9 @@ QString RadioProfiles::add(QSettings& settings) {
 
 // What a radio nobody has set up yet begins with; prefix is where its values live.
 void RadioProfiles::startValues(QSettings& settings, const QString& prefix, Device device) {
-    settings.setValue(prefix + kLocalUri,
-                      device == Device::Pluto ? kUsbUri : addressPrefix(device) + QLatin1Char('0')); // the first one
+    settings.setValue(prefix + kLocalUri, device == Device::Pluto ? kUsbUri
+                                          : device == Device::Web ? QString() // there is no first one
+                                                                  : addressPrefix(device) + QLatin1Char('0'));
     settings.setValue(prefix + QStringLiteral("tx/power_max_dbm"), kNewPowerMaxDbm);
     settings.setValue(prefix + QStringLiteral("tx/buffer_ms"), 300.0);
     settings.setValue(prefix + QStringLiteral("rig/sample_rate_hz"), 768'000.0);
@@ -405,14 +421,17 @@ void RadioProfiles::setModel(QSettings& settings, const QString& model) {
     if (now != before) {
         if (now != Device::Pluto) {
             radio.receiver = true; // and it stays one, should the model change back
-            if (radio.link != RadioProfile::Link::Bridge || !bridgePossible(model)) {
-                radio.link = RadioProfile::Link::Usb;
-            }
+        }
+        if (now == Device::Web) {
+            radio.link = RadioProfile::Link::Web;
+        } else if (before == Device::Web ||
+                   (now != Device::Pluto && (radio.link != RadioProfile::Link::Bridge || !bridgePossible(model)))) {
+            radio.link = RadioProfile::Link::Usb;
         }
         radio.lowMhz = lowestMhz(model);
         radio.highMhz = highestMhz(model);
         const auto keptFor = [&](Device device) {
-            const UsbReceiver* one = usbReceiver(device);
+            const ReceiverOnly* one = receiverOnly(device);
             return radio.id + QLatin1Char('/') + (one != nullptr ? one->key : QStringLiteral("pluto"));
         };
         const QVariant bridge = settings.value(kRemoteAddress);

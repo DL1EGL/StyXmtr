@@ -149,7 +149,7 @@ void Radio::collectDiagnostics() {
     // Without a connection, query the remembered address of the Pluto on this PC;
     // with the service on the network, the Pluto hangs off another computer.
     std::string probe;
-    if (!connected_ && remoteAddress_.isEmpty()) {
+    if (!connected_ && remoteAddress_.isEmpty() && !webRadio()) {
         probe = device::IioBackend::normalizeUri(savedLocalUri().toStdString());
     }
     std::string libiioDir;
@@ -166,6 +166,8 @@ void Radio::collectDiagnostics() {
             : busyHere && kind == RadioProfiles::Device::AirspyHf
                 ? QStringLiteral("libairspyhf: %1\nMit dem Airspy HF+ verbunden: keine Probe.\n")
                       .arg(QString::fromStdString(device::AirspyHfBackend::libraryText()))
+            : kind == RadioProfiles::Device::Web
+                ? QStringLiteral("Web-SDR, kein eigenes Gerät: keine Probe.\n")
             : busyHere ? QStringLiteral("libiio: %1\nDirekt mit dem Pluto verbunden: keine Suche, keine Probe.\n")
                            .arg(QString::fromStdString(device::IioBackend::libraryVersion(libiioDir)))
                      : diagnostics::deviceText(probe, libiioDir);

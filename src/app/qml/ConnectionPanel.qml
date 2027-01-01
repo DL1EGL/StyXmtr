@@ -20,6 +20,7 @@ ColumnLayout {
     readonly property bool simulated: current.link === "synth"
     readonly property bool bridge: current.link === "bridge"
     readonly property bool usbReceiver: !!current.usb_receiver // RTL-SDR, Airspy: always a receiver
+    readonly property bool web: !!current.web // a receiver on the Internet: always a receiver
     // The device is described while it is closed.
     readonly property bool editable: !radio.connected && !radio.busy && !radio.pttChecking
     // Another radio is in use now: the controls of the page show other values.
@@ -115,7 +116,9 @@ ColumnLayout {
         objectName: "radioDetails"
         visible: !panel.simulated
         leftWidth: panel.columnWidth
-        hint: panel.current.prefix === "airspyhf:"
+        hint: panel.web
+              ? qsTr("Ein Empfänger im Internet. StyXmtr spricht mit KiwiSDR, OpenWebRX und UberSDR und erkennt selbst, welcher es ist. Als Adresse genügt, was im Browser steht, zum Beispiel sdr.example.org:8073. Was er empfängt, sagt er beim Verbinden. Ton und Spektrum kommen fertig aus dem Internet, deshalb fehlen RADE, Memory-Receiver, IQ Record und die Bakenfunktionen. Bei OpenWebRX hören alle denselben Ausschnitt: Liegt Ihre Frequenz außerhalb, schaltet StyXmtr ihn für alle um. Viele Empfänger haben nur wenige Plätze, bitte nach dem Hören trennen.")
+              : panel.current.prefix === "airspyhf:"
               ? qsTr("Ein Airspy HF+ Discovery empfängt nur. Adresse: airspyhf:0 ist der erste, oder airspyhf: mit der Seriennummer. Er reicht von 0,5 kHz bis 31 MHz und von 60 bis 260 MHz, dazwischen empfängt er nichts. Der Bereich gilt am Gerät, also hinter dem Konverter. StyXmtr braucht libairspyhf. Windows: airspyhf.dll mit den DLLs daneben in den Ordner StyXmtr/AIRSPY im Benutzerordner. Raspberry Pi: Paket libairspyhf1. Mac: brew install airspyhf. Antenne beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
               : panel.usbReceiver && panel.bridge
               ? qsTr("Adresse und Schlüssel der StyXmtr-Bridge, an deren Rechner der RTL-SDR-Stick steckt. Unter „Gerät“ steht der Stick: rtl:0 ist der erste, rtl:1 der zweite, oder rtl: mit der Seriennummer. Er empfängt nur. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. Die Bridge braucht librtlsdr (Raspberry Pi: Paket librtlsdr0, neuer librtlsdr2). Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
@@ -152,13 +155,14 @@ ColumnLayout {
             ComboBox {
                 objectName: "radioKind"
                 Layout.preferredWidth: panel.fieldWidth
-                enabled: panel.editable && !panel.usbReceiver
+                enabled: panel.editable && !panel.usbReceiver && !panel.web
                 model: [qsTr("Transmitter"), qsTr("Empfänger")]
                 currentIndex: panel.current.receiver ? 1 : 0
                 onActivated: index => panel.radio.updateRadio({ receiver: index === 1 })
             }
-            Caption { text: qsTr("Frequenzbereich") }
+            Caption { visible: !panel.web; text: qsTr("Frequenzbereich") }
             RowLayout {
+                visible: !panel.web // the receiver says it
                 Layout.preferredWidth: panel.fieldWidth
                 spacing: 6
                 enabled: panel.editable
@@ -189,9 +193,9 @@ ColumnLayout {
                 objectName: "radioLink"
                 Layout.preferredWidth: panel.fieldWidth
                 // A receiver on USB has no network socket of its own.
-                enabled: panel.editable && (!panel.usbReceiver || !!panel.current.bridge_possible)
-                readonly property var keys: panel.usbReceiver ? ["usb", "bridge"] : ["usb", "ethernet", "bridge"]
-                model: panel.usbReceiver ? ["USB", "StyXmtr-Bridge"] : ["USB", "Ethernet", "StyXmtr-Bridge"]
+                enabled: panel.editable && !panel.web && (!panel.usbReceiver || !!panel.current.bridge_possible)
+                readonly property var keys: panel.web ? ["web"] : panel.usbReceiver ? ["usb", "bridge"] : ["usb", "ethernet", "bridge"]
+                model: panel.web ? ["Internet"] : panel.usbReceiver ? ["USB", "StyXmtr-Bridge"] : ["USB", "Ethernet", "StyXmtr-Bridge"]
                 currentIndex: Math.max(0, keys.indexOf(panel.current.link))
                 onActivated: index => {
                     panel.commit()
@@ -203,18 +207,18 @@ ColumnLayout {
                 id: address
                 objectName: "address"
                 enabled: panel.editable
-                placeholderText: panel.bridge ? qsTr("plutopi.local oder 192.168.1.50:52100") : panel.usbReceiver ? panel.current.prefix + "0" : "ip:192.168.2.1"
+                placeholderText: panel.bridge ? qsTr("plutopi.local oder 192.168.1.50:52100") : panel.web ? "sdr.example.org:8073" : panel.usbReceiver ? panel.current.prefix + "0" : "ip:192.168.2.1"
                 stored: panel.current.address
                 apply: value => panel.radio.updateRadio({ address: value })
             }
-            Caption { text: qsTr("Schlüssel"); visible: panel.bridge }
+            Caption { text: panel.web ? qsTr("Kennwort") : qsTr("Schlüssel"); visible: panel.bridge || panel.web }
             Entry {
                 id: token
                 objectName: "token"
-                visible: panel.bridge
+                visible: panel.bridge || panel.web
                 enabled: panel.editable
                 echoMode: TextInput.Password
-                placeholderText: qsTr("aus PlutoService/schluessel.txt auf dem Pi")
+                placeholderText: panel.web ? qsTr("meist leer") : qsTr("aus PlutoService/schluessel.txt auf dem Pi")
                 stored: panel.current.token
                 apply: value => panel.radio.updateRadio({ token: value })
             }
@@ -324,7 +328,7 @@ ColumnLayout {
             elide: Text.ElideRight
             color: panel.radio.connected ? Theme.good : Theme.dim
             font.pixelSize: 12
-            text: panel.radio.uri + "  ·  " + (panel.radio.connected ? qsTr("offen") : panel.radio.busy ? qsTr("öffnet") : qsTr("zu"))
+            text: (panel.web ? panel.current.address : panel.radio.uri) + "  ·  " + (panel.radio.connected ? qsTr("offen") : panel.radio.busy ? qsTr("öffnet") : qsTr("zu"))
         }
     }
 }

@@ -46,6 +46,8 @@ public:
     // Transmit audio across (16 bit, mono, little endian); on the network without acknowledgement.
     virtual void writeTx(const std::string& pcm, int rateHz) = 0;
     virtual void close() = 0;
+    // Empty while the connection is up; otherwise why it no longer is.
+    virtual std::string gone() const { return {}; }
 };
 
 // The core in the own process. Transmitting only with `allowTx` (--allow-tx);
@@ -64,6 +66,7 @@ public:
     std::string readAudio(double timeoutS) override;
     void writeTx(const std::string& pcm, int rateHz) override;
     void close() override;
+    std::string gone() const override { return rig_->gone(); }
 
 private:
     std::shared_ptr<rig::Rig> rig_;
@@ -109,8 +112,7 @@ public:
     // What the service reported on `hello`.
     std::string serviceVersion() const;
     std::int64_t servicePid() const;
-    // Empty while the connection is up; otherwise why it no longer is.
-    std::string gone() const;
+    std::string gone() const override;
     // The files of the multimedia beacon on the service (op files / file).
     wire::Value listFiles();
     std::string readFile(const std::string& name, std::int64_t offset, std::int64_t size);

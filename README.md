@@ -89,6 +89,7 @@ StyXmtr builds and runs without them, and the tests skip what is missing. All of
 - **libiio** 0.25/0.26 talks to the Pluto. Install it from your system (on Debian `apt install libiio0`) or name its folder in the environment variable `PLUTOTRX_LIBIIO_DIR`. Without it the program starts anyway, only the real Pluto is unavailable.
 - **libairspyhf** talks to an Airspy HF+ Discovery (receive only, address `airspyhf:0`). On Debian `apt install libairspyhf1`, on the Mac `brew install airspyhf`; on Windows put `airspyhf.dll` with `libusb-1.0.dll` and `pthreadVC2.dll` into `~/StyXmtr/AIRSPY` or name the folder with `STYXMTR_AIRSPYHF_DIR`. It is loaded at run time and not shipped.
 - **librtlsdr** talks to an RTL-SDR stick (receive only, address `rtl:0`). On Debian `apt install librtlsdr2`, on the Mac `brew install librtlsdr`; on Windows put `rtlsdr.dll` and `libusb-1.0.dll` into `~/StyXmtr/RTL` or next to the program, or name the folder in `STYXMTR_RTLSDR_DIR`.
+- A **Web-SDR** (KiwiSDR, OpenWebRX or UberSDR on the Internet, receive only) needs no library.
 - **RADE** for RADE V1/V2: `rade_speech`, a thin wrapper around FreeDV's rade_c and parts of Opus. `bash native/rade/build.sh` fetches both at pinned versions and builds the library into `build/rade/` (needs git, CMake and autotools; on Windows the MSYS2 MINGW64 shell). A build folder configured after that finds it there by itself; for an existing build folder pass `-DSTYXMTR_RADE_DEV_DIR=<repository>/build/rade`, or put the library next to the program.
 - **ONNX Runtime** 1.32 for the translation of the transcription. The C API headers are in `third_party/onnxruntime`.
 - **LAME** (`libmp3lame`) for MP3 recordings.
@@ -175,6 +176,7 @@ The style is in `.clang-format`. `python tools/format.py` formats `src`, `tests`
 - `third_party/rtmidi` (RtMidi) and `third_party/hidapi` (hidapi 0.16.0), each with its license file.
 - `third_party/onnxruntime`: the C API headers of ONNX Runtime 1.32.0.
 - `third_party/openjpeg`: JPEG 2000 for the pictures of digital SSTV, BSD license (its `README.md`).
+- `third_party/zstd`: the decoder of Zstandard for the audio of an UberSDR, BSD license (its `README.md`).
 - `third_party/onair_hamdrm`: the HamDRM receiver and transmitter of OnAir SDR, GPL-3.0-or-later with an attribution that must stay on the page "Über" (its `README.md`). Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
 
 The full list for the packages is in `packaging/THIRD-PARTY-NOTICES.txt`.

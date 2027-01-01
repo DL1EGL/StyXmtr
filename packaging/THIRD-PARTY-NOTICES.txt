@@ -112,6 +112,11 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Lizenz: BSD 2-Clause – Wortlaut in licenses/openjpeg-LICENSE.txt
     https://github.com/uclouvain/openjpeg
 
+    Zstandard 1.5.7 (nur der Dekompressor, Ton eines UberSDR)
+    Copyright © Meta Platforms, Inc. and affiliates
+    Lizenz: BSD 3-Clause – Wortlaut in licenses/zstd-LICENSE.txt
+    https://github.com/facebook/zstd
+
     libaom 3.15.3 (AV1, Bilder des ALT-Modems)
     Copyright © 2016 Alliance for Open Media
     Lizenz: BSD 2-Clause – Wortlaut in licenses/libaom-LICENSE.txt,

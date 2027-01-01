@@ -173,6 +173,17 @@ ApplicationWindow {
     readonly property bool receiveOnly: radio.receiveOnly
     readonly property var transmitTiles: ["rxmute", "micmute", "micnr", "eq", "ptt", "vox", "peep", "cwid", "split", "xit"]
     readonly property var transmitPanels: ["audioPanel", "txPanel", "voiceKeyer"]
+    // A Web-SDR delivers finished audio instead of I/Q: RADE, the memory receivers, IQ
+    // Record and everything about the beacon are hidden in the same way (requested by the
+    // author, 1 Jan 2027). Of the area Tune a receiver only keeps QTOC-Decode, which
+    // needs I/Q too.
+    readonly property var iqTiles: ["iqrecord", "qtoc", "notch", "agc", "autovfo", "autorit"]
+    // Auto-VFO, Auto-RIT, AGC, Auto notch and the temperatures have nothing to act on
+    // there either (requested by the author, 1 Jan 2027).
+    readonly property var iqPanels: ["tune"]
+    function panelHidden(key) {
+        return receiveOnly && transmitPanels.includes(key) || web && iqPanels.includes(key)
+    }
     // What the large frequency display shows: "VFO A" or "VFO B" before the digits,
     // in split "RX" after them. The VFO shown is the active one, which receives; the
     // other transmits (PlutoRig::txFrequencyHz). While on air in split the display
@@ -202,6 +213,7 @@ ApplicationWindow {
     // The warning when the sample rate does not arrive completely (tx: the
     // transmit stream). At the smallest rate a smaller one does not exist: then the
     // computer or the link does not keep up, and the load says which.
+    readonly property bool web: !!radio.activeRadio.web // a receiver on the Internet
     readonly property bool usbReceiver: !!radio.activeRadio.usb_receiver // RTL-SDR or Airspy instead of a Pluto
     readonly property string deviceName: radio.activeRadio.device_name || "Pluto"
     function linkText(link, tx) {
@@ -889,7 +901,7 @@ ApplicationWindow {
         { key: "altPanel", label: "ALT-Modem", button: "ALT-Modem", comp: altComp },
         // Stays here rather than in area 1.
         { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
-    ].filter(i => (!i.tab || tabAvailable(i.tab)) && !(receiveOnly && transmitPanels.includes(i.key))))
+    ].filter(i => (!i.tab || tabAvailable(i.tab)) && !panelHidden(i.key)))
     Component { id: detailComp; DetailView { radio: window.radio } }
     Component { id: sMeterComp; SMeterPlot { radio: window.radio } }
     Component { id: audioComp; AudioPanel { tx: window.radio.transmit; dataMode: window.radio.dataAudio } }
@@ -981,7 +993,7 @@ ApplicationWindow {
             Layout.fillWidth: true
         }
     }
-    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly; receiverName: window.usbReceiver ? window.deviceName : "" } }
+    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.web ? null : window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly; receiverName: window.usbReceiver || window.web ? window.deviceName : "" } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
     Component { id: cwComp; CwPanel { reader: window.radio.cwReader } }
     Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; receiveOnly: window.receiveOnly; simplex: window.radio.hearsNoOwnSignal; pictureWindow: hamdrmWindow } }
@@ -1063,7 +1075,7 @@ ApplicationWindow {
         { key: "hamdrmPanel", button: "HamDRM" },
         { key: "altPanel", button: "ALT-Modem" },
         { key: "sMeter", button: "S-Plot" }
-    ].filter(i => !(receiveOnly && transmitPanels.includes(i.key)))
+    ].filter(i => !panelHidden(i.key))
         .concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
         .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
     readonly property var panelRow1Keys: ["beacon", "beaconPanel", "detail", "mmbeacon", "mmPanel", "sMeter"]
@@ -1351,12 +1363,13 @@ ApplicationWindow {
         // Memory receivers only, not the memory buttons M1 … Mx: those merely hand their
         // value to the active VFO and have no state (requested by the author, 22 Dec 2026).
         const memories = []
-        const shown = items => receiveOnly ? items.filter(item => !transmitTiles.includes(item.key)) : items
+        const shown = items => items.filter(item => !(receiveOnly && transmitTiles.includes(item.key))
+                                                    && !(web && iqTiles.includes(item.key)))
         // A memory receiver counts as on only while switched on, filled or not does
         // not matter; holding its audio („Ton dieses Empfängers halten“) shows it in
         // `good` (requested by the author, 21 Dec 2026). Only as many as set under
         // Darstellung > Memory-Receiver (shownCount), not all eight.
-        for (let i = 0; i < Math.min(receivers.length, memoryRxColumn.shownCount); ++i) {
+        for (let i = 0; !web && i < Math.min(receivers.length, memoryRxColumn.shownCount); ++i) {
             const running = !!receivers[i] && !!receivers[i].on
             const held = running && memoryRxColumn.held === i
             memories.push({ key: "mr" + (i + 1), text: "MR" + (i + 1), state: held ? "good" : on(running),
@@ -1741,6 +1754,7 @@ ApplicationWindow {
                 Button {
                     id: autoNotchButton
                     objectName: "autoNotchButton"
+                    visible: !window.web
                     readonly property bool on: !!window.rxValue("auto_notch", false)
                     Layout.row: 1
                     Layout.column: 0
@@ -1756,6 +1770,7 @@ ApplicationWindow {
                 }
                 ComboBox {
                     objectName: "agcChoice"
+                    visible: !window.web
                     // Release the focus after choosing, so that the arrow keys tune again
                     // (same as CtlChoice).
                     popup.onClosed: focus = false
@@ -2289,6 +2304,8 @@ ApplicationWindow {
     function groupComponent(key) {
         if (receiveOnly && (key === "transmit" || key === "instrumentsTx"))
             return null
+        if (web && (key.startsWith("memoryRx") || key === "instrumentsStatus"))
+            return null
         if (key.startsWith("instruments"))
             return instrumentsGroup
         if (/^memoryRx[1-8]$/.test(key))
@@ -2319,7 +2336,8 @@ ApplicationWindow {
         MemoryRxColumn {
             id: memoryRxColumn
             radio: window.radio
-            shown: window.memoryRxSide === "left" ? leftColumn.visible
+            shown: window.web ? false
+                 : window.memoryRxSide === "left" ? leftColumn.visible
                  : window.memoryRxSide === "right" ? uiState.sidebar : false
             onShowWanted: {
                 if (window.memoryRxSide === "left")
@@ -3320,7 +3338,7 @@ ApplicationWindow {
                     objectName: "tuneSection"
                     Layout.fillWidth: true
                     title: qsTr("Tune")
-                    visible: !window.layout2 && open
+                    visible: !window.layout2 && open && !window.web
                     showHeader: false
                     showTitle: true
                     open: uiState.tune
@@ -3413,9 +3431,9 @@ ApplicationWindow {
                     RecordingPanel {
                         Layout.fillWidth: true
                         recorder: window.radio.recorder
-                        iqRecorder: window.radio.iqRecorder
+                        iqRecorder: window.web ? null : window.radio.iqRecorder
                         receiveOnly: window.receiveOnly
-                        receiverName: window.usbReceiver ? window.deviceName : ""
+                        receiverName: window.usbReceiver || window.web ? window.deviceName : ""
                         tx: window.radio.transmit
                     }
                 }
@@ -3756,7 +3774,7 @@ ApplicationWindow {
                             font.pixelSize: 12
                             implicitHeight: 22
                             text: (window.radio.remoteAddress !== "" ? qsTr("Netz") + " " : "")
-                                  + window.radio.uri
+                                  + (window.web ? window.radio.activeRadio.address : window.radio.uri)
                                   + "  ·  " + (window.radio.connected ? qsTr("offen") : window.radio.busy ? qsTr("öffnet") : qsTr("zu"))
                                   + (window.radio.serviceVersion !== "" ? "  ·  " + qsTr("Dienst %1").arg(window.radio.serviceVersion) : "")
                             // The connection is set in Settings > Radio.
@@ -3821,6 +3839,7 @@ ApplicationWindow {
                         }
                         Label {
                             objectName: "beaconText"
+                            visible: !window.web
                             color: window.radio.beacon.locked && window.radio.beacon.correction !== false ? Theme.good : window.dim
                             font.pixelSize: 12
                             text: window.beaconText(window.radio.beacon)

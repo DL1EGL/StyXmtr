@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "app/web_receiver.h"
 #include "base/log.h"
 #include "core/relay_channels.h"
 
@@ -16,6 +17,12 @@ using Link = RadioProfile::Link;
 
 namespace {
 const std::string kLog = "plutotrx.app";
+
+// The address of a Web-SDR as in the browser, without the prefix it is stored with.
+QString webAddress(const QString& address) {
+    const QString prefix = RadioProfiles::addressPrefix(RadioProfiles::Device::Web);
+    return address.startsWith(prefix, Qt::CaseInsensitive) ? address.mid(prefix.size()) : address;
+}
 } // namespace
 
 QVariantList Radio::radios() const {
@@ -33,13 +40,17 @@ QVariantList Radio::radios() const {
 QVariantMap Radio::activeRadio() const {
     const RadioProfile& radio = profiles_.active();
     const QSettings settings;
+    const bool isWeb = RadioProfiles::isWeb(radio.model);
+    const QString prefix = RadioProfiles::addressPrefix(RadioProfiles::deviceOf(radio.model));
+    const QString stored = profiles_.addressOf(radio, settings);
+    const QString address = isWeb ? webAddress(stored) : stored;
     return {{QStringLiteral("id"), radio.id},
             {QStringLiteral("name"), radio.name},
             {QStringLiteral("suggested"), RadioProfiles::suggestedName(radio, profiles_.addressOf(radio, settings))},
             {QStringLiteral("model"), radio.model},
             {QStringLiteral("receiver"), radio.receiver},
             {QStringLiteral("link"), linkKey(radio.link)},
-            {QStringLiteral("address"), profiles_.addressOf(radio, settings)},
+            {QStringLiteral("address"), address},
             {QStringLiteral("token"), savedToken()},
             {QStringLiteral("device"), savedLocalUri()},
             {QStringLiteral("low_mhz"), radio.lowMhz},
@@ -47,7 +58,8 @@ QVariantMap Radio::activeRadio() const {
             {QStringLiteral("usb_receiver"), RadioProfiles::isUsbReceiver(radio.model)},
             {QStringLiteral("bridge_possible"), RadioProfiles::bridgePossible(radio.model)},
             {QStringLiteral("device_name"), RadioProfiles::deviceName(RadioProfiles::deviceOf(radio.model))},
-            {QStringLiteral("prefix"), RadioProfiles::addressPrefix(RadioProfiles::deviceOf(radio.model))},
+            {QStringLiteral("web"), isWeb},
+            {QStringLiteral("prefix"), prefix},
             {QStringLiteral("lowest_mhz"), RadioProfiles::lowestMhz(radio.model)},
             {QStringLiteral("simplex"), radio.simplex},
             {QStringLiteral("ptt_output"), pttOutput()},
@@ -175,7 +187,7 @@ void Radio::radioWasChanged() {
 void Radio::useActiveRadio() {
     const RadioProfile& radio = profiles_.active();
     transmit_->setAllowed(mayTransmit(), receiveOnly());
-    const bool direct = radio.link == Link::Usb || radio.link == Link::Ethernet;
+    const bool direct = radio.link == Link::Usb || radio.link == Link::Ethernet || radio.link == Link::Web;
     config_.set("uri", Value::string(direct ? savedLocalUri().trimmed().toStdString() : std::string()));
     const bool bridge = radio.link == Link::Bridge;
     targetFromRadio_ = true;
@@ -247,7 +259,8 @@ bool Radio::updateRadio(const QVariantMap& change) {
     const auto text = [&](const char* key) { return change.value(QLatin1String(key)).toString().trimmed(); };
     const QString model = RadioProfiles::models().contains(text("model")) ? text("model") : radio.model;
     const RadioProfiles::Device device = RadioProfiles::deviceOf(model);
-    const bool usbReceiver = device != RadioProfiles::Device::Pluto;
+    const bool isWeb = RadioProfiles::isWeb(model);
+    const bool receiverOnly = RadioProfiles::isReceiver(model);
     const bool otherKind = device != RadioProfiles::deviceOf(radio.model);
     const bool atDevice = otherKind ||
                           std::any_of(change.keyBegin(), change.keyEnd(),
@@ -272,12 +285,13 @@ bool Radio::updateRadio(const QVariantMap& change) {
             radioWasChanged();
         }
     }
-    if (has("receiver") && !usbReceiver) {
+    if (has("receiver") && !receiverOnly) {
         radio.receiver = change.value(QStringLiteral("receiver")).toBool();
     }
-    if (const Link link = linkFromKey(text("link")); has("link") && link != Link::Synth) {
+    if (const Link link = linkFromKey(text("link"));
+        has("link") && link != Link::Synth && link != Link::Web && !isWeb) {
         // A receiver on USB has no network socket, but a bridge can hold it.
-        if (!usbReceiver || link == Link::Usb || (link == Link::Bridge && RadioProfiles::bridgePossible(model))) {
+        if (!receiverOnly || link == Link::Usb || (link == Link::Bridge && RadioProfiles::bridgePossible(model))) {
             radio.link = link;
         }
     }
@@ -306,9 +320,23 @@ bool Radio::updateRadio(const QVariantMap& change) {
     // "00000001" alone is enough for a receiver on USB.
     const auto deviceAddress = [&](const char* key) {
         const QString address = text(key);
+        if (isWeb) { // the scheme of the page has a colon of its own
+            const QString plain = web::withoutPassword(webAddress(address));
+            return plain.isEmpty() ? QString() : RadioProfiles::addressPrefix(device) + plain;
+        }
         return address.isEmpty() || address.contains(QLatin1Char(':')) ? address
                                                                        : RadioProfiles::addressPrefix(device) + address;
     };
+    QString webPassword;
+    if (isWeb && has("address") && !text("address").isEmpty()) {
+        try {
+            webPassword = web::parseAddress(webAddress(text("address"))).password;
+        } catch (const std::exception& error) {
+            setError(QString::fromUtf8(error.what()));
+            Q_EMIT radiosChanged();
+            return false;
+        }
+    }
     const bool bridge = radio.link == Link::Bridge;
     if (bridge && has("address") && RadioProfiles::deviceAt(text("address")) != RadioProfiles::Device::Pluto) {
         setError(
@@ -323,15 +351,20 @@ bool Radio::updateRadio(const QVariantMap& change) {
         const QString address = deviceAddress(key);
         const RadioProfiles::Device named = RadioProfiles::deviceAt(address);
         if (has(key) && !address.isEmpty() && named != device && !address.startsWith(QLatin1String("fake:"))) {
-            setError(usbReceiver ? QStringLiteral("Ein %1 hat eine Adresse wie %20 oder %2<Seriennummer>.")
-                                       .arg(RadioProfiles::deviceName(device), RadioProfiles::addressPrefix(device))
-                                 : QStringLiteral("Für diese Adresse bitte das Modell %1 wählen.")
-                                       .arg(RadioProfiles::deviceName(named)));
+            setError(receiverOnly ? QStringLiteral("Ein %1 hat eine Adresse wie %20 oder %2<Seriennummer>.")
+                                        .arg(RadioProfiles::deviceName(device), RadioProfiles::addressPrefix(device))
+                                  : QStringLiteral("Für diese Adresse bitte das Modell %1 wählen.")
+                                        .arg(RadioProfiles::deviceName(named)));
             Q_EMIT radiosChanged();
             return false;
         }
     }
     QSettings settings;
+    // Another server must not get the password of the one before.
+    if (isWeb && has("address") && !has("token") &&
+        (!webPassword.isEmpty() || deviceAddress("address") != profiles_.addressOf(radio, settings))) {
+        settings.setValue(QStringLiteral("remote/token"), webPassword);
+    }
     if (has("address")) {
         settings.setValue(bridge ? QStringLiteral("remote/address") : QStringLiteral("local/uri"),
                           bridge ? text("address") : deviceAddress("address"));

@@ -46,11 +46,14 @@ ColumnLayout {
             return NaN
         return Number(b.snr_db)
     }
-    readonly property bool beaconSnr: store.unit === "beacon_snr"
+    // A Web-SDR evaluates no beacon: the unit is missing then, the choice stays stored.
+    readonly property bool web: !!radio.activeRadio.web
+    readonly property string unit: web && store.unit === "beacon_snr" ? "s" : store.unit
+    readonly property bool beaconSnr: unit === "beacon_snr"
     // S/N at the VFO or of the beacon: dB with a finer scale than the level.
-    readonly property bool snrUnit: beaconSnr || store.unit === "snr"
+    readonly property bool snrUnit: beaconSnr || unit === "snr"
     // The field of a sample shown in the unit.
-    readonly property string field: beaconSnr ? "beacon" : store.unit === "snr" ? "snr" : "level"
+    readonly property string field: beaconSnr ? "beacon" : unit === "snr" ? "snr" : "level"
     function vfoSnrDb() {
         const v = Number(radio.snrDb)
         return isFinite(v) ? v : NaN
@@ -103,7 +106,7 @@ ColumnLayout {
         return ""
     }
     function title(b, minutes) {
-        if (store.unit === "snr")
+        if (unit === "snr")
             return qsTr("S/N, letzte %1 min").arg(minutes)
         if (!beaconSnr)
             return qsTr("S-Meter, letzte %1 min").arg(minutes)
@@ -127,7 +130,7 @@ ColumnLayout {
     // The scale lines as in the large waterfall (absoluteLines).
     function scale(lo, hi) {
         const out = []
-        const unit = store.unit
+        const unit = root.unit
         if (unit === "beacon_snr" || unit === "snr") {
             for (let value = Math.ceil(lo / 5) * 5; value <= hi; value += 5)
                 out.push({ v: value, text: String(value), anchor: false })
@@ -201,7 +204,8 @@ ColumnLayout {
                 labelWidth: 70
                 boxWidth: 100
                 options: [["s", "S"], ["dbm", "dBm"], ["dbuv", "dBµV"], ["snr", "S/N"], ["beacon_snr", "Beacon S/N"]]
-                value: store.unit
+                         .filter(o => !root.web || o[0] !== "beacon_snr")
+                value: root.unit
                 onChosen: v => store.unit = v
             }
             CtlCheck {
@@ -240,8 +244,8 @@ ColumnLayout {
                 snapDb: root.snrUnit ? 3 : 6
                 minSpan: root.snrUnit ? 12 : 24
                 // Redraw when the unit changes: the function depends on it.
-                ticks: store.unit, (lo, hi) => root.scale(lo, hi)
-                label: v => root.valueText(v, store.unit)
+                ticks: root.unit, (lo, hi) => root.scale(lo, hi)
+                label: v => root.valueText(v, root.unit)
             }
         }
 
@@ -262,14 +266,14 @@ ColumnLayout {
                 font.family: Fonts.mono
                 font.bold: true
                 Layout.preferredWidth: 80
-                text: root.valueText(root.sample(), store.unit)
+                text: root.valueText(root.sample(), root.unit)
             }
             Label { text: qsTr("Höchstwert"); color: Theme.dim }
-            Label { objectName: "smeterMax"; color: Theme.text; font.family: Fonts.mono; Layout.preferredWidth: 80; text: root.valueText(root.stats.max, store.unit) }
+            Label { objectName: "smeterMax"; color: Theme.text; font.family: Fonts.mono; Layout.preferredWidth: 80; text: root.valueText(root.stats.max, root.unit) }
             Label { text: qsTr("Mittelwert"); color: Theme.dim }
-            Label { objectName: "smeterMean"; color: Theme.text; font.family: Fonts.mono; Layout.preferredWidth: 80; text: root.valueText(root.stats.mean, store.unit) }
+            Label { objectName: "smeterMean"; color: Theme.text; font.family: Fonts.mono; Layout.preferredWidth: 80; text: root.valueText(root.stats.mean, root.unit) }
             Label { text: qsTr("Tiefstwert"); color: Theme.dim }
-            Label { objectName: "smeterMin"; color: Theme.text; font.family: Fonts.mono; Layout.preferredWidth: 80; text: root.valueText(root.stats.min, store.unit) }
+            Label { objectName: "smeterMin"; color: Theme.text; font.family: Fonts.mono; Layout.preferredWidth: 80; text: root.valueText(root.stats.min, root.unit) }
         }
     }
 }

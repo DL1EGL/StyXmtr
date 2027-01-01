@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 01.01.2027: Web-SDR als Radio
+
+- **Was**: Neues Modell „Web-SDR“ in der Radio-Auswahl (DESIGN.md 4.11): Art fest „Empfänger“, Anschlussart fest „Internet“, unter der Adresse ein Feld „Kennwort“, kein Frequenzbereich. Auf der Seite Radio verschwindet alles, was nur am eigenen Gerät einzustellen ist. Neue Statuszeile im StyXmtr-Reporter für diesen Fall. Alles, was I/Q braucht (Memory-Receiver, IQ Record, Tune, QTOC, FreeDV, Bake), dazu Auto-VFO, Auto-RIT, AGC, Auto notch und die Temperaturen, ist am Web-SDR ausgeblendet statt grau, Belegungen und Werte bleiben gespeichert. Keine neuen Tokens oder Komponenten.
+- **Warum**: Vorgabe des Nutzers (Stufe 5 des Konzepts Radio Selector, Ausblenden am 01.01.2027). Takt, Abtastrate und Konverter gehören dem Betreiber des Web-SDR, ein Feld dafür hätte keine Wirkung.
+
 ## 01.01.2027: StyXmtr-Reporter-Label über dem Wasserfall
 
 - **Was**: Rufzeichen aus dem StyXmtr-Reporter im Spot-Streifen, aussehend wie Frequenzlabels (DESIGN.md K15, 5.6). Ab Werk aus. Stationen auf einer Frequenz teilen sich ein Label („DL1EGL +3“). Neu ist die Rangfolge: Die Reporter-Label füllen nur Lücken, alle anderen Marken bleiben stehen. Keine neuen Tokens.

@@ -71,6 +71,9 @@ Snapshot snapshotOf(const Inputs& in) {
     if (!in.connected) {
         return hidden("disconnected");
     }
+    if (in.describe.startsWith(QLatin1String("Web-SDR "))) {
+        return hidden("websdr"); // listening there says nothing about the station
+    }
     // Named explicitly: whatever is unknown counts as simulated. The name alone does not
     // do, the simulated transponder calls itself "ADALM-Pluto synth:".
     static const QRegularExpression real(

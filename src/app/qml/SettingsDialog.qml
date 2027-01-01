@@ -22,6 +22,7 @@ ApplicationWindow {
     // A receiver: without the settings that only serve transmitting (DESIGN.md 4.11).
     readonly property bool receiveOnly: radio.receiveOnly
     readonly property bool usbReceiver: !!radio.activeRadio.usb_receiver // RTL-SDR or Airspy instead of a Pluto
+    readonly property bool web: !!radio.activeRadio.web // a receiver on the Internet
     readonly property bool airspy: radio.activeRadio.prefix === "airspyhf:"
     title: "StyXmtr · " + qsTr("Einstellungen")
     flags: Qt.Dialog
@@ -1144,10 +1145,11 @@ ApplicationWindow {
                     }
                     // Memory receivers under a heading of their own, at the bottom of the
                     // page (requested by the author, 20 Dec 2026).
-                    Label { text: qsTr("Memory-Receiver"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "memoryRxHeading" }
+                    Label { text: qsTr("Memory-Receiver"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "memoryRxHeading"; visible: !dialog.web }
                     // How many memory receivers the left column shows (requested by the
                     // author, 17 Dec 2026).
                     HintRow {
+                        visible: !dialog.web // needs I/Q
                         hint: qsTr("MR1 bis MR(Zahl) sichtbar. Ausgeblendete ruhen mit gespeicherter Frequenz und erscheinen unverändert wieder.")
                         Label { text: qsTr("Anzahl der Memory-Receiver"); color: Theme.text }
                         ComboBox {
@@ -1163,6 +1165,7 @@ ApplicationWindow {
                     // cable (requested by the author, 30 Dec 2026). Not part of a layout,
                     // so never locked; hidden receivers keep theirs.
                     HintRow {
+                        visible: !dialog.web // needs I/Q
                         hint: qsTr("Der Empfänger spielt auf dieses Kabel, solange er an ist, unabhängig von Lautsprechertaste, AF und AF Mute. Jeder Empfänger braucht sein eigenes virtuelles Kabel (z. B. VB-Cable), im anderen Programm dasselbe als Eingang wählen.")
                         Label { text: qsTr("Virtuelles Audiokabel"); color: Theme.text }
                         Repeater {
@@ -1197,6 +1200,7 @@ ApplicationWindow {
                     // The TCI port of each receiver shown: receive only, the program may tune
                     // the receiver (requested by the author, 30 Dec 2026).
                     HintRow {
+                        visible: !dialog.web // needs I/Q
                         id: memoryTciRow
                         readonly property var ports: dialog.radio.memoryRxTci
                         readonly property string failure: ports.slice(0, Theme.store.memoryReceivers)
@@ -1248,6 +1252,7 @@ ApplicationWindow {
                     // receivers at once (requested by the author, 20 Dec 2026). Ranges and
                     // steps as in the detail view; not part of a layout, so never locked.
                     HintRow {
+                        visible: !dialog.web // needs I/Q
                         hint: qsTr("Die drei Einsteller gelten für alle Memory-Receiver.")
                         Label { text: qsTr("Ref.-Pegel"); color: Theme.text }
                         CtlSlider {
@@ -1409,6 +1414,7 @@ ApplicationWindow {
                         }
                     }
                     HintRow {
+                        visible: !dialog.web // needs I/Q
                         hint: qsTr("IQ Record: ganzes Spektrum als I/Q-WAV im selben Ordner (ab 4 GB RF64, Teile _001, _002 …). Bei 1,344 MS/s ca. 19 GB/h mit 16 Bit (32 Bit: doppelt). 16 Bit verliert nichts (Pluto: 12 Bit). IQ Play spielt Teile automatisch nacheinander ab, braucht Pluto und gleiche Abtastrate, sendet nicht.")
                         Label { text: qsTr("I/Q (IQ Record)"); color: Theme.dim }
                         RowLayout {
@@ -1494,6 +1500,7 @@ ApplicationWindow {
                     // other under a heading of its own, right below the connection.
                     Label {
                         objectName: "plutoGroupHeading"
+                        visible: !dialog.web // nothing of it can be set from here
                         text: dialog.usbReceiver ? dialog.radio.activeRadio.device_name : qsTr("Pluto")
                         color: Theme.text
                         font.bold: true
@@ -1505,10 +1512,11 @@ ApplicationWindow {
                     // connected the field shows what is in the Pluto, also when
                     // another program wrote it; entered values are written on the
                     // next open, with the check box on every open.
-                    Label { text: qsTr("Taktkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.web; text: qsTr("Taktkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         id: xoHint
                         objectName: "xoRow"
+                        visible: !dialog.web
                         hint: dialog.airspy
                               ? qsTr("Takt-Korrektur des Airspy (−100 bis +100 ppm), wirkt auf den Empfang. Der Airspy ist ab Werk abgeglichen, meist passt 0. Die Korrektur kommt zum Werkswert dazu. StyXmtr schreibt sie bei jedem Verbinden und ändert im Gerät nichts dauerhaft. Verbindet kurz neu.")
                               : dialog.usbReceiver
@@ -1581,8 +1589,9 @@ ApplicationWindow {
 
                     // Sample rate: four levels, plus "as in the configuration".
                     // Takes effect on the next connect.
-                    Label { text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.web; text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
+                        visible: !dialog.web
                         hint: dialog.airspy
                               ? qsTr("Der Airspy HF+ arbeitet hier mit 0,768 MS/s, der Wasserfall zeigt davon ca. 80 %.")
                               : dialog.usbReceiver
@@ -1652,10 +1661,10 @@ ApplicationWindow {
 
                     // 2R2T mode: only with it is there an antenna selection in the
                     // sidebar. Off by default, then RX1 and TX1.
-                    Label { visible: !dialog.usbReceiver; text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.usbReceiver && !dialog.web; text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "mode2r2tRow"
-                        visible: !dialog.usbReceiver
+                        visible: !dialog.usbReceiver && !dialog.web
                         hint: qsTr("Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu.")
                         CheckBox {
                             objectName: "mode2r2t"
@@ -1665,10 +1674,11 @@ ApplicationWindow {
                         }
                     }
 
-                    Label { text: qsTr("Empfang kalibrieren"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.web; text: qsTr("Empfang kalibrieren"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         id: calHint
                         objectName: "calibrationRow"
+                        visible: !dialog.web
                         hint: qsTr("Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Gilt nur für die Abtastrate, mit der kalibriert wurde. Sendet nicht.")
                         RowLayout {
                             spacing: 8
@@ -1811,9 +1821,10 @@ ApplicationWindow {
                         font.pixelSize: 13 // as the page title: above the 12 px subheadings
                         topPadding: 16
                     }
-                    Label { text: qsTr("Bänder und Konverter"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.web; text: qsTr("Bänder und Konverter"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "band"
+                        visible: !dialog.web // it says its frequencies itself
                         hint: qsTr("Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. QO-100-TX: Oszillator eines Aufwärtsmischers für 2 m oder 70 cm (z. B. 1968 MHz), leer = Pluto sendet auf 2400 MHz. Verbindet kurz neu.")
                               .arg(String(Math.round(dialog.radio.configLnbMhz)))
                         GridLayout {
@@ -1885,8 +1896,9 @@ ApplicationWindow {
 
                     // Offset compensation (as in SDR Console): fixed correction for
                     // receive and transmit, each with a check box.
-                    Label { text: qsTr("Offset-Kompensation"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.web; text: qsTr("Offset-Kompensation"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
+                        visible: !dialog.web
                         hint: qsTr("Ausgleich fester Frequenzfehler (−100000 bis +100000 Hz). RX-Offset: Bake 500 Hz zu tief = +500. TX-Offset: Signal 300 Hz zu hoch = −300. TX sofort wirksam, RX verbindet kurz neu.")
                         GridLayout {
                             columns: 3
@@ -1934,9 +1946,10 @@ ApplicationWindow {
 
                     // Beacon correction: for stations whose Pluto and LNB are locked
                     // to a GPS reference. On by default.
-                    Label { text: qsTr("Bakenkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.web; text: qsTr("Bakenkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "beaconCorrectionRow"
+                        visible: !dialog.web
                         hint: qsTr("Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort.")
                         CheckBox {
                             objectName: "beaconCorrection"
@@ -1951,7 +1964,9 @@ ApplicationWindow {
                     // correction compensates for the individual device.
                     Label { text: qsTr("Pegel ohne Bake"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: dialog.airspy
+                        hint: dialog.web
+                              ? qsTr("S-Meter-Korrektur für den Web-SDR. KiwiSDR und UberSDR melden ihren Pegel in dBm, StyXmtr rechnet ihn nach IARU Region 1 in S-Stufen um. OpenWebRX ist nicht geeicht, dort ist die Anzeige nur ein Anhalt. Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
+                              : dialog.airspy
                               ? qsTr("S-Meter-Korrektur für alles ohne Bake. Nach IARU Region 1 ist S9 bis 30 MHz −73 dBm, ab 144 MHz −93 dBm. Der Bezug stammt vom Pluto, beim Airspy ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
                               : dialog.usbReceiver
                               ? qsTr("S-Meter-Korrektur für alles ohne Bake (S9 = −93 dBm nach IARU Region 1). Der Bezug stammt vom Pluto, beim Stick ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
@@ -2068,8 +2083,9 @@ ApplicationWindow {
 
                     // FreeDV across the whole NB transponder: at the very bottom, off by
                     // default.
-                    Label { text: qsTr("FreeDV"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { objectName: "freedvHeading"; visible: !dialog.web; text: qsTr("FreeDV"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
+                        visible: !dialog.web // needs I/Q
                         objectName: "radeWholeNbRow"
                         hint: qsTr("RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus.")
                         CheckBox {
@@ -4322,6 +4338,7 @@ ApplicationWindow {
                     case "online": return qsTr("Gemeldet um %1 UTC").arg(reporter.reportedAt.toISOString().slice(11, 16))
                     case "disconnected": return qsTr("Keine Meldung: kein Radio verbunden")
                     case "simulated": return qsTr("Keine Meldung: nachgebauter Transponder")
+                    case "websdr": return qsTr("Keine Meldung: Web-SDR, nicht Ihr eigener Empfänger")
                     case "playback": return qsTr("Keine Meldung: I/Q-Wiedergabe")
                     case "band": return qsTr("Keine Meldung: außerhalb des QO-100-Schmalbandtransponders")
                     case "callsign": return qsTr("Keine Meldung: Rufzeichen fehlt oder ist ungültig")

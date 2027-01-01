@@ -23,6 +23,36 @@ LANGS = ("en", "es", "fr", "it", "pt")
 
 # Source: (en, es, fr, it, pt)
 TEXTS: dict[str, tuple[str, str, str, str, str]] = {
+    'Ein Empfänger im Internet. StyXmtr spricht mit KiwiSDR, OpenWebRX und UberSDR und erkennt selbst, welcher es ist. Als Adresse genügt, was im Browser steht, zum Beispiel sdr.example.org:8073. Was er empfängt, sagt er beim Verbinden. Ton und Spektrum kommen fertig aus dem Internet, deshalb fehlen RADE, Memory-Receiver, IQ Record und die Bakenfunktionen. Bei OpenWebRX hören alle denselben Ausschnitt: Liegt Ihre Frequenz außerhalb, schaltet StyXmtr ihn für alle um. Viele Empfänger haben nur wenige Plätze, bitte nach dem Hören trennen.': (
+        'A receiver on the Internet. StyXmtr talks to KiwiSDR, OpenWebRX and UberSDR and finds out by itself which one it is. As the address, what the browser shows is enough, for example sdr.example.org:8073. It says what it receives when you connect. Audio and spectrum arrive ready-made from the Internet, so RADE, memory receivers, IQ Record and the beacon functions are missing. With OpenWebRX everybody hears the same part of the spectrum: if your frequency lies outside, StyXmtr switches it for everybody. Many receivers have only a few places, please disconnect after listening.',
+        'Un receptor en Internet. StyXmtr habla con KiwiSDR, OpenWebRX y UberSDR y averigua por sí mismo cuál es. Como dirección basta lo que muestra el navegador, por ejemplo sdr.example.org:8073. Al conectar dice qué recibe. El audio y el espectro llegan ya hechos de Internet, por eso faltan RADE, receptores de memoria, IQ Record y las funciones de baliza. Con OpenWebRX todos oyen la misma parte del espectro: si su frecuencia queda fuera, StyXmtr la cambia para todos. Muchos receptores tienen pocas plazas, desconecte después de escuchar, por favor.',
+        'Un récepteur sur Internet. StyXmtr parle avec KiwiSDR, OpenWebRX et UberSDR et trouve lui-même lequel c’est. Comme adresse, ce qu’affiche le navigateur suffit, par exemple sdr.example.org:8073. Il indique à la connexion ce qu’il reçoit. L’audio et le spectre arrivent tout prêts d’Internet, c’est pourquoi RADE, les récepteurs mémoire, IQ Record et les fonctions de balise manquent. Avec OpenWebRX, tous entendent la même partie du spectre : si votre fréquence est en dehors, StyXmtr en change pour tous. Beaucoup de récepteurs n’ont que peu de places, déconnectez-vous après l’écoute.',
+        'Un ricevitore su Internet. StyXmtr parla con KiwiSDR, OpenWebRX e UberSDR e scopre da solo quale sia. Come indirizzo basta ciò che mostra il browser, per esempio sdr.example.org:8073. Al collegamento dice che cosa riceve. Audio e spettro arrivano già pronti da Internet, per questo mancano RADE, ricevitori di memoria, IQ Record e le funzioni del faro. Con OpenWebRX tutti sentono la stessa parte dello spettro: se la Sua frequenza è fuori, StyXmtr la cambia per tutti. Molti ricevitori hanno pochi posti, si scolleghi dopo l’ascolto, per favore.',
+        'Um recetor na Internet. O StyXmtr fala com KiwiSDR, OpenWebRX e UberSDR e descobre sozinho qual é. Como endereço basta o que o navegador mostra, por exemplo sdr.example.org:8073. Ao ligar diz o que recebe. O áudio e o espetro chegam já prontos da Internet, por isso faltam RADE, recetores de memória, IQ Record e as funções do farol. Com OpenWebRX todos ouvem a mesma parte do espetro: se a sua frequência ficar fora, o StyXmtr muda-a para todos. Muitos recetores têm poucos lugares, desligue depois de escutar, por favor.'),
+    'S-Meter-Korrektur für den Web-SDR. KiwiSDR und UberSDR melden ihren Pegel in dBm, StyXmtr rechnet ihn nach IARU Region 1 in S-Stufen um. OpenWebRX ist nicht geeicht, dort ist die Anzeige nur ein Anhalt. Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.': (
+        'S-meter correction for the Web-SDR. KiwiSDR and UberSDR report their level in dBm, StyXmtr converts it to S units per IARU Region 1. OpenWebRX is not calibrated, the display is only a rough guide there. If it shows too little with a known signal: raise it, too much: lower it. −30 to +30 dB, effective at once.',
+        'Corrección del S-meter para el Web-SDR. KiwiSDR y UberSDR comunican su nivel en dBm, StyXmtr lo convierte en unidades S según la Región 1 de la IARU. OpenWebRX no está calibrado, allí la indicación es solo orientativa. Si con una señal conocida marca de menos: aumentar, de más: reducir. −30 a +30 dB, efecto inmediato.',
+        'Correction du S-mètre pour le Web-SDR. KiwiSDR et UberSDR donnent leur niveau en dBm, StyXmtr le convertit en unités S selon la Région 1 de l’IARU. OpenWebRX n’est pas étalonné, l’affichage n’y est qu’indicatif. S’il indique trop peu avec un signal connu : augmenter, trop : réduire. −30 à +30 dB, effet immédiat.',
+        'Correzione dello S-meter per il Web-SDR. KiwiSDR e UberSDR comunicano il loro livello in dBm, StyXmtr lo converte in unità S secondo la Regione 1 IARU. OpenWebRX non è tarato, lì l’indicazione è solo orientativa. Se con un segnale noto indica troppo poco: aumentare, troppo: ridurre. Da −30 a +30 dB, effetto immediato.',
+        'Correção do S-meter para o Web-SDR. O KiwiSDR e o UberSDR comunicam o seu nível em dBm, o StyXmtr converte-o em unidades S segundo a Região 1 da IARU. O OpenWebRX não está calibrado, aí a indicação é só aproximada. Se com um sinal conhecido indicar a menos: aumentar, a mais: reduzir. −30 a +30 dB, efeito imediato.'),
+    'Kennwort': (
+        'Password',
+        'Contraseña',
+        'Mot de passe',
+        'Password',
+        'Palavra-passe'),
+    'meist leer': (
+        'usually empty',
+        'normalmente vacío',
+        'généralement vide',
+        'di solito vuoto',
+        'normalmente vazio'),
+    'Keine Meldung: Web-SDR, nicht Ihr eigener Empfänger': (
+        'No report: Web-SDR, not your own receiver',
+        'Sin comunicar: Web-SDR, no es su propio receptor',
+        'Aucun signalement : Web-SDR, pas votre propre récepteur',
+        'Nessuna segnalazione: Web-SDR, non il Suo ricevitore',
+        'Sem comunicação: Web-SDR, não é o seu próprio recetor'),
     'Zeigt die Rufzeichen über dem Wasserfall, auf der Frequenz, auf der die Station hört. Ein Klick stellt Frequenz und Modus ein. Hören mehrere dort, steht die Anzahl dahinter, und der Hinweis unter der Maus nennt alle. Ihre anderen Marken haben Vorrang. Die Zeitspanne gilt auch für die Liste.': (
         'Shows the callsigns above the waterfall, on the frequency the station is listening on. A click takes frequency and mode. If several listen there, the number stands behind the callsign and the tooltip names them all. Your other labels come first. The time span also applies to the list.',
         'Muestra los indicativos sobre la cascada, en la frecuencia en la que escucha la estación. Un clic ajusta frecuencia y modo. Si escuchan varias, detrás figura el número y la ayuda al pasar el ratón las nombra todas. Sus demás etiquetas tienen prioridad. El período vale también para la lista.',
