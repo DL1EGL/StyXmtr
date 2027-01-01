@@ -527,6 +527,39 @@ private Q_SLOTS:
         QCOMPARE(site.reports(), std::size_t(1));
     }
 
+    // The labels above the waterfall need the list too, but only with a radio.
+    void labelsFetchWithARadio() {
+        Website site;
+        report::Inputs in = station();
+        in.connected = false;
+        in.describe = QStringLiteral("ADALM-Pluto synth:"); // watching works with the simulated one as well
+        {
+            Reporter r([&in] { return report::snapshotOf(in); });
+            r.setBaseUrl(site.url());
+            r.setTiming(quick());
+            QVERIFY(!r.labels());
+            r.setLabels(true);
+            QTest::qWait(300);
+            QVERIFY(site.requests.empty());
+            in.connected = true;
+            QTRY_COMPARE(site.gets(), std::size_t(1));
+            QTRY_COMPARE(r.listState(), QStringLiteral("ok"));
+        }
+        // Remembered, and running without anyone touching it.
+        Reporter r([&in] { return report::snapshotOf(in); });
+        r.setBaseUrl(site.url());
+        r.setTiming(quick());
+        QVERIFY(r.labels());
+        QTRY_COMPARE(site.gets(), std::size_t(2));
+        QTRY_COMPARE(r.listState(), QStringLiteral("ok"));
+        const QDateTime at = r.listedAt();
+        QCOMPARE(r.minutesAgo(at.addSecs(-185)), 3);
+        QCOMPARE(r.minutesAgo(at.addSecs(600)), 0);
+        r.setLabels(false);
+        QTest::qWait(1'200);
+        QCOMPARE(site.requests.size(), std::size_t(2));
+    }
+
     void listSurvivesAnOutage() {
         Website site;
         const QByteArray good = R"({"v":1,"now":"2027-01-01T08:33:10Z","poll_s":0,"stations":[

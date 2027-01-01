@@ -6,8 +6,8 @@
 // off, so that the entry disappears at once.
 //
 // The list of the stations is public. It is fetched only while somebody looks at it
-// (setWatching), also without reporting; the age of an entry comes from the server's
-// clock alone.
+// (setWatching, or the labels above the waterfall with a radio connected), also without reporting; the age of an entry
+// comes from the server's clock alone.
 //
 // Only the latest state counts: one request at a time, no queue, growing pauses when
 // the server does not answer. The network part runs in Qt's own network thread, so
@@ -105,6 +105,8 @@ class Reporter : public QObject {
     // The stations of the last `minutes`, newest first: call, hz, mode, utc.
     Q_PROPERTY(QVariantList stations READ stations NOTIFY stationsChanged)
     Q_PROPERTY(int minutes READ minutes WRITE setMinutes NOTIFY stationsChanged)
+    // The stations as labels above the waterfall, off by default.
+    Q_PROPERTY(bool labels READ labels WRITE setLabels NOTIFY stationsChanged)
     // Of the list: "" (not fetched yet), ok, offline, http.
     Q_PROPERTY(QString listState READ listState NOTIFY stationsChanged)
     // The server's time of the list, invalid = none yet.
@@ -126,6 +128,10 @@ public:
     QVariantList stations() const;
     int minutes() const { return minutes_; }
     void setMinutes(int minutes);
+    bool labels() const { return labels_; }
+    void setLabels(bool on);
+    // How long ago by the server's clock, whatever the one of this computer says.
+    Q_INVOKABLE int minutesAgo(const QDateTime& utc) const;
     QString listState() const { return listState_; }
     QDateTime listedAt() const { return listedAt_; }
     // Somebody looks at the list: fetch it, and again every minute.
@@ -159,6 +165,7 @@ private:
     void dropReply();
     QNetworkRequest requestTo() const;
     void fetchIfDue(qint64 now);
+    bool listWanted() const;
     void listAnswered(QNetworkReply* reply);
     void takeList(const QJsonObject& answer);
     int visibleStations() const;
@@ -192,6 +199,7 @@ private:
 
     // The list.
     bool watching_ = false;
+    bool labels_ = false;
     int minutes_ = 15;
     QString listState_;
     QDateTime listedAt_;

@@ -23,6 +23,36 @@ LANGS = ("en", "es", "fr", "it", "pt")
 
 # Source: (en, es, fr, it, pt)
 TEXTS: dict[str, tuple[str, str, str, str, str]] = {
+    'Zeigt die Rufzeichen über dem Wasserfall, auf der Frequenz, auf der die Station hört. Ein Klick stellt Frequenz und Modus ein. Hören mehrere dort, steht die Anzahl dahinter, und der Hinweis unter der Maus nennt alle. Ihre anderen Marken haben Vorrang. Die Zeitspanne gilt auch für die Liste.': (
+        'Shows the callsigns above the waterfall, on the frequency the station is listening on. A click takes frequency and mode. If several listen there, the number stands behind the callsign and the tooltip names them all. Your other labels come first. The time span also applies to the list.',
+        'Muestra los indicativos sobre la cascada, en la frecuencia en la que escucha la estación. Un clic ajusta frecuencia y modo. Si escuchan varias, detrás figura el número y la ayuda al pasar el ratón las nombra todas. Sus demás etiquetas tienen prioridad. El período vale también para la lista.',
+        'Affiche les indicatifs au-dessus de la cascade, sur la fréquence où la station écoute. Un clic règle la fréquence et le mode. Si plusieurs stations y écoutent, leur nombre suit l’indicatif et l’infobulle les nomme toutes. Vos autres repères sont prioritaires. La durée vaut aussi pour la liste.',
+        'Mostra i nominativi sopra la cascata, sulla frequenza su cui la stazione ascolta. Un clic imposta frequenza e modo. Se ascoltano in più, il numero segue il nominativo e il suggerimento le elenca tutte. Le altre etichette hanno la precedenza. Il periodo vale anche per la lista.',
+        'Mostra os indicativos por cima da cascata, na frequência em que a estação escuta. Um clique ajusta a frequência e o modo. Se várias escutarem aí, o número segue o indicativo e a dica mostra todas. As suas outras marcas têm prioridade. O período aplica-se também à lista.'),
+    'StyXmtr-Reporter-Label anzeigen': (
+        'Show StyXmtr-Reporter labels',
+        'Mostrar etiquetas de StyXmtr-Reporter',
+        'Afficher les repères StyXmtr-Reporter',
+        'Mostra le etichette StyXmtr-Reporter',
+        'Mostrar marcas do StyXmtr-Reporter'),
+    '%1 hört auf %2 MHz, %3, gerade gemeldet': (
+        '%1 is listening on %2 MHz, %3, reported just now',
+        '%1 escucha en %2 MHz, %3, comunicado ahora mismo',
+        '%1 écoute sur %2 MHz, %3, signalé à l’instant',
+        '%1 ascolta su %2 MHz, %3, segnalato ora',
+        '%1 escuta em %2 MHz, %3, comunicado agora mesmo'),
+    '%1 hört auf %2 MHz, %3, vor %4 min': (
+        '%1 is listening on %2 MHz, %3, %4 min ago',
+        '%1 escucha en %2 MHz, %3, hace %4 min',
+        '%1 écoute sur %2 MHz, %3, il y a %4 min',
+        '%1 ascolta su %2 MHz, %3, %4 min fa',
+        '%1 escuta em %2 MHz, %3, há %4 min'),
+    'und %1 weitere': (
+        'and %1 more',
+        'y %1 más',
+        'et %1 autres',
+        'e altre %1',
+        'e mais %1'),
     'Die Liste zeigt, wer gerade wo hört. Ein Doppelklick auf eine Zeile stimmt dorthin ab. Mitlesen können Sie auch, ohne selbst zu melden. Die Einstellungen schließen sich dabei.': (
         'The list shows who is listening where. A double-click on a row tunes there. You can also read along without reporting yourself. The settings close when it opens.',
         'La lista muestra quién escucha y dónde. Un doble clic en una fila sintoniza esa frecuencia. También puede consultarla sin comunicar la suya. Los ajustes se cierran al abrirla.',

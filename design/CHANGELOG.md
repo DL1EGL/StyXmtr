@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 01.01.2027: StyXmtr-Reporter-Label über dem Wasserfall
+
+- **Was**: Rufzeichen aus dem StyXmtr-Reporter im Spot-Streifen, aussehend wie Frequenzlabels (DESIGN.md K15, 5.6). Ab Werk aus. Stationen auf einer Frequenz teilen sich ein Label („DL1EGL +3“). Neu ist die Rangfolge: Die Reporter-Label füllen nur Lücken, alle anderen Marken bleiben stehen. Keine neuen Tokens.
+- **Warum**: Vorgabe des Nutzers (Stufe R4 des Konzepts). In einer Runde hören viele dieselbe Frequenz, ohne Zusammenfassen wären die zwei Zeilen sofort voll.
+
 ## 01.01.2027: Fenster StyXmtr-Reporter
 
 - **Was**: Neues Fenster mit der Liste, wer auf QO-100 wo hört (DESIGN.md 4.6), gebaut wie DX-Spots und Transkription. Neu daran sind Spaltenköpfe, die beim Klick sortieren, mit „▴“ oder „▾“ dahinter. Die eigene Station steht in `accent`. Geöffnet wird es mit „Liste anzeigen“ auf der Seite StyXmtr-Reporter. Keine neuen Tokens.

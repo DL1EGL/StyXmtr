@@ -4381,6 +4381,24 @@ ApplicationWindow {
                             }
                         }
                     }
+                    HintRow {
+                        hint: qsTr("Zeigt die Rufzeichen über dem Wasserfall, auf der Frequenz, auf der die Station hört. Ein Klick stellt Frequenz und Modus ein. Hören mehrere dort, steht die Anzahl dahinter, und der Hinweis unter der Maus nennt alle. Ihre anderen Marken haben Vorrang. Die Zeitspanne gilt auch für die Liste.")
+                        CheckBox {
+                            objectName: "reporterLabels"
+                            text: qsTr("StyXmtr-Reporter-Label anzeigen")
+                            checked: reporterPage.reporter.labels
+                            onToggled: reporterPage.reporter.labels = checked
+                        }
+                        Label { text: qsTr("Meldungen der letzten"); color: Theme.text }
+                        ComboBox {
+                            objectName: "reporterSpan"
+                            implicitWidth: 200
+                            readonly property var values: [5, 10, 15, 30, 60]
+                            model: values.map(m => qsTr("%1 min").arg(m))
+                            currentIndex: values.indexOf(reporterPage.reporter.minutes)
+                            onActivated: index => reporterPage.reporter.minutes = values[index]
+                        }
+                    }
                     Item { Layout.fillHeight: true }
                 }
             }

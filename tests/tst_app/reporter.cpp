@@ -1,5 +1,6 @@
 // StyXmtr-Reporter in the program: the values of a real Radio, and its settings page.
 // When it reports is tested in tst_reporter.
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -228,4 +229,142 @@ void TstApp::reporterListLockedOnAir() {
     QTRY_VERIFY_WITH_TIMEOUT(window->property("canTune").toBool(), 5000);
     radio.close();
     QVERIFY(!window->property("canTune").toBool());
+}
+
+// The labels above the waterfall: merged, in the gaps of the others, readable with 30.
+void TstApp::reporterLabels() {
+    resetUiSettings();
+    app::Radio radio(synthConfig(), {true, false, true});
+    app::Reporter& reporter = *radio.reporter();
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    window->resize(1400, 900);
+    const auto restore = qScopeGuard([&] {
+        reporter.setLabels(false);
+        radio.setStationCallsign(QString());
+    });
+    QCOMPARE(radio.setStationCallsign(QStringLiteral("DL0TEST-1")), QString());
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    auto* strip = findIn<QQuickItem>(window, QStringLiteral("spotStrip"));
+    QVERIFY(strip != nullptr);
+    QTRY_VERIFY(strip->property("highHz").toDouble() > strip->property("lowHz").toDouble());
+    const double low = strip->property("lowHz").toDouble();
+    const double high = strip->property("highHz").toDouble();
+    const auto labels = [strip](const char* name) {
+        QList<QQuickItem*> out;
+        for (QQuickItem* c : strip->childItems()) {
+            if (c->objectName() == QLatin1String(name)) {
+                out << c;
+            }
+        }
+        return out;
+    };
+    const auto texts = [&] {
+        QStringList out;
+        for (QQuickItem* label : labels("stationLabel")) {
+            out << label->property("text").toString();
+        }
+        out.sort();
+        return out;
+    };
+    const auto line = [](const QString& call, double hz, const char* mode, int second) {
+        return QJsonObject{
+            {QStringLiteral("call"), call},
+            {QStringLiteral("hz"), std::round(hz)},
+            {QStringLiteral("mode"), QLatin1String(mode)},
+            {QStringLiteral("utc"), QStringLiteral("2027-01-01T08:30:%1Z").arg(second, 2, 10, QLatin1Char('0'))}};
+    };
+    const auto give = [&](const QJsonArray& stations) {
+        reporter.takeList({{QStringLiteral("v"), 1},
+                           {QStringLiteral("now"), QStringLiteral("2027-01-01T08:33:10Z")},
+                           {QStringLiteral("poll_s"), 600},
+                           {QStringLiteral("stations"), stations}});
+    };
+    const double base = std::max(low, 10'489'700'000.0) + 5'000.0;
+    QVERIFY(base + 20'000.0 < std::min(high, 10'490'000'000.0));
+    const QJsonArray few{
+        line(QStringLiteral("DL0TEST"), base + 9'000, "USB", 9), line(QStringLiteral("DB0AAA"), base, "USB", 1),
+        line(QStringLiteral("OE1ZZZ"), base + 150, "LSB", 5), line(QStringLiteral("F5XYZ"), base + 60, "USB", 3)};
+    give(few);
+    QTest::qWait(200);
+    QVERIFY(labels("stationLabel").isEmpty()); // off by default
+    reporter.setLabels(true);
+    // One label, named after the newest; the own callsign gets none.
+    QTRY_COMPARE(texts(), QStringList{QStringLiteral("OE1ZZZ +2")});
+    QVariant tip;
+    const QVariant group = strip->property("stationEntries").toList().first().toMap().value(QStringLiteral("stations"));
+    QVERIFY(QMetaObject::invokeMethod(window, "stationsTip", Q_RETURN_ARG(QVariant, tip), Q_ARG(QVariant, group)));
+    const QStringList lines = tip.toString().split(QLatin1Char('\n'));
+    QCOMPARE(lines.size(), qsizetype(3));
+    QVERIFY2(lines.first().startsWith(QStringLiteral("OE1ZZZ hört auf 10")) &&
+                 lines.first().endsWith(QStringLiteral("MHz, LSB, vor 3 min")),
+             qPrintable(lines.first()));
+
+    // A click takes frequency and mode, not while transmitting.
+    const auto click = [&] {
+        QQuickItem* label = labels("stationLabel").first();
+        QTest::mouseClick(window, Qt::LeftButton, {},
+                          label->mapToScene(QPointF(label->width() / 2, label->height() / 2)).toPoint());
+    };
+    const double hz = radio.frequencyHz();
+    radio.transmit()->setPtt(true);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.transmit()->onAir(), 3000);
+    click();
+    QTest::qWait(300);
+    QCOMPARE(radio.frequencyHz(), hz);
+    radio.transmit()->setPtt(false);
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.transmit()->onAir(), 5000);
+    click();
+    QTRY_COMPARE(std::llround(radio.frequencyHz()), std::llround(base + 150));
+    QTRY_COMPARE(radio.mode(), QStringLiteral("LSB"));
+
+    // 30 stations within a few kilohertz and across the view.
+    give({});
+    QTRY_VERIFY(labels("stationLabel").isEmpty());
+    const auto places = [&] {
+        QMap<QString, QPointF> out;
+        for (QQuickItem* mark : labels("markLabel")) {
+            out.insert(mark->property("text").toString(), mark->position());
+        }
+        return out;
+    };
+    const double left = std::max(strip->property("lowHz").toDouble(), 10'489'500'000.0);
+    const double right = std::min(strip->property("highHz").toDouble(), 10'490'000'000.0);
+    const QMap<QString, QPointF> before = places();
+    QJsonArray many;
+    for (int i = 0; i < 30; ++i) {
+        const double share = i < 15 ? 0.5 + 0.004 * i : 0.05 + 0.06 * (i - 15);
+        many.append(line(QStringLiteral("DL%1ABC").arg(i), left + share * (right - left), "USB", i));
+    }
+    give(many);
+    QTRY_VERIFY(labels("stationLabel").size() > 3);
+    QCOMPARE(places(), before); // the others do not move
+    if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+        QTest::qWait(500);
+        window->grabWindow().save(shots + QStringLiteral("/reporter_labels.png"));
+    }
+    QList<QRectF> boxes;
+    for (const char* name : {"stationLabel", "markLabel", "memoryLabel", "spotLabel"}) {
+        for (QQuickItem* label : labels(name)) {
+            boxes << QRectF(label->x(), label->y(), label->width(), 14);
+        }
+    }
+    for (int i = 0; i < boxes.size(); ++i) {
+        for (int k = i + 1; k < boxes.size(); ++k) {
+            QVERIFY2(!boxes[i].intersects(boxes[k]), qPrintable(QStringLiteral("%1 / %2").arg(i).arg(k)));
+        }
+    }
+    int counted = 0;
+    for (const QVariant& entry : strip->property("stationEntries").toList()) {
+        counted += int(entry.toMap().value(QStringLiteral("stations")).toList().size());
+    }
+    qInfo() << "labels" << labels("stationLabel").size() << "stations" << counted << texts();
+    QVERIFY2(counted >= 27, qPrintable(QString::number(counted)));
+    reporter.setLabels(false);
+    QTRY_VERIFY(labels("stationLabel").isEmpty());
 }

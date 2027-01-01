@@ -616,6 +616,7 @@ private Q_SLOTS:
     void reporterReadsTheRadio();
     void reporterWindowList();
     void reporterListLockedOnAir();
+    void reporterLabels();
     void rigctldCwKey();
     void cwKeyerEinstellung();
     void cwPaddleAmFtdi();

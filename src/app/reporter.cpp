@@ -141,6 +141,7 @@ Reporter::Reporter(Source source, QObject* parent)
         std::find(std::begin(kMinutes), std::end(kMinutes), minutes) != std::end(kMinutes)) {
         minutes_ = minutes;
     }
+    labels_ = settings.value(QStringLiteral("reporter/labels"), false).toBool();
     // Without the confirmed note nothing becomes public, whatever the file says.
     enabled_ = noticed_ && settings.value(QStringLiteral("reporter/enabled"), false).toBool();
     // A test server on this computer instead of the website.
@@ -149,6 +150,8 @@ Reporter::Reporter(Source source, QObject* parent)
     }
     if (enabled_) {
         setState(QStringLiteral("starting"));
+    }
+    if (enabled_ || labels_) {
         timer_.start();
     }
 }
@@ -250,7 +253,7 @@ void Reporter::signOffIfNeeded(qint64 now) {
         if (now >= notBefore_) {
             sendOff();
         }
-    } else if (!enabled_ && !watching_) {
+    } else if (!enabled_ && !watching_ && !labels_) {
         timer_.stop();
     }
 }
@@ -389,6 +392,28 @@ void Reporter::setWatching(bool on) {
     }
 }
 
+void Reporter::setLabels(bool on) {
+    if (on == labels_) {
+        return;
+    }
+    labels_ = on;
+    QSettings().setValue(QStringLiteral("reporter/labels"), on);
+    Q_EMIT stationsChanged();
+    if (on) {
+        timer_.start();
+        fetchIfDue(clock_.elapsed());
+    }
+}
+
+// Without a radio there is no waterfall the labels could stand above.
+bool Reporter::listWanted() const {
+    return watching_ || (labels_ && source_().hidden != QLatin1String("disconnected"));
+}
+
+int Reporter::minutesAgo(const QDateTime& utc) const {
+    return int(std::max<qint64>(0, utc.msecsTo(listedAt_) + clock_.elapsed() - listAt_) / 60'000);
+}
+
 void Reporter::setMinutes(int minutes) {
     if (minutes == minutes_ || std::find(std::begin(kMinutes), std::end(kMinutes), minutes) == std::end(kMinutes)) {
         return;
@@ -419,7 +444,7 @@ QVariantList Reporter::stations() const {
 }
 
 void Reporter::fetchIfDue(qint64 now) {
-    if (!watching_) {
+    if (!listWanted()) {
         return;
     }
     // Lines grow too old between two lists, and while the server is out of reach.
@@ -467,6 +492,7 @@ void Reporter::listAnswered(QNetworkReply* reply) {
 void Reporter::shutdown(int timeoutMs) {
     timer_.stop();
     watching_ = false;
+    labels_ = false;
     enabled_ = false; // only for the rest of the program, the setting stays
     const QDeadlineTimer deadline(timeoutMs);
     const auto wait = [this, &deadline] {

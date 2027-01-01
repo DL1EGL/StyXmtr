@@ -257,7 +257,24 @@ ApplicationWindow {
     ReporterWindow {
         id: reporterWindow
         radio: window.radio
-        onStationChosen: station => window.recallMark({ hz: station.hz, mode: station.mode, filter: "", nr: "" })
+        onStationChosen: station => window.tuneToStation(station)
+    }
+    function tuneToStation(station) {
+        if (reporterWindow.canTune)
+            recallMark({ hz: station.hz, mode: station.mode, filter: "", nr: "" })
+    }
+    // "listens" counts: the label stands above a signal that comes from somebody else.
+    function stationsTip(list) {
+        const most = 12
+        const lines = list.slice(0, most).map(s => {
+            const ago = radio.reporter.minutesAgo(s.utc)
+            const mhz = Theme.freq(s.hz / 1e6, 6, true)
+            return ago < 1 ? qsTr("%1 hört auf %2 MHz, %3, gerade gemeldet").arg(s.call).arg(mhz).arg(s.mode)
+                           : qsTr("%1 hört auf %2 MHz, %3, vor %4 min").arg(s.call).arg(mhz).arg(s.mode).arg(ago)
+        })
+        if (list.length > most)
+            lines.push(qsTr("und %1 weitere").arg(list.length - most))
+        return lines.join("\n")
     }
     // The text of the transcription: one window, whichever panel opens it.
     TranscriptionWindow {
@@ -2517,6 +2534,11 @@ ApplicationWindow {
                                     .concat(((window.radio.rade || {}).recent || []).map(h => ({
                                         key: "rade:" + h.callsign, text: h.callsign, hz: h.dial_hz,
                                         tip: qsTr("%1 · FreeDV  %2 MHz").arg(h.callsign).arg(Theme.num(h.dial_hz / 1e6, 6)) })))
+                            // The reporter's stations, without the own one.
+                            stations: window.radio.reporter.labels
+                                      ? window.radio.reporter.stations.filter(s => s.call !== reporterWindow.ownCall) : []
+                            stationsTip: list => window.stationsTip(list)
+                            onStationChosen: station => window.tuneToStation(station)
                             onTune: hz => window.radio.setFrequency(hz)
                             onMarkChosen: (key, hz) => {
                                 if (key.startsWith("special:"))

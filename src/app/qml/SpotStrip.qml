@@ -14,6 +14,13 @@ Item {
     property var memories: []   // {hz} or null per key
     // Fixed marks such as the FreeDV calling frequency: {key, text, hz, tip}.
     property var marks: []
+    // The stations of the StyXmtr-Reporter, newest first: {call, hz, mode, utc}. They
+    // come last: the other labels stand where they would stand without them.
+    property var stations: []
+    // Stations this close share one label.
+    readonly property real sameHz: 200
+    // The tooltip for the stations of one label, asked for when it shows.
+    property var stationsTip: list => list.map(s => s.call).join("\n")
     property real lowHz: 0
     property real highHz: 0
     property int rows: 2
@@ -38,6 +45,7 @@ Item {
     property real minimumHeight: 0
     signal tune(real hz)
     signal markChosen(string key, real hz)
+    signal stationChosen(var station)
 
     implicitHeight: Math.max(rows * rowHeight + bottomGap, minimumHeight)
 
@@ -51,7 +59,8 @@ Item {
         return Math.ceil(measure.advanceWidth(text))
     }
 
-    readonly property var entries: {
+    readonly property var entries: rankedEntries.concat(stationEntries)
+    readonly property var rankedEntries: {
         const span = highHz - lowHz
         if (!(span > 0) || width <= 0)
             return []
@@ -102,6 +111,75 @@ Item {
         return list
     }
 
+    // The room of a row between the fold buttons.
+    function rowLeft(row) { return bottomGap + row * rowHeight < leftReserveHeight ? leftReserve : 0 }
+    function rowRight(row) { return width - (bottomGap + row * rowHeight < rightReserveHeight ? rightReserve : 0) }
+
+    // The reporter stations in the gaps the other labels leave. Stations on one frequency
+    // share a label, "DL1EGL +3". Without room a station joins the nearest station label
+    // it would cover; where only other labels stand, it is left out (the window has it).
+    readonly property var stationEntries: {
+        const span = highHz - lowHz
+        if (!(span > 0) || width <= 0 || rows <= 0)
+            return []
+        const inView = (stations || []).filter(s => s.hz >= lowHz && s.hz <= highHz)
+        if (inView.length === 0)
+            return []
+        // taken[row]: the occupied [left, right] of the row.
+        const taken = []
+        for (let row = 0; row < rows; ++row)
+            taken.push([])
+        for (const e of rankedEntries) {
+            const left = Math.max(rowLeft(e.row), Math.min(rowRight(e.row) - e.w, e.labelAt - e.w / 2))
+            taken[e.row].push([left, left + e.w])
+        }
+        const fits = (row, left, w, own) => left >= rowLeft(row) && left + w <= rowRight(row)
+            && taken[row].every(t => t === own || left >= t[1] + gap || left + w + gap <= t[0])
+        const labelText = list => list[0].call + (list.length > 1 ? " +" + (list.length - 1) : "")
+
+        // By frequency; the newest station of a group gives it its name and frequency.
+        const groups = []
+        for (const s of inView.map((s, order) => ({ s: s, order: order })).sort((a, b) => a.s.hz - b.s.hz)) {
+            const last = groups[groups.length - 1]
+            if (last && s.s.hz - last.low <= sameHz)
+                last.members.push(s)
+            else
+                groups.push({ low: s.s.hz, members: [s] })
+        }
+        const placed = []
+        for (const group of groups) {
+            const list = group.members.sort((a, b) => a.order - b.order).map(m => m.s)
+            const at = (list[0].hz - lowHz) / span * width
+            const w = textWidth(labelText(list))
+            let done = false
+            for (let row = 0; row < rows && !done; ++row) {
+                const left = Math.max(rowLeft(row), Math.min(rowRight(row) - w, at - w / 2))
+                if (!fits(row, left, w, null))
+                    continue
+                const box = [left, left + w]
+                taken[row].push(box)
+                placed.push({ list: list, at: at, row: row, box: box })
+                done = true
+            }
+            if (done)
+                continue
+            // The label keeps its left edge and grows to the right.
+            const near = placed.filter(p => p.box[1] + gap > at - w / 2 && p.box[0] < at + w / 2 + gap)
+                               .sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))
+            for (const p of near) {
+                const wider = textWidth(labelText(p.list.concat(list)))
+                if (!fits(p.row, p.box[0], wider, p.box))
+                    continue
+                p.list = p.list.concat(list)
+                p.box[1] = p.box[0] + wider
+                break
+            }
+        }
+        return placed.map(p => ({ key: "station|" + p.list[0].call, text: labelText(p.list), hz: p.list[0].hz,
+                                  memory: false, mark: true, stations: p.list, at: p.at, w: p.box[1] - p.box[0],
+                                  labelAt: (p.box[0] + p.box[1]) / 2, row: p.row, tip: "" }))
+    }
+
     Repeater {
         model: root.entries
         delegate: Label {
@@ -111,7 +189,7 @@ Item {
                                  modelData.labelAt - width / 2))
             // The lowest row fills first.
             y: root.height - root.bottomGap - (modelData.row + 1) * root.rowHeight
-            objectName: modelData.memory ? "memoryLabel" : modelData.mark ? "markLabel" : "spotLabel"
+            objectName: modelData.memory ? "memoryLabel" : modelData.stations ? "stationLabel" : modelData.mark ? "markLabel" : "spotLabel"
             text: modelData.text
             color: modelData.memory ? Theme.accent : modelData.mark ? Theme.good : Theme.text
             font.pixelSize: 11
@@ -121,13 +199,16 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    if (parent.modelData.mark)
+                    if (parent.modelData.stations)
+                        root.stationChosen(parent.modelData.stations[0])
+                    else if (parent.modelData.mark)
                         root.markChosen(parent.modelData.key.slice(5), parent.modelData.hz)
                     else
                         root.tune(parent.modelData.hz)
                 }
                 ToolTip.visible: containsMouse
-                ToolTip.text: parent.modelData.tip
+                ToolTip.text: !parent.modelData.stations ? parent.modelData.tip
+                              : containsMouse ? root.stationsTip(parent.modelData.stations) : ""
             }
         }
     }
