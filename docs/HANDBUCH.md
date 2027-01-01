@@ -2023,7 +2023,11 @@ mitlesen**, **Selbsttest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack
 Auch hier gelten USB oder USB-D, NR und Auto-Notch aus, und nicht lauter als die Bake.
 Anders ist nur Folgendes:
 
-* **Mode** ersetzt Mode, QAM und Width. Der Empfänger erkennt die Stufe selbst.
+* **Mode** ersetzt Mode, QAM und Width und gilt nur für Ihre eigene Sendung. Im
+  Empfang müssen Sie nichts einstellen, StyXmtr erkennt die Stufe von selbst. Jeder
+  Block bringt dafür eine eigene Kennung mit. Die Gegenstation darf die Stufe also
+  jederzeit wechseln, und Sie können auch mitten in einer Sendung einsteigen. Die Blöcke
+  davor fordern Sie dann nach.
 * **Reserve** hängt zusätzliche Blöcke ans Ende der Sendung. Ein Block ist ein Stück
   des Bildes, je nach Stufe 2 bis 9 Sekunden lang. Jeder Reserveblock ersetzt einen
   beliebigen Block, der unterwegs verloren ging, etwa durch eine kurze Störung. So kommt
@@ -2071,6 +2075,22 @@ so lang. In den S/N-Werten stecken 2 dB Reserve. Unter −0,8 dB ist auch BPSK 1
 dann hilft nur mehr Leistung. Ab Werk stehen QPSK 1/2, 10 % Reserve, 640 Pixel und *Normal*. Lesen Sie Ihre
 Sendung über QO-100 mit, schlägt StyXmtr danach die passende Stufe vor, und
 **Apply** stellt sie ein.
+
+**Was der Offset in Hz bedeutet.** Neben Mode und S/N steht beim Empfang ein Wert wie
+*+25 Hz*. Das ALT-Modem sendet immer um 1550 Hz im Ton. Kommt ein Signal bei 1575 Hz
+an, zeigt StyXmtr +25 Hz. In USB heißt Plus: Die Gegenstation liegt höher als Ihre
+Empfangsfrequenz. Gemessen wird an den bekannten Symbolen, die in jedem Block
+stecken. Der Wert erneuert sich deshalb mit jedem fehlerfrei gelesenen Block und bleibt
+danach stehen.
+
+Darin steckt alles, was die beiden Stationen auseinanderbringt: die Sendefrequenz der
+Gegenstation, Ihre eigene Empfangsfrequenz mit RIT und der Rest an LNB-Drift, den die
+Bakenkorrektur übrig lässt. Wer von beiden danebenliegt, verrät der Offset nicht.
+Nachstellen müssen Sie nichts, bis ±320 Hz rechnet der Empfänger ihn selbst heraus.
+
+Lesen Sie Ihre eigene Sendung über QO-100 mit, fällt die Gegenstation weg. Sind RIT
+und XIT aus und ist die Bake gerastet, sehen Sie im Wesentlichen Ihren eigenen
+Sendefehler. Genau ausmessen und abgleichen können Sie ihn mit **QTOC** (Abschnitt 7.1).
 
 ## 8. QO-100: Bake und Multimedia-Bake
 

@@ -1961,7 +1961,10 @@ lista para transmitir, **Folder**, **Large**, **Repeat**, a leitura da própria 
 **REQ Auto**, **Resend**, **REQ Ack Auto** e as mensagens. Também aqui: USB ou USB-D, NR e
 Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
 
-* **Mode** substitui Mode, QAM e Width. O recetor reconhece o nível sozinho.
+* **Mode** substitui Mode, QAM e Width e só vale para a sua própria emissão. Na receção não
+  tem de ajustar nada: o StyXmtr reconhece o nível sozinho. Para isso, cada bloco traz o
+  seu próprio identificador. Assim, a outra estação pode mudar de nível a qualquer momento,
+  e também pode entrar a meio de uma emissão. Os blocos anteriores pede-os depois.
 * **Reserve** acrescenta blocos adicionais no fim da transmissão. Um bloco é um pedaço da
   imagem e dura de 2 a 9 segundos conforme o nível. Cada bloco de reserva substitui
   qualquer bloco perdido pelo caminho, por exemplo por uma interferência breve. Assim, uma
@@ -2006,6 +2009,22 @@ As durações são sem reserva; os 10 % de fábrica acrescentam normalmente um b
 valores de S/N incluem 2 dB de reserva. Abaixo de −0,8 dB nem o BPSK 1/2 é seguro, e só
 ajuda mais potência. De fábrica estão QPSK 1/2, 10 % de reserva, 640 píxeis e *Normal*. Se ler a sua própria transmissão pelo QO-100,
 o StyXmtr propõe depois o nível adequado, e **Apply** ajusta-o.
+
+**O que significa o offset em Hz.** Durante a receção, ao lado de Mode e S/N aparece um
+valor como *+25 Hz*. O ALT-Modem emite sempre à volta de 1550 Hz no áudio. Se um sinal
+chega a 1575 Hz, o StyXmtr mostra +25 Hz. Em USB, o sinal mais significa que a outra estação
+está mais acima do que a sua frequência de receção. O StyXmtr mede-o nos símbolos conhecidos
+que cada bloco contém. Por isso, o valor renova-se com cada bloco lido sem erros e depois
+fica como está.
+
+Inclui tudo o que afasta as duas estações: a frequência de emissão da outra estação, a sua
+própria frequência de receção com o RIT e o resto da deriva do LNB que a correção pelo farol
+deixa. O offset não diz qual das duas está desviada. Não tem de reajustar nada: até ±320 Hz,
+o recetor corrige-o sozinho.
+
+Se ler a sua própria emissão pelo QO-100, a outra estação deixa de contar. Com RIT e XIT
+desligados e o farol travado, vê essencialmente o seu próprio erro de emissão. Com o **QTOC**
+(secção 7.1) pode medi-lo e calibrá-lo com precisão.
 
 ## 8. QO-100: farol e farol multimédia
 

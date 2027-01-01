@@ -2063,7 +2063,11 @@ La section est disposée comme HamDRM (section 7.8) et s'utilise de la même fa�
 USB-D, NR et Auto notch coupés, et jamais plus fort que la balise. Seuls ces points
 changent :
 
-* **Mode** remplace Mode, QAM et Width. Le récepteur reconnaît lui-même le niveau.
+* **Mode** remplace Mode, QAM et Width et ne vaut que pour votre propre émission. En
+  réception, vous n'avez rien à régler : StyXmtr reconnaît lui-même le niveau. Chaque bloc
+  porte pour cela son propre identifiant. L'autre station peut donc changer de niveau à
+  tout moment, et vous pouvez aussi prendre une émission en cours de route. Vous redemandez
+  ensuite les blocs précédents.
 * **Reserve** ajoute des blocs supplémentaires à la fin de l'émission. Un bloc est un
   morceau de l'image ; il dure de 2 à 9 secondes selon le niveau. Chaque bloc de réserve
   remplace n'importe quel bloc perdu en route, par exemple à cause d'une brève
@@ -2112,6 +2116,22 @@ presque le double. Les valeurs de S/N comprennent 2 dB de réserve. Sous −0,8 
 seule une puissance plus élevée aide. À l'origine sont réglés QPSK 1/2, 10 % de réserve, 640 pixels et *Normal*. Si vous
 lisez votre propre émission via QO-100, StyXmtr propose ensuite le bon niveau, et
 **Apply** le règle.
+
+**Ce que signifie l'offset en Hz.** En réception, une valeur comme *+25 Hz* figure à côté de
+Mode et de S/N. L'ALT-Modem émet toujours autour de 1550 Hz dans l'audio. Si un signal
+arrive à 1575 Hz, StyXmtr affiche +25 Hz. En USB, le signe plus signifie que l'autre
+station se trouve plus haut que votre fréquence de réception. StyXmtr le mesure sur les
+symboles connus que contient chaque bloc. La valeur se renouvelle donc à chaque bloc lu
+sans erreur, puis reste affichée.
+
+Elle contient tout ce qui écarte les deux stations : la fréquence d'émission de l'autre
+station, votre propre fréquence de réception avec le RIT, et le reste de dérive du LNB que
+laisse la correction par la balise. L'offset ne dit pas laquelle des deux est décalée. Vous
+n'avez rien à retoucher : jusqu'à ±320 Hz, le récepteur le corrige lui-même.
+
+Si vous lisez votre propre émission via QO-100, l'autre station n'entre plus en compte.
+Avec RIT et XIT coupés et la balise verrouillée, vous voyez pour l'essentiel votre propre
+erreur d'émission. **QTOC** (section 7.1) permet de la mesurer et de l'étalonner avec précision.
 
 ## 8. QO-100 : balise et balise multimédia
 

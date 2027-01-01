@@ -1959,7 +1959,11 @@ transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ac
 USB or USB-D, NR and auto notch off, and never louder than the beacon.
 Only this is different:
 
-* **Mode** replaces Mode, QAM and Width. The receiver recognises the stage by itself.
+* **Mode** replaces Mode, QAM and Width and only applies to your own transmission. For
+  reception there is nothing to set, StyXmtr recognises the stage by itself. Every block
+  carries its own identifier for this. So the other station may change the stage at any
+  time, and you can also join in the middle of a transmission. You then request the
+  blocks before that.
 * **Reserve** appends extra blocks to the transmission. A block is a piece of the
   picture, 2 to 9 seconds long depending on the stage. Each spare block replaces any one
   block that got lost on the way, for example in a short burst of interference. So a
@@ -2005,6 +2009,22 @@ twice as long. The S/N values include 2 dB in reserve. Below −0.8 dB not even 
 more power helps. As delivered, QPSK 1/2, 10 % reserve, 640 pixels and *Normal* are set. If you monitor your
 own transmission over QO-100, StyXmtr then suggests the right stage, and **Apply**
 sets it.
+
+**What the offset in Hz means.** During reception a value such as *+25 Hz* is shown next
+to Mode and S/N. The ALT-Modem always transmits around 1550 Hz in the audio. If a signal
+arrives at 1575 Hz, StyXmtr shows +25 Hz. In USB, plus means that the other station is
+higher than your receive frequency. StyXmtr measures this on the known symbols
+contained in every block. The value is therefore renewed with every block read without
+errors, and then stays as it is.
+
+It contains everything that puts the two stations apart: the transmit frequency of the
+other station, your own receive frequency including RIT, and whatever LNB drift the beacon
+correction leaves over. The offset does not tell you which of the two is off. You need not
+retune: up to ±320 Hz the receiver corrects it by itself.
+
+If you monitor your own transmission over QO-100, the other station drops out. With RIT
+and XIT off and the beacon locked, you essentially see your own transmit error. You can
+measure and calibrate it precisely with **QTOC** (section 7.1).
 
 ## 8. QO-100: beacon and multimedia beacon
 

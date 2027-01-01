@@ -1995,7 +1995,11 @@ lista para transmitir, **Folder**, **Large**, **Repeat**, la lectura de la trans
 USB o USB-D, NR y Auto notch desactivados, y nunca más fuerte que la baliza. Solo
 cambia lo siguiente:
 
-* **Mode** sustituye a Mode, QAM y Width. El receptor reconoce el nivel por sí solo.
+* **Mode** sustituye a Mode, QAM y Width y solo vale para su propia transmisión. En
+  recepción no hay que ajustar nada: StyXmtr reconoce el nivel por sí solo. Para ello,
+  cada bloque lleva su propio identificador. Así, la otra estación puede cambiar de nivel
+  en cualquier momento, y usted también puede incorporarse en mitad de una transmisión.
+  Los bloques anteriores los pide después.
 * **Reserve** añade bloques adicionales al final de la transmisión. Un bloque es un trozo
   de la imagen y dura de 2 a 9 segundos según el nivel. Cada bloque de reserva sustituye a
   cualquier bloque perdido por el camino, por ejemplo por una interferencia breve. Así, una
@@ -2040,6 +2044,22 @@ Las duraciones son sin reserva; el 10 % de fábrica suele añadir un bloque a un
 Los valores de S/N incluyen 2 dB de reserva. Por debajo de −0,8 dB ni siquiera BPSK 1/2 es
 seguro, y solo ayuda más potencia. De fábrica están QPSK 1/2, 10 % de reserva, 640 píxeles y *Normal*. Si lee su propia
 transmisión por QO-100, StyXmtr propone después el nivel adecuado, y **Apply** lo ajusta.
+
+**Qué significa el offset en Hz.** Durante la recepción, junto a Mode y S/N aparece un
+valor como *+25 Hz*. El ALT-Modem transmite siempre en torno a 1550 Hz en el audio. Si una
+señal llega a 1575 Hz, StyXmtr muestra +25 Hz. En USB, el signo más significa que la otra
+estación está más alta que su frecuencia de recepción. StyXmtr lo mide con los símbolos
+conocidos que contiene cada bloque. Por eso el valor se renueva con cada bloque leído sin
+errores y después se queda como está.
+
+Incluye todo lo que separa a las dos estaciones: la frecuencia de transmisión de la otra
+estación, su propia frecuencia de recepción con el RIT y el resto de la deriva del LNB que
+deja la corrección por baliza. El offset no le dice cuál de las dos está desviada. No
+tiene que reajustar nada: hasta ±320 Hz, el receptor lo corrige por sí mismo.
+
+Si lee su propia transmisión por QO-100, la otra estación queda fuera de la cuenta. Con RIT
+y XIT desactivados y la baliza enganchada, ve básicamente su propio error de transmisión.
+Con **QTOC** (apartado 7.1) puede medirlo y calibrarlo con precisión.
 
 ## 8. QO-100: baliza y baliza multimedia
 

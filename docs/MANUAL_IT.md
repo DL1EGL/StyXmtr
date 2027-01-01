@@ -1996,7 +1996,11 @@ l'elenco da trasmettere, **Folder**, **Large**, **Repeat**, la lettura della pro
 **REQ Auto**, **Resend**, **REQ Ack Auto** e i messaggi. Anche qui: USB o USB-D, NR e
 Auto notch spenti, e mai più forte del faro. Cambia solo questo:
 
-* **Mode** sostituisce Mode, QAM e Width. Il ricevitore riconosce il livello da solo.
+* **Mode** sostituisce Mode, QAM e Width e vale solo per la sua trasmissione. In ricezione
+  non deve impostare nulla: StyXmtr riconosce il livello da solo. Per questo ogni blocco
+  porta con sé un proprio identificativo. L'altra stazione può quindi cambiare livello in
+  qualsiasi momento, e lei può anche inserirsi a metà di una trasmissione. I blocchi
+  precedenti li richiede poi.
 * **Reserve** aggiunge blocchi supplementari alla fine della trasmissione. Un blocco è un
   pezzo dell'immagine e dura da 2 a 9 secondi secondo il livello. Ogni blocco di riserva
   sostituisce un qualsiasi blocco perso per strada, per esempio per un breve disturbo. Così
@@ -2043,6 +2047,22 @@ Le durate sono senza riserva; il 10 % iniziale aggiunge di solito un blocco a un
 doppio. I valori di S/N comprendono 2 dB di riserva. Sotto −0,8 dB nemmeno BPSK 1/2 è sicuro, e
 aiuta solo più potenza. All'inizio sono impostati QPSK 1/2, 10 % di riserva, 640 pixel e *Normal*. Se legge la
 propria trasmissione via QO-100, StyXmtr propone poi il livello adatto, e **Apply** lo imposta.
+
+**Che cosa significa l'offset in Hz.** Durante la ricezione, accanto a Mode e S/N compare un
+valore come *+25 Hz*. L'ALT-Modem trasmette sempre intorno a 1550 Hz nell'audio. Se un
+segnale arriva a 1575 Hz, StyXmtr mostra +25 Hz. In USB il segno più significa che l'altra
+stazione è più in alto della sua frequenza di ricezione. StyXmtr lo misura sui simboli noti
+contenuti in ogni blocco. Il valore si rinnova quindi con ogni blocco letto senza errori e
+poi resta fermo.
+
+Contiene tutto ciò che allontana le due stazioni: la frequenza di trasmissione dell'altra
+stazione, la sua frequenza di ricezione con il RIT e il resto della deriva dell'LNB che la
+correzione con il faro lascia. L'offset non dice quale delle due è fuori frequenza. Non deve
+ritoccare nulla: fino a ±320 Hz il ricevitore lo corregge da solo.
+
+Se legge la propria trasmissione via QO-100, l'altra stazione esce dal conto. Con RIT e XIT
+spenti e il faro agganciato vede in sostanza il proprio errore di trasmissione. Con **QTOC**
+(sezione 7.1) può misurarlo e calibrarlo con precisione.
 
 ## 8. QO-100: faro e beacon multimediale
 
