@@ -3247,6 +3247,30 @@ private Q_SLOTS:
         call(*f.rig, "set_vfo", {Value::string("split"), Value::boolean(false)});
         call(*f.rig, "set_vfo", {Value::string("xit"), Value::boolean(false)});
         QCOMPARE(call(*f.rig, "tx_frequency_hz").asInt(), std::int64_t(k2m));
+        // The other VFO by name: reception stays, with split the transmission follows.
+        call(*f.rig, "set_vfo_frequency", {Value::string("b"), Value::number(kDial + 2000.0)});
+        QCOMPARE(call(*f.rig, "vfo_settings").get("freq_b_hz").asInt(), std::int64_t(kDial) + 2000);
+        QCOMPARE(call(*f.rig, "read_state").get("freq_hz").asInt(), std::int64_t(k2m));
+        QCOMPARE(call(*f.rig, "band_info").get("band").asString(), std::string("2m"));
+        call(*f.rig, "set_vfo", {Value::string("split"), Value::boolean(true)});
+        QCOMPARE(call(*f.rig, "tx_frequency_hz").asInt(), std::int64_t(kDial) + 2000);
+        call(*f.rig, "set_vfo_frequency", {Value::string("b"), Value::number(kDial)});
+        QCOMPARE(call(*f.rig, "tx_frequency_hz").asInt(), std::int64_t(kDial));
+        call(*f.rig, "set_vfo", {Value::string("split"), Value::boolean(false)});
+        // By the name of the active one it is ordinary tuning.
+        call(*f.rig, "set_vfo_frequency", {Value::string("a"), Value::number(k2m + 1000.0)});
+        QCOMPARE(call(*f.rig, "read_state").get("freq_hz").asInt(), std::int64_t(k2m) + 1000);
+        call(*f.rig, "set_vfo_frequency", {Value::string("a"), Value::number(k2m)});
+        // Out of reach, a wrong name and the lock: refused, nothing changes.
+        QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "set_vfo_frequency",
+                                                         {Value::string("b"), Value::number(10'600'000'000.0)}));
+        QVERIFY_THROWS_EXCEPTION(rig::RigException,
+                                 call(*f.rig, "set_vfo_frequency", {Value::string("c"), Value::number(kDial)}));
+        call(*f.rig, "set_vfo", {Value::string("vfo_lock"), Value::boolean(true)});
+        QVERIFY_THROWS_EXCEPTION(
+            rig::RigException, call(*f.rig, "set_vfo_frequency", {Value::string("b"), Value::number(kDial + 1000.0)}));
+        call(*f.rig, "set_vfo", {Value::string("vfo_lock"), Value::boolean(false)});
+        QCOMPARE(call(*f.rig, "vfo_settings").get("freq_b_hz").asInt(), std::int64_t(kDial));
         // A <-> B: A now hears what was on B.
         call(*f.rig, "set_vfo", {Value::string("vfo_swap")});
         vfo = call(*f.rig, "vfo_settings");

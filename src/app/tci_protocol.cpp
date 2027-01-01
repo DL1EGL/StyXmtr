@@ -320,6 +320,14 @@ std::map<std::string, std::string> stateMessages(const Station& s) {
         put("dds:0", std::to_string(centre));
         put("if:0,0", std::to_string(s.hz - centre));
         put("vfo:0,0", std::to_string(s.hz));
+        // Channel 0 is always the VFO that is heard, whether A or B, channel 1 the other
+        // one. It is not received, it only transmits in split.
+        if (s.otherHz) {
+            put("rx_channel_enable:0,0", "true");
+            put("rx_channel_enable:0,1", "false");
+            put("if:0,1", std::to_string(*s.otherHz - centre));
+            put("vfo:0,1", std::to_string(*s.otherHz));
+        }
     }
     if (!s.mode.empty()) {
         put("modulation:0", s.mode);
@@ -388,7 +396,7 @@ std::vector<std::string> greeting(const std::string& program, bool receiveOnly) 
     return {command("vfo_limits", {"500", "11000000000"}),
             ifLimits(48'000),
             command("trx_count", {"1"}),
-            command("channels_count", {"1"}),
+            command("channels_count", {receiveOnly ? "1" : "2"}),
             command("device", {program}),
             command("receive_only", {boolText(receiveOnly)}),
             command("modulations_list", names),

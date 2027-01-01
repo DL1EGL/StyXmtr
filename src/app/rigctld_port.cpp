@@ -204,6 +204,10 @@ public:
             return radio_.scope().value(name);
         }
         if (area == "vfo") {
+            if (key == "other_hz") { // the VFO that is not heard; empty: it cannot be set
+                return radio_.canSetOtherVfo() ? radio_.vfo().value(radio_.otherVfo() + QStringLiteral("_hz"))
+                                               : QVariant();
+            }
             return radio_.vfo().value(name);
         }
         if (area == "auto") {
@@ -360,6 +364,12 @@ public:
                 return Outcome::Unavailable;
             }
             return rigCall([&] { radio_.setScope(name, value); });
+        }
+        if (fullKey == "vfo/other_hz") {
+            if (!radio_.canSetOtherVfo()) {
+                return Outcome::Unavailable;
+            }
+            return rigCall([&] { radio_.setOtherVfoHz(value.toDouble()); });
         }
         if (area == "vfo") {
             if (!radio_.vfo().contains(name) || key == "vfo") {

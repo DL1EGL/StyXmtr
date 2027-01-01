@@ -4,8 +4,9 @@
 //
 // What is there: frequency, mode, PTT, tune, RIT, XIT, power, filter width, volume, NR,
 // notch, squelch, AGC, the meters, receive audio, transmit audio and I/Q. Spots and CW
-// are not. One receiver with one channel; split can only be
-// switched off from outside, because the client cannot see or set the other VFO.
+// are not. One receiver with two channels: channel 0 is the VFO that is heard, channel 1
+// the other one. That one is not received, it is there for split. A rig service that
+// cannot set the other VFO yet shows no channel 1, and split can only be switched off.
 //
 // Threads: the sockets and the audio live in a thread of their own (`styxmtr-tci`).
 // The user interface may stall while a window is moved, the audio must not. The rig
@@ -107,6 +108,11 @@ private:
     std::string applyTune(int client, bool on);
     void applyReceiver(const Command& command);
     void tuneOff();
+    std::string applyOtherVfo(bool offset, std::int64_t number);
+    std::string applySplit(int client, bool on);
+    void splitOff();
+    void left(int client);
+    bool onAir() const;
     Station station();
     Meters meters();
     // From the worker: the highest and the narrowest rate asked for, 0 = nobody.
@@ -147,6 +153,8 @@ private:
     int keyedBy_ = 0;       // client that keyed, 0 = none
     bool streaming_ = false; // it transmits its own audio
     int tunedBy_ = 0;        // client that switched Tune on, 0 = none
+    int splitBy_ = 0;        // client that switched split on, 0 = none or the operator
+    bool splitEnds_ = false; // it is gone; split goes off as soon as nothing is on the air
     QString error_;
 };
 

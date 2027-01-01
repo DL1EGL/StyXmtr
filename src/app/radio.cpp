@@ -2381,6 +2381,26 @@ void Radio::setVfo(const QString& key, const QVariant& value) {
     }
 }
 
+bool Radio::canSetOtherVfo() const {
+    return client_ && connected_ && client_->has("set_vfo_frequency") &&
+           vfo_.contains(otherVfo() + QStringLiteral("_hz"));
+}
+
+QString Radio::otherVfo() const {
+    return vfo_.value(QStringLiteral("vfo")).toString() == QLatin1String("b") ? QStringLiteral("freq_a")
+                                                                              : QStringLiteral("freq_b");
+}
+
+void Radio::setOtherVfoHz(double hz) {
+    if (!std::isfinite(hz)) {
+        return;
+    }
+    const std::string name = otherVfo() == QLatin1String("freq_a") ? "a" : "b";
+    if (attempt([&] { client_->call("set_vfo_frequency", {Value::string(name), Value::number(std::round(hz))}); })) {
+        refreshVfo();
+    }
+}
+
 void Radio::autoVfoStart() {
     if (attempt([&] { client_->call("auto_vfo_start"); })) {
         refreshVfo();

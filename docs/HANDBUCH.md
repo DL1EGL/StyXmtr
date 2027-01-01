@@ -2214,8 +2214,8 @@ Warnfarbe.
 StyXmtr geht auf Empfang, wenn das Programm die Verbindung verliert, wenn es
 drei Sekunden lang keinen Ton mehr liefert oder wenn Sie die PTT-Taste drücken.
 Erreichbar ist der Server nur auf demselben Rechner. Spots und CW überträgt er
-nicht, und Split lässt sich von außen nicht einschalten. Damit Ton ankommt, muss
-StyXmtr selbst einen Lautsprecher oder Ausgang öffnen können.
+nicht. Damit Ton ankommt, muss StyXmtr selbst einen Lautsprecher oder Ausgang
+öffnen können.
 
 **Bedienen und Anzeigen über TCI.** Ein Programm kann über TCI auch die
 Filterbreite, die Lautstärke, AF Mute, NR, Auto-Notch, Squelch und die AGC
@@ -2238,6 +2238,18 @@ Sie vielleicht erwarten:
 
 Schaltet ein Programm TX-Tune ein, sendet StyXmtr mit dem gewählten Tune-Signal.
 Bricht die Verbindung ab, geht TX-Tune sofort wieder aus.
+
+**Split über TCI.** Ein Programm sieht beide VFOs, kann beide verstellen und Split
+ein- und ausschalten. Kanal 0 ist für das Programm immer der VFO, den Sie hören,
+Kanal 1 der andere. Das gilt auch, wenn Sie gerade auf VFO B empfangen. In WSJT-X
+geht damit auch *Split: Rig*, und *None* funktioniert weiter wie gewohnt.
+
+Solange gesendet wird, bleibt bei Split die Sendefrequenz stehen, auch wenn ein
+Programm sie ändern will. Hat ein Programm Split eingeschaltet und beendet die
+Verbindung, schaltet StyXmtr Split wieder aus. Ihr eigenes Split bleibt an.
+Manche Programme schalten Split allerdings beim Verbinden selbst aus, WSJT-X zum
+Beispiel. Beide VFOs gleichzeitig hören Sie damit nicht. Ist der Dienst an der
+Bridge älter, bleibt Split für Programme gesperrt.
 
 **I/Q-Daten über TCI.** Skimmer und Panorama-Programme brauchen nicht den Ton,
 sondern einen ganzen Ausschnitt des Bandes. Den holen sie sich als I/Q-Strom

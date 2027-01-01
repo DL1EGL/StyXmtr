@@ -312,6 +312,7 @@ private:
     std::int64_t txFrequencyHz();
     std::int64_t& vfoSlot(const std::string& name);
     void setVfo(const std::string& key, const wire::Value& value);
+    void setVfoFrequency(const std::string& name, double hzIn);
     void vfoEqualize();
     void vfoBToA();
     void vfoSwap();

@@ -382,6 +382,7 @@ The control matrix lists which stage each command reaches, in the block "Externa
 | Command | Stage |
 |---|---|
 | rigctld `F`, TCI `VFO`/`DDS`/`IF`, MIDI `vfo`/`vfo_dyn` | RX NCO, RX LO on band change; TX NCO follows |
+| TCI `VFO:0,1`/`IF:0,1`, `SPLIT_ENABLE` | the VFO that is not heard through `set_vfo_frequency`; with split the TX NCO follows, reception stays |
 | rigctld `M`, TCI `MODULATION`, MIDI `mode:*` | demodulator, modulator, filter set |
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
 | TCI `TRX` | PTT with its own audio (`Transmit::startStream`), without running audio `Transmit::setPtt` |

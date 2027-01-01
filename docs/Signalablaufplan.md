@@ -382,6 +382,7 @@ Welche Stufen die Kommandos treffen, steht in der Matrix im Block „Externe Ste
 | Kommando | Stufe |
 |---|---|
 | rigctld `F`, TCI `VFO`/`DDS`/`IF`, MIDI `vfo`/`vfo_dyn` | RX-NCO, bei Bandwechsel RX-LO; TX-NCO folgt |
+| TCI `VFO:0,1`/`IF:0,1`, `SPLIT_ENABLE` | der nicht gehörte VFO über `set_vfo_frequency`; bei Split folgt der TX-NCO, der Empfang bleibt |
 | rigctld `M`, TCI `MODULATION`, MIDI `mode:*` | Demodulator, Modulator, Filtersatz |
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
 | TCI `TRX` | PTT mit eigenem Ton (`Transmit::startStream`), ohne laufenden Ton `Transmit::setPtt` |

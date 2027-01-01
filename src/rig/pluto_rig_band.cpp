@@ -128,6 +128,30 @@ void PlutoRig::setVfo(const std::string& key, const Value& value) {
     }
 }
 
+// The frequency of one VFO by name, also of the one that is not heard: a program that
+// works in split sets it. Reception stays where it is, the transmit branch follows.
+void PlutoRig::setVfoFrequency(const std::string& name, double hzIn) {
+    check();
+    if (name != "a" && name != "b") {
+        throw refused("unbekannter VFO: '" + name + "'");
+    }
+    std::unique_lock lock(mutex_);
+    if (vfo_.vfo == name) {
+        lock.unlock();
+        setFrequency(hzIn);
+        return;
+    }
+    if (vfo_.lock) {
+        throw refused("Die VFO-Sperre ist gesetzt. Zu lösen ist sie im Reiter VFO.");
+    }
+    if (chain_) {
+        // What this radio cannot hear could not become the active VFO either.
+        checkReachable(hzIn);
+    }
+    vfoSlot(name) = static_cast<std::int64_t>(hzIn);
+    txFollow();
+}
+
 // A = B: B takes over A, not the other way round.
 void PlutoRig::vfoEqualize() {
     std::lock_guard lock(mutex_);

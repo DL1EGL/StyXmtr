@@ -492,6 +492,22 @@
       "returns": "None",
       "doc": "Beim Senden nur alle ``seconds`` einen Wasserfall-Durchlauf rechnen."
     },
+    "set_vfo_frequency": {
+      "params": [
+        {
+          "name": "vfo",
+          "kind": "positional_or_keyword",
+          "type": "str"
+        },
+        {
+          "name": "hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "doc": "Frequenz von VFO \"a\" oder \"b\" setzen, auch von dem, der gerade nicht empfängt. Der Empfang bleibt dabei stehen, bei Split folgt der Sender. Nur StyXmtr, nicht im Python-Dienst."
+    },
     "set_vfo": {
       "params": [
         {

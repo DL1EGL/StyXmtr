@@ -2183,9 +2183,8 @@ L'avviso accanto ai campi appare allora nel colore di avvertimento.
 
 StyXmtr torna in ricezione quando il programma perde la connessione, quando non
 fornisce audio per tre secondi o quando lei preme il pulsante PTT. Il server si
-raggiunge solo dallo stesso computer. Non trasporta spot né CW, e lo split non si
-può attivare dall'esterno. Perché l'audio arrivi, StyXmtr deve poter aprire un
-altoparlante o un'uscita.
+raggiunge solo dallo stesso computer. Non trasporta spot né CW. Perché l'audio
+arrivi, StyXmtr deve poter aprire un altoparlante o un'uscita.
 
 **Comandi e letture via TCI.** Un programma può regolare via TCI anche la
 larghezza del filtro, il volume, AF Mute, NR, Auto Notch, lo squelch e l'AGC, e
@@ -2208,6 +2207,18 @@ trasmissione. Alcuni valori sono diversi da come forse se li aspetta:
 
 Quando un programma accende TX-Tune, StyXmtr trasmette il segnale di Tune scelto.
 Se la connessione cade, TX-Tune si spegne subito.
+
+**Split via TCI.** Un programma vede entrambi i VFO, può sintonizzarli tutti e due
+e accendere o spegnere lo split. Per il programma il canale 0 è sempre il VFO che
+lei ascolta e il canale 1 l'altro, anche quando riceve sul VFO B. In WSJT-X
+funziona così anche *Split: Rig*; *None* va come prima.
+
+Mentre si trasmette in split, la frequenza di trasmissione resta ferma, anche se
+un programma vuole cambiarla. Se un programma ha acceso lo split e si scollega,
+StyXmtr lo spegne di nuovo. Lo split acceso da lei resta acceso. Alcuni programmi
+però lo spengono quando si collegano, per esempio WSJT-X. Con questo non ascolta
+i due VFO insieme. Se il servizio sul bridge è più vecchio, i programmi non
+possono accendere lo split.
 
 **Dati I/Q via TCI.** Agli skimmer e ai programmi panoramici non serve l'audio,
 ma un'intera porzione della banda. La ricevono come flusso I/Q dalla stessa

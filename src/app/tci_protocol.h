@@ -80,6 +80,8 @@ struct Station {
     bool connected = false;
     std::int64_t hz = 0;
     std::int64_t centreHz = 0; // of the I/Q stream, 0 while none runs
+    // The VFO that is not heard, channel 1; nothing: it cannot be set from outside.
+    std::optional<std::int64_t> otherHz;
     std::string mode; // TCI name
     bool tx = false;
     bool txEnabled = false;

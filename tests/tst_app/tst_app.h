@@ -601,6 +601,8 @@ private Q_SLOTS:
     void tciProtocol();
     void tciControls();
     void tciReceiverAndTune();
+    void tciSplit();
+    void tciSplitInTheRadio();
     void tciMeters();
     void tciReceiveOnly();
     void tciTuneInTheRadio();

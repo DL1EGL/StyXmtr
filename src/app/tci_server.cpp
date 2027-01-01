@@ -100,6 +100,7 @@ const std::map<std::string, Parameter> kParameters = {
     {"agc_mode", {1, "agc"}},
     {"agc_gain", {1, "agc_gain"}},
     {"rx_enable", {1, nullptr}},
+    {"rx_channel_enable", {2, nullptr}},
     {"tx_enable", {1, nullptr}},
 };
 
@@ -107,6 +108,10 @@ const std::map<std::string, Parameter> kParameters = {
 const std::set<std::string> kReceiveAreas = {"vfo", "mode", "filter", "nr", "squelch", "squelch_level"};
 
 std::string areaOf(const std::string& key) {
+    // The two VFOs are set one right after the other: neither may displace the other.
+    if (key == "vfo:0,1" || key == "if:0,1") {
+        return "vfo_b";
+    }
     const auto it = kParameters.find(key.substr(0, key.find(':')));
     return it != kParameters.end() && it->second.area != nullptr ? it->second.area : std::string();
 }
@@ -173,7 +178,8 @@ public:
             const auto before = messages_.find(key);
             if (before == messages_.end() || before->second != message) {
                 changed.push_back(message);
-                if (!first) { // the state at the start is nobody's change
+                // IF:0,1 also moves when only the VFO that is heard is tuned.
+                if (!first && key != "if:0,1") { // the state at the start is nobody's change
                     hold(areaOf(key), by);
                 }
             }
@@ -370,7 +376,7 @@ private:
         if (tx_.client == id) {
             txEnd();
         }
-        toServer([server = &server_, id] { server->release(id, "Verbindung weg"); });
+        toServer([server = &server_, id] { server->left(id); });
         report();
     }
 
@@ -436,7 +442,12 @@ private:
         }
     }
 
-    void onParameter(Client& client, const Command& command) {
+    void onParameter(Client& client, const Command& asked) {
+        Command command = asked;
+        if (command.name == "split_enable" && command.args.size() == 1 &&
+            (lower(command.args[0]) == "true" || lower(command.args[0]) == "false")) {
+            command.args.insert(command.args.begin(), "0"); // some programs leave the receiver out
+        }
         if (command.name == "start" || command.name == "stop") {
             // Opening and closing the Pluto stays with the operator.
             send(client, messages_["start"]);
@@ -463,17 +474,12 @@ private:
             send(client, answer);
             return;
         }
-        const std::string area = known->second.area;
+        const std::string area = areaOf(key);
         const std::string& value = command.args[known->second.names];
         if (server_.receiveOnly() && !kReceiveAreas.contains(area)) {
             if (area == "trx" && parseBool(value)) {
                 log::warning(kLog, "TCI: Senden abgelehnt, dieser Port empfängt nur");
             }
-            send(client, answer);
-            return;
-        }
-        if (area == "split" && parseBool(value)) {
-            log::warning(kLog, "TCI: Split von außen abgelehnt, das Programm sieht die zweite Frequenz nicht");
             send(client, answer);
             return;
         }
@@ -959,6 +965,9 @@ void Server::stop() {
     watch_.stop();
     release(keyedBy_, "TCI-Server aus");
     release(tunedBy_, "TCI-Server aus");
+    if (splitBy_ != 0) {
+        splitOff();
+    }
     Worker* worker = worker_;
     {
         const std::lock_guard lock(workerMutex_);
@@ -1187,6 +1196,9 @@ Station Server::station() {
         // Split transmits on the other VFO.
         const bool onB = rig_.control("vfo/vfo").toString() == QLatin1String("b");
         const QVariant other = rig_.control(onB ? "vfo/freq_a_hz" : "vfo/freq_b_hz");
+        if (const QVariant settable = rig_.control("vfo/other_hz"); transmit_ != nullptr && settable.isValid()) {
+            out.otherHz = std::llround(settable.toDouble());
+        }
         out.txHz = (out.split && other.isValid() ? std::llround(other.toDouble()) : out.hz) + (out.xit ? out.xitHz : 0);
         const auto flag = [this](const char* key) {
             const QVariant value = rig_.control(key);
@@ -1216,6 +1228,10 @@ Station Server::station() {
     if (!out.tune) {
         tunedBy_ = 0; // the operator or the rig's own limit ended it
     }
+    if (!out.split) {
+        splitBy_ = 0; // likewise
+        splitEnds_ = false;
+    }
     return out;
 }
 
@@ -1238,6 +1254,9 @@ Meters Server::meters() {
 }
 
 void Server::announce() {
+    if (splitEnds_ && !onAir()) {
+        splitOff();
+    }
     const Station now = station();
     if (running() && !(now == last_)) {
         last_ = now;
@@ -1266,6 +1285,12 @@ void Server::apply(int client, const std::string& key, const Command& command, b
         if (mode && modeName(*mode) != station().mode) {
             why = rig_.setMode(*mode);
         }
+    } else if (areaOf(key) == "vfo_b") {
+        if (number) {
+            why = applyOtherVfo(command.name == "if", *number);
+        }
+    } else if (command.name == "split_enable") {
+        why = applySplit(client, parseBool(value));
     } else if (command.name == "vfo" || command.name == "dds" || command.name == "if") {
         if (number) {
             // VFO = DDS + IF: a new centre takes the frequency along, a new IF moves
@@ -1294,7 +1319,7 @@ void Server::apply(int client, const std::string& key, const Command& command, b
         if (number) {
             rig_.setControl("tx/tx_tune_power", int(std::clamp<std::int64_t>(*number, 0, 100)));
         }
-    } else if (command.name == "rit_enable" || command.name == "xit_enable" || command.name == "split_enable") {
+    } else if (command.name == "rit_enable" || command.name == "xit_enable") {
         rig_.setControl("vfo/" + command.name.substr(0, command.name.find('_')), parseBool(value));
     } else {
         applyReceiver(command);
@@ -1348,6 +1373,70 @@ void Server::applyReceiver(const Command& command) {
             }
         }
     }
+}
+
+bool Server::onAir() const {
+    return transmit_ != nullptr && (transmit_->ptt() || transmit_->onAir());
+}
+
+std::string Server::applyOtherVfo(bool offset, std::int64_t number) {
+    const Station now = station();
+    if (!now.otherHz) {
+        return "der zweite VFO lässt sich hier nicht setzen";
+    }
+    const std::int64_t hz = offset ? (now.centreHz > 0 ? now.centreHz : now.hz) + number : number;
+    if (hz <= 0) {
+        return "Frequenz ungültig";
+    }
+    if (hz == *now.otherHz) {
+        return {};
+    }
+    if (now.split && onAir()) {
+        return "während des Sendens bleibt die Sendefrequenz stehen";
+    }
+    return rig_.setControl("vfo/other_hz", double(hz)) == rigctld::Outcome::Ok ? std::string() : "abgelehnt";
+}
+
+// Split moves the transmission to the other VFO, and StyXmtr remembers it: whoever
+// switched it on takes it along when leaving, or the operator would go on transmitting there.
+std::string Server::applySplit(int client, bool on) {
+    const Station now = station();
+    if (now.split == on) {
+        if (splitEnds_) { // the one before has just left, a new one carries on
+            splitEnds_ = false;
+            splitBy_ = client;
+        }
+        return {};
+    }
+    if (on && !now.otherHz) {
+        return "der zweite VFO lässt sich hier nicht setzen";
+    }
+    if (onAir()) {
+        return "während des Sendens bleibt die Sendefrequenz stehen";
+    }
+    if (rig_.setControl("vfo/split", on) != rigctld::Outcome::Ok) {
+        return "abgelehnt";
+    }
+    splitBy_ = on ? client : 0;
+    splitEnds_ = false;
+    return {};
+}
+
+void Server::splitOff() {
+    if (rig_.control("vfo/split").toBool()) {
+        log::info(kLog, "TCI: Programm weg, Split aus");
+        rig_.setControl("vfo/split", false);
+    }
+    splitBy_ = 0;
+    splitEnds_ = false;
+}
+
+// A client is gone. Its split ends with the next tick in which nothing is on the air.
+void Server::left(int client) {
+    if (client != 0 && client == splitBy_) {
+        splitEnds_ = true;
+    }
+    release(client, "Verbindung weg");
 }
 
 // Tune transmits, so it belongs to whoever switched it on, like the PTT.

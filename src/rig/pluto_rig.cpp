@@ -81,6 +81,7 @@ const std::vector<std::string> kMethods = {
     "tx_settings",
     "unpin_beacon",
     "set_vfo",
+    "set_vfo_frequency",
     "vfo_settings",
     "auto_rit_set",
     "auto_rit_status",
@@ -2326,6 +2327,10 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name == "set_vfo") {
         setVfo(textOf(args.at(0, "key")), args.orDefault(1, "value", Value::null()));
+        return {};
+    }
+    if (name == "set_vfo_frequency") {
+        setVfoFrequency(textOf(args.at(0, "vfo")), finiteNumber(args.at(1, "hz"), "Frequenz"));
         return {};
     }
     if (name == "band_info") {

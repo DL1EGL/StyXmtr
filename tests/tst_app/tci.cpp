@@ -407,6 +407,119 @@ void TstApp::tciReceiverAndTune() {
     tx.detach();
 }
 
+// Both VFOs, and split from outside.
+void TstApp::tciSplit() {
+    app::Transmit tx(true, true, true);
+    StreamRig rig;
+    tx.attach(&rig, nullptr);
+    StreamPort port(tx);
+    port.values = {{"vfo/vfo", "a"},
+                   {"vfo/split", false},
+                   {"vfo/freq_b_hz", 10'489'900'000.0},
+                   {"vfo/other_hz", 10'489'900'000.0}};
+    tci::Server server(port, tx);
+    QVERIFY(server.start(0));
+    const auto split = [&port] { return port.values["vfo/split"].toBool(); };
+    const auto other = [&port] { return std::llround(port.values["vfo/other_hz"].toDouble()); };
+    auto program = std::make_unique<Program>(server.port());
+    QVERIFY(program->ready());
+    for (const char* line : {"channels_count:2", "vfo:0,0,10489800000", "vfo:0,1,10489900000", "if:0,1,100000",
+                             "rx_channel_enable:0,0,true", "rx_channel_enable:0,1,false", "split_enable:0,false"}) {
+        QVERIFY2(program->lines.contains(QString::fromLatin1(line)), line);
+    }
+    // Channel 1 is the VFO that is not heard; channel 0 stays where it is.
+    QVERIFY(program->ask("vfo:0,1,10489910000;", "vfo:0,1,10489910000"));
+    QCOMPARE(other(), 10'489'910'000LL);
+    QCOMPARE(port.freqHz, std::int64_t(10'489'800'000));
+    QVERIFY(program->ask("vfo:0,1;", "vfo:0,1,10489910000"));
+    QVERIFY(program->ask("if:0,1,-5000;", "vfo:0,1,10489795000"));
+    QVERIFY(program->ask("vfo:0,1,0;", "vfo:0,1,10489795000"));
+    QVERIFY(program->ask("rx_channel_enable:0,1,true;", "rx_channel_enable:0,1,false"));
+    // Both in one go, several times: the last of each counts, neither displaces the other.
+    program->socket.sendTextMessage(QStringLiteral("vfo:0,0,10489801000;vfo:0,1,10489901000;vfo:0,0,10489802000;"
+                                                   "vfo:0,1,10489902000;vfo:0,0,10489803000;vfo:0,1,10489903000;"));
+    QTRY_COMPARE(port.freqHz, std::int64_t(10'489'803'000));
+    QTRY_COMPARE(other(), 10'489'903'000LL);
+    // As the programs do it: split on, then the transmit frequency. Off also without the
+    // number of the receiver.
+    QVERIFY(program->ask("split_enable:0,true;", "split_enable:0,true"));
+    QVERIFY(split());
+    QVERIFY(program->ask("vfo:0,1,10489904000;", "vfo:0,1,10489904000"));
+    QVERIFY(program->ask("split_enable:false;", "split_enable:0,false"));
+    QVERIFY(!split());
+    // What the rig refuses stays as it is, and the program hears it.
+    port.refuse = "vfo/other_hz";
+    QVERIFY(program->ask("vfo:0,1,10489950000;", "vfo:0,1,10489904000"));
+    port.refuse.clear();
+    // On the air neither split nor its frequency move.
+    QVERIFY(program->ask("split_enable:0,true;", "split_enable:0,true"));
+    tx.setPtt(true);
+    QVERIFY(tx.ptt());
+    QVERIFY(program->ask("vfo:0,1,10489950000;", "vfo:0,1,10489904000"));
+    QVERIFY(program->ask("split_enable:0,false;", "split_enable:0,true"));
+    QCOMPARE(other(), 10'489'904'000LL);
+    // The program disappears while somebody transmits: split ends after that, not before.
+    program->socket.close();
+    QTRY_COMPARE(server.clients(), 0);
+    QTest::qWait(150);
+    QVERIFY(split());
+    tx.setPtt(false);
+    QTRY_VERIFY(!split());
+    // The operator's own split outlives a program that leaves.
+    port.values["vfo/split"] = true;
+    program = std::make_unique<Program>(server.port());
+    QVERIFY(program->ready());
+    QVERIFY(program->ask("split_enable:0,true;", "split_enable:0,true"));
+    program->socket.close();
+    QTRY_COMPARE(server.clients(), 0);
+    QTest::qWait(150);
+    QVERIFY(split());
+    port.values["vfo/split"] = false;
+    // The server stops: what a program switched on goes off.
+    program = std::make_unique<Program>(server.port());
+    QVERIFY(program->ready());
+    QTest::qWait(250); // the hold time
+    QVERIFY(program->ask("split_enable:0,true;", "split_enable:0,true"));
+    server.stop();
+    QVERIFY(!split());
+    tx.detach();
+}
+
+// The simulated rig: the same path as on the Pluto, with VFO A and with VFO B active.
+void TstApp::tciSplitInTheRadio() {
+    app::Radio radio(synthConfig(), {true, false, true});
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    QVERIFY(radio.canSetOtherVfo());
+    radio.setTci(true, 0);
+    Program program(radio.tci().value(QStringLiteral("port")).toInt());
+    QVERIFY(program.ready());
+    const auto vfo = [&radio](const char* key) { return radio.vfo().value(QString::fromLatin1(key)); };
+    const auto hz = [&vfo](const char* key) { return std::llround(vfo(key).toDouble()); };
+    QVERIFY(program.ask("vfo:0,0,10489650000;", "vfo:0,0,10489650000"));
+    QVERIFY(program.ask("split_enable:0,true;", "split_enable:0,true"));
+    QVERIFY(program.ask("vfo:0,1,10489655000;", "tx_frequency:10489655000"));
+    QCOMPARE(hz("freq_b_hz"), 10'489'655'000LL);
+    QCOMPARE(std::llround(radio.frequencyHz()), 10'489'650'000LL);
+    // On VFO B the channels keep their meaning: 0 is heard, 1 transmits.
+    program.lines.clear();
+    radio.setVfo(QStringLiteral("vfo_b"));
+    QTRY_VERIFY(program.lines.contains(QStringLiteral("vfo:0,0,10489655000")));
+    QTRY_VERIFY(program.lines.contains(QStringLiteral("vfo:0,1,10489650000")));
+    QTest::qWait(250); // the hold time
+    QVERIFY(program.ask("vfo:0,1,10489660000;", "tx_frequency:10489660000"));
+    QCOMPARE(hz("freq_a_hz"), 10'489'660'000LL);
+    QCOMPARE(std::llround(radio.frequencyHz()), 10'489'655'000LL);
+    // Out of reach: refused, the frequency stays.
+    QVERIFY(program.ask("vfo:0,1,10600000000;", "vfo:0,1,10489660000"));
+    program.socket.close();
+    QTRY_VERIFY(!vfo("split").toBool());
+    radio.setVfo(QStringLiteral("vfo_a"));
+    radio.setTci(false, app::tci::kDefaultPort);
+    QSettings().remove(QStringLiteral("tci"));
+    radio.close();
+}
+
 void TstApp::tciMeters() {
     app::Transmit tx(true, true, true);
     StreamRig rig;
@@ -699,7 +812,8 @@ void TstApp::tciControls() {
     QTest::qWait(250); // StyXmtr itself changed it: the hold time
     QVERIFY(program.ask("modulation:0,cw;", "modulation:0,cw"));
     QCOMPARE(port.mode, std::string("CWR"));
-    // Split only off; a command without its value and nonsense do no harm.
+    // This rig cannot set the other VFO: no channel 1, split only off; a command without its value and nonsense do no
+    // harm.
     QVERIFY(program.ask("split_enable:0,true;", "split_enable:0,false"));
     QVERIFY(!port.values["vfo/split"].toBool());
     QVERIFY(program.ask("split_enable:false;vfo:7,0,5;nonsense:1;;:;start;", "start"));

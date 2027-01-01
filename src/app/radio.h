@@ -637,6 +637,11 @@ public Q_SLOTS:
     void setRx(const QString& key, const QVariant& value);
     void setScope(const QString& key, const QVariant& value);
     void setVfo(const QString& key, const QVariant& value = QVariant());
+    // The VFO that is not heard, for programs that work in split (TCI). Only with a rig
+    // that knows the call; a service on the network may be older.
+    bool canSetOtherVfo() const;
+    QString otherVfo() const; // "freq_a" or "freq_b"
+    void setOtherVfoHz(double hz);
     void autoVfoStart();
     void autoVfoCancel();
     void setAutoRit(bool on);
