@@ -486,7 +486,15 @@ private Q_SLOTS:
         QVERIFY(Listener(classic.address()).open().find("PA3FWM") != std::string::npos);
         Server other;
         QVERIFY(Listener(other.address()).open().find("weder KiwiSDR noch OpenWebRX") != std::string::npos);
-        QVERIFY(Listener(QStringLiteral("127.0.0.1:1")).open().find("nicht erreichbar") != std::string::npos);
+        // Qt on the Mac takes a refused connection for an open one (measured with 6.8.3 on
+        // macOS 27.2.1, also with a plain QTcpSocket), so there only the time limit ends it.
+#ifdef Q_OS_MACOS
+        const char* expected = "antwortet nicht";
+#else
+        const char* expected = "nicht erreichbar";
+#endif
+        const std::string refused = Listener(QStringLiteral("127.0.0.1:1")).open();
+        QVERIFY2(refused.find(expected) != std::string::npos, refused.c_str());
     }
 
     void profileInTheSettings() {
