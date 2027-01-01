@@ -2,12 +2,15 @@
 // answers like the real one. No request leaves the machine.
 #include <QElapsedTimer>
 #include <QHash>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSettings>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QUrlQuery>
 #include <QtTest>
 
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <vector>
@@ -57,6 +60,11 @@ public:
     }
     std::size_t reports() const { return of("report").size(); }
     std::size_t offs() const { return of("off").size(); }
+    std::size_t gets() const {
+        return std::size_t(std::count_if(requests.begin(), requests.end(), [](const Request& r) {
+            return r.head.startsWith("GET /Reporter/api.php ") && r.fields.isEmpty();
+        }));
+    }
 
     std::vector<Request> requests;
     std::function<Answer(const Request&)> answer = [](const Request&) { return Answer{}; };
@@ -120,6 +128,8 @@ report::Timing quick() {
     t.requestMs = 400;
     t.backoffFirstMs = 300;
     t.backoffMaxMs = 1'200;
+    t.pollMinMs = 500;
+    t.pollMaxMs = 1'000;
     return t;
 }
 
@@ -427,6 +437,113 @@ private Q_SLOTS:
         QTRY_COMPARE(site.reports(), std::size_t(2));
         const auto sent = site.of("report");
         QVERIFY(sent.at(1).ms - sent.at(0).ms >= 750);
+    }
+
+    // -- The list ------------------------------------------------------------
+
+    void listTakesOnlyWhatMakesSense() {
+        const auto parse = [](const QByteArray& json) {
+            return report::stationsOf(QJsonDocument::fromJson(json).object());
+        };
+        const auto list = parse(R"({"v":1,"now":"2027-01-01T08:33:10Z","stations":[
+            {"call":"DL0OLD","hz":10489600000,"mode":"CW","utc":"2027-01-01T08:20:00Z"},
+            {"call":"DL0TEST","hz":10489870100,"mode":"USB","utc":"2027-01-01T08:32:10Z"},
+            {"call":"DL0FUT","hz":10489870100,"mode":"USB-D","utc":"2027-01-01T09:00:00Z"},
+            {"call":"<b>X1","hz":10489870100,"mode":"USB","utc":"2027-01-01T08:32:10Z"},
+            {"call":"DL0BAND","hz":145500000,"mode":"FM","utc":"2027-01-01T08:32:10Z"},
+            {"call":"DL0MODE","hz":10489870100,"mode":"<i>","utc":"2027-01-01T08:32:10Z"},
+            {"call":"DL0TIME","hz":10489870100,"mode":"USB","utc":"gestern"},
+            7, {}]})");
+        QCOMPARE(list.size(), std::size_t(3));
+        QCOMPARE(list.at(0).callsign, QStringLiteral("DL0FUT")); // newest first, never younger than now
+        QCOMPARE(list.at(0).ageMs, qint64(0));
+        QCOMPARE(list.at(1).callsign, QStringLiteral("DL0TEST"));
+        QCOMPARE(list.at(1).ageMs, qint64(60'000));
+        QCOMPARE(list.at(1).hz, qint64(10'489'870'100));
+        QCOMPARE(list.at(2).callsign, QStringLiteral("DL0OLD"));
+        QVERIFY(parse(R"({"v":1})").empty());
+    }
+
+    // Reading along without reporting: only while somebody looks, in the server's rhythm.
+    void fetchesOnlyWhileWatched() {
+        Website site;
+        site.answer = [](const Request&) {
+            return Answer{200, R"({"v":1,"now":"2027-01-01T08:33:10Z","poll_s":0.7,"stations":[
+                {"call":"DL0OLD","hz":10489600000,"mode":"CW","utc":"2027-01-01T08:13:10Z"},
+                {"call":"DL0TEST","hz":10489870100,"mode":"USB","utc":"2027-01-01T08:32:10Z"}]})",
+                          false};
+        };
+        report::Inputs in = station();
+        Reporter r([&in] { return report::snapshotOf(in); });
+        r.setBaseUrl(site.url());
+        r.setTiming(quick());
+        QTest::qWait(300);
+        QVERIFY(site.requests.empty());
+        r.setWatching(true);
+        QTRY_COMPARE(r.listState(), QStringLiteral("ok"));
+        QCOMPARE(site.requests.size(), std::size_t(1));
+        QCOMPARE(site.gets(), std::size_t(1));
+        QCOMPARE(r.listedAt(), QDateTime(QDate(2027, 1, 1), QTime(8, 33, 10), QTimeZone::UTC));
+        // Of the last 15 minutes, 20 minutes old is too old.
+        QCOMPARE(r.stations().size(), qsizetype(1));
+        QCOMPARE(r.stations().at(0).toMap().value(QStringLiteral("call")).toString(), QStringLiteral("DL0TEST"));
+        r.setMinutes(30);
+        QCOMPARE(r.stations().size(), qsizetype(2));
+        r.setMinutes(7); // not on offer
+        QCOMPARE(r.minutes(), 30);
+        QCOMPARE(QSettings().value(QStringLiteral("reporter/minutes")).toInt(), 30);
+        QTRY_COMPARE(site.gets(), std::size_t(2));
+        QVERIFY(site.requests.at(1).ms - site.requests.at(0).ms >= 650);
+        r.setWatching(false);
+        QTest::qWait(1'000);
+        QCOMPARE(site.requests.size(), std::size_t(2)); // nothing was ever reported either
+        // Closed and opened at once does not ask more often.
+        r.setWatching(true);
+        QTRY_COMPARE(site.gets(), std::size_t(3));
+        r.setWatching(false);
+        r.setWatching(true);
+        QTest::qWait(200);
+        QCOMPARE(site.gets(), std::size_t(3));
+    }
+
+    // An answer to a report brings the list along, the next request moves back.
+    void reportsBringTheListAlong() {
+        Website site;
+        report::Inputs in = station();
+        report::Timing timing = quick();
+        timing.pollMinMs = 60'000;
+        timing.pollMaxMs = 60'000;
+        auto r = sender(site, in, timing);
+        r->setWatching(true);
+        QTRY_COMPARE(site.gets(), std::size_t(1));
+        site.answer = [](const Request&) {
+            return Answer{200, R"({"v":1,"now":"2027-01-01T08:33:10Z","poll_s":60,"stations":[
+                {"call":"DL0TEST","hz":10489870100,"mode":"USB","utc":"2027-01-01T08:33:10Z"}]})",
+                          false};
+        };
+        r->setEnabled(true);
+        QTRY_COMPARE(r->stations().size(), qsizetype(1));
+        QCOMPARE(site.gets(), std::size_t(1));
+        QCOMPARE(site.reports(), std::size_t(1));
+    }
+
+    void listSurvivesAnOutage() {
+        Website site;
+        const QByteArray good = R"({"v":1,"now":"2027-01-01T08:33:10Z","poll_s":0,"stations":[
+            {"call":"DL0TEST","hz":10489870100,"mode":"USB","utc":"2027-01-01T08:33:10Z"}]})";
+        site.answer = [good](const Request&) { return Answer{200, good, false}; };
+        Reporter r([] { return report::Snapshot{}; });
+        r.setBaseUrl(site.url());
+        r.setTiming(quick());
+        r.setWatching(true);
+        QTRY_COMPARE(r.listState(), QStringLiteral("ok"));
+        site.answer = [](const Request&) { return Answer{200, "<html>", false}; };
+        QTRY_COMPARE(r.listState(), QStringLiteral("http"));
+        QCOMPARE(r.stations().size(), qsizetype(1)); // the old lines stay
+        site.answer = [](const Request&) { return Answer{200, {}, true}; };
+        QTRY_COMPARE(r.listState(), QStringLiteral("offline"));
+        site.answer = [good](const Request&) { return Answer{200, good, false}; };
+        QTRY_COMPARE(r.listState(), QStringLiteral("ok"));
     }
 
     void refusesPlainHttp() {

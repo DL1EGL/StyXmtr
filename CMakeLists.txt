@@ -598,6 +598,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/CwPanel.qml
         src/app/qml/TranscriptionPanel.qml
         src/app/qml/TranscriptionWindow.qml
+        src/app/qml/ReporterWindow.qml
         src/app/qml/SideWindow.qml
         src/app/qml/AudioPanel.qml
         src/app/qml/Theme.qml
@@ -688,6 +689,7 @@ set_source_files_properties(src/app/qml/SegmentStrip.qml PROPERTIES QT_RESOURCE_
 set_source_files_properties(src/app/qml/CwPanel.qml PROPERTIES QT_RESOURCE_ALIAS CwPanel.qml)
 set_source_files_properties(src/app/qml/TranscriptionPanel.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionPanel.qml)
 set_source_files_properties(src/app/qml/TranscriptionWindow.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionWindow.qml)
+set_source_files_properties(src/app/qml/ReporterWindow.qml PROPERTIES QT_RESOURCE_ALIAS ReporterWindow.qml)
 set_source_files_properties(src/app/qml/SideWindow.qml PROPERTIES QT_RESOURCE_ALIAS SideWindow.qml)
 set_source_files_properties(src/app/qml/AudioPanel.qml PROPERTIES QT_RESOURCE_ALIAS AudioPanel.qml)
 set_source_files_properties(src/app/qml/FrequencyDisplay.qml PROPERTIES QT_RESOURCE_ALIAS FrequencyDisplay.qml)

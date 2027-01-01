@@ -5,6 +5,10 @@
 // time is the server's. Switching off, disconnecting, leaving QO-100 and quitting sign
 // off, so that the entry disappears at once.
 //
+// The list of the stations is public. It is fetched only while somebody looks at it
+// (setWatching), also without reporting; the age of an entry comes from the server's
+// clock alone.
+//
 // Only the latest state counts: one request at a time, no queue, growing pauses when
 // the server does not answer. The network part runs in Qt's own network thread, so
 // nothing here waits, except shutdown() for a moment at the very end.
@@ -17,14 +21,20 @@
 #include <QString>
 #include <QTimer>
 #include <QUrl>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 #include <functional>
 #include <optional>
+#include <vector>
 
+class QJsonObject;
 class QNetworkAccessManager;
 class QNetworkReply;
+class QNetworkRequest;
 class QUrlQuery;
+
+class TstApp; // the tests
 
 namespace styxmtr::app {
 
@@ -51,6 +61,18 @@ struct Snapshot {
 
 Snapshot snapshotOf(const Inputs& in);
 
+// One line of the list.
+struct Station {
+    QString callsign;
+    qint64 hz = 0;
+    QString mode;
+    QDateTime utc;
+    qint64 ageMs = 0; // when the list came
+};
+
+// The list out of an answer of the server; lines that make no sense are left out.
+std::vector<Station> stationsOf(const QJsonObject& answer);
+
 struct Timing {
     int tickMs = 500;
     int settleMs = 5'000;        // the VFO has to rest this long
@@ -60,6 +82,8 @@ struct Timing {
     int requestMs = 10'000;      // limit for one request
     int backoffFirstMs = 60'000; // the server does not answer
     int backoffMaxMs = 300'000;
+    int pollMinMs = 15'000; // whatever distance the server asks for
+    int pollMaxMs = 600'000;
 };
 
 } // namespace report
@@ -78,6 +102,14 @@ class Reporter : public QObject {
     // Time of the last accepted report by the server's clock, invalid = none yet.
     Q_PROPERTY(QDateTime reportedAt READ reportedAt NOTIFY changed)
 
+    // The stations of the last `minutes`, newest first: call, hz, mode, utc.
+    Q_PROPERTY(QVariantList stations READ stations NOTIFY stationsChanged)
+    Q_PROPERTY(int minutes READ minutes WRITE setMinutes NOTIFY stationsChanged)
+    // Of the list: "" (not fetched yet), ok, offline, http.
+    Q_PROPERTY(QString listState READ listState NOTIFY stationsChanged)
+    // The server's time of the list, invalid = none yet.
+    Q_PROPERTY(QDateTime listedAt READ listedAt NOTIFY stationsChanged)
+
 public:
     using Source = std::function<report::Snapshot()>;
 
@@ -91,6 +123,14 @@ public:
     QString state() const { return state_; }
     QDateTime reportedAt() const { return reportedAt_; }
 
+    QVariantList stations() const;
+    int minutes() const { return minutes_; }
+    void setMinutes(int minutes);
+    QString listState() const { return listState_; }
+    QDateTime listedAt() const { return listedAt_; }
+    // Somebody looks at the list: fetch it, and again every minute.
+    Q_INVOKABLE void setWatching(bool on);
+
     // At the end of the program, after the rig is closed: signs off and waits for the
     // answer, at most this long. Works without a running event loop.
     void shutdown(int timeoutMs = 1'000);
@@ -101,8 +141,11 @@ public:
 
 Q_SIGNALS:
     void changed();
+    void stationsChanged();
 
 private:
+    friend class ::TstApp; // puts a list into the window without a server
+
     void setState(const QString& state);
     void tick();
     void signOffIfNeeded(qint64 now);
@@ -114,6 +157,11 @@ private:
     void refusedWith(const QString& reason);
     void backOff();
     void dropReply();
+    QNetworkRequest requestTo() const;
+    void fetchIfDue(qint64 now);
+    void listAnswered(QNetworkReply* reply);
+    void takeList(const QJsonObject& answer);
+    int visibleStations() const;
 
     Source source_;
     QUrl base_;
@@ -141,6 +189,18 @@ private:
     std::optional<report::Snapshot> sent_;    // nothing = report in any case
     std::optional<report::Snapshot> refused_; // the server does not take this one
     bool refusedCallsign_ = false;            // whatever the frequency
+
+    // The list.
+    bool watching_ = false;
+    int minutes_ = 15;
+    QString listState_;
+    QDateTime listedAt_;
+    QPointer<QNetworkReply> listReply_;
+    std::vector<report::Station> list_;
+    qint64 listAt_ = 0; // by clock_
+    int shown_ = 0;     // lines at the last stationsChanged
+    qint64 nextList_ = 0;
+    int listBackoffMs_ = 0;
 };
 
 } // namespace styxmtr::app

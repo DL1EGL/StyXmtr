@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 01.01.2027: Fenster StyXmtr-Reporter
+
+- **Was**: Neues Fenster mit der Liste, wer auf QO-100 wo hört (DESIGN.md 4.6), gebaut wie DX-Spots und Transkription. Neu daran sind Spaltenköpfe, die beim Klick sortieren, mit „▴“ oder „▾“ dahinter. Die eigene Station steht in `accent`. Geöffnet wird es mit „Liste anzeigen“ auf der Seite StyXmtr-Reporter. Keine neuen Tokens.
+- **Warum**: Vorgabe des Nutzers (Stufe R3 des Konzepts). Die Liste läuft neben dem Hauptfenster mit, dafür sind eigene Fenster vorgesehen (DESIGN.md 4.3).
+
 ## 01.01.2027: Einstellungsseite StyXmtr-Reporter
 
 - **Was**: Neue Seite 14 „StyXmtr-Reporter“ mit dem Haken „Empfangsfrequenz melden“ (ab Werk aus), einer Statuszeile und der Erklärung rechts. Beim ersten Einschalten fragt ein Popup wie K21 nach und nennt, was öffentlich wird. Keine neuen Tokens oder Komponenten.

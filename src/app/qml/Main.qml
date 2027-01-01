@@ -251,6 +251,13 @@ ApplicationWindow {
     SettingsDialog {
         id: settingsDialog
         radio: window.radio
+        onReporterWindowWanted: reporterWindow.open()
+    }
+    // Who listens where on QO-100 (StyXmtr-Reporter).
+    ReporterWindow {
+        id: reporterWindow
+        radio: window.radio
+        onStationChosen: station => window.recallMark({ hz: station.hz, mode: station.mode, filter: "", nr: "" })
     }
     // The text of the transcription: one window, whichever panel opens it.
     TranscriptionWindow {

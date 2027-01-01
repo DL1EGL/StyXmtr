@@ -23,6 +23,78 @@ LANGS = ("en", "es", "fr", "it", "pt")
 
 # Source: (en, es, fr, it, pt)
 TEXTS: dict[str, tuple[str, str, str, str, str]] = {
+    'Die Liste zeigt, wer gerade wo hört. Ein Doppelklick auf eine Zeile stimmt dorthin ab. Mitlesen können Sie auch, ohne selbst zu melden. Die Einstellungen schließen sich dabei.': (
+        'The list shows who is listening where. A double-click on a row tunes there. You can also read along without reporting yourself. The settings close when it opens.',
+        'La lista muestra quién escucha y dónde. Un doble clic en una fila sintoniza esa frecuencia. También puede consultarla sin comunicar la suya. Los ajustes se cierran al abrirla.',
+        'La liste montre qui écoute et où. Un double-clic sur une ligne règle cette fréquence. Vous pouvez aussi la consulter sans signaler la vôtre. Les réglages se ferment à son ouverture.',
+        'La lista mostra chi ascolta e dove. Un doppio clic su una riga sintonizza quella frequenza. Può consultarla anche senza segnalare la Sua. Le impostazioni si chiudono quando si apre.',
+        'A lista mostra quem está a escutar e onde. Um duplo clique numa linha sintoniza essa frequência. Também pode consultá-la sem comunicar a sua. As definições fecham-se ao abri-la.'),
+    'Liste anzeigen': (
+        'Show the list',
+        'Mostrar la lista',
+        'Afficher la liste',
+        'Mostra la lista',
+        'Mostrar a lista'),
+    'Meldungen der letzten': (
+        'Reports of the last',
+        'Avisos de los últimos',
+        'Signalements des dernières',
+        'Segnalazioni degli ultimi',
+        'Comunicações dos últimos'),
+    '%1 min': (
+        '%1 min',
+        '%1 min',
+        '%1 min',
+        '%1 min',
+        '%1 min'),
+    'Liste wird geholt …': (
+        'Fetching the list …',
+        'Obteniendo la lista …',
+        'Récupération de la liste …',
+        'Recupero della lista …',
+        'A obter a lista …'),
+    'In dieser Zeit hat niemand gemeldet.': (
+        'Nobody has reported in this time.',
+        'Nadie ha comunicado en este tiempo.',
+        'Aucun signalement sur cette période.',
+        'Nessuna segnalazione in questo periodo.',
+        'Ninguém comunicou neste período.'),
+    'Stand %1 UTC, 1 Station': (
+        'As of %1 UTC, 1 station',
+        'A las %1 UTC, 1 estación',
+        'À %1 UTC, 1 station',
+        'Alle %1 UTC, 1 stazione',
+        'Às %1 UTC, 1 estação'),
+    'Stand %1 UTC, %2 Stationen': (
+        'As of %1 UTC, %2 stations',
+        'A las %1 UTC, %2 estaciones',
+        'À %1 UTC, %2 stations',
+        'Alle %1 UTC, %2 stazioni',
+        'Às %1 UTC, %2 estações'),
+    'Keine Verbindung zum Server': (
+        'No connection to the server',
+        'Sin conexión con el servidor',
+        'Pas de connexion au serveur',
+        'Nessuna connessione al server',
+        'Sem ligação ao servidor'),
+    'Keine Verbindung zum Server, Stand %1 UTC': (
+        'No connection to the server, as of %1 UTC',
+        'Sin conexión con el servidor, datos de las %1 UTC',
+        'Pas de connexion au serveur, état à %1 UTC',
+        'Nessuna connessione al server, dati delle %1 UTC',
+        'Sem ligação ao servidor, dados das %1 UTC'),
+    'Der Server antwortet nicht wie erwartet': (
+        'The server does not answer as expected',
+        'El servidor no responde como se esperaba',
+        'Le serveur ne répond pas comme prévu',
+        'Il server non risponde come previsto',
+        'O servidor não responde como esperado'),
+    'Der Server antwortet nicht wie erwartet, Stand %1 UTC': (
+        'The server does not answer as expected, as of %1 UTC',
+        'El servidor no responde como se esperaba, datos de las %1 UTC',
+        'Le serveur ne répond pas comme prévu, état à %1 UTC',
+        'Il server non risponde come previsto, dati delle %1 UTC',
+        'O servidor não responde como esperado, dados das %1 UTC'),
     'Ausgeschaltet': (
         'Switched off',
         'Desactivado',

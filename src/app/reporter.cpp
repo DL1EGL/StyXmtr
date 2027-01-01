@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDeadlineTimer>
 #include <QHostAddress>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
@@ -32,6 +33,14 @@ constexpr qint64 kLowHz = 10'489'500'000;
 constexpr qint64 kHighHz = 10'490'000'000;
 // Smaller changes are fine tuning and wait for the next regular report.
 constexpr qint64 kSmallStepHz = 100;
+
+const QRegularExpression& callPattern() {
+    static const QRegularExpression call(QStringLiteral("^(?=.*[0-9])(?=.*[A-Z])[A-Z0-9]+(/[A-Z0-9]+){0,2}$"));
+    return call;
+}
+
+// What the window offers; the server keeps an hour.
+constexpr int kMinutes[] = {5, 10, 15, 30, 60};
 
 QString randomHex(int bytes) {
     QByteArray raw(bytes, Qt::Uninitialized);
@@ -75,8 +84,7 @@ Snapshot snapshotOf(const Inputs& in) {
     Snapshot out;
     // QTOC allows a suffix "-1", the website does not know it.
     out.callsign = in.callsign.trimmed().toUpper().section(QLatin1Char('-'), 0, 0);
-    static const QRegularExpression call(QStringLiteral("^(?=.*[0-9])(?=.*[A-Z])[A-Z0-9]+(/[A-Z0-9]+){0,2}$"));
-    if (!call.match(out.callsign).hasMatch()) {
+    if (!callPattern().match(out.callsign).hasMatch()) {
         return hidden("callsign");
     }
     out.hz = std::llround(in.frequencyHz);
@@ -84,6 +92,37 @@ Snapshot snapshotOf(const Inputs& in) {
         return hidden("band");
     }
     out.mode = in.mode;
+    return out;
+}
+
+std::vector<Station> stationsOf(const QJsonObject& answer) {
+    static const QRegularExpression mode(QStringLiteral("^[A-Z0-9-]{1,8}$"));
+    constexpr std::size_t kMost = 2000;
+    const auto time = [](const QJsonValue& value) { return QDateTime::fromString(value.toString(), Qt::ISODate); };
+    const QDateTime now = time(answer.value(QStringLiteral("now")));
+    std::vector<Station> out;
+    if (!now.isValid()) {
+        return out;
+    }
+    for (const QJsonValue& value : answer.value(QStringLiteral("stations")).toArray()) {
+        const QJsonObject line = value.toObject();
+        Station station;
+        station.callsign = line.value(QStringLiteral("call")).toString();
+        station.hz = std::llround(line.value(QStringLiteral("hz")).toDouble());
+        station.mode = line.value(QStringLiteral("mode")).toString();
+        station.utc = time(line.value(QStringLiteral("utc")));
+        if (out.size() >= kMost) {
+            break;
+        }
+        if (station.callsign.size() > 16 || !callPattern().match(station.callsign).hasMatch() ||
+            !mode.match(station.mode).hasMatch() || station.hz < kLowHz || station.hz > kHighHz ||
+            !station.utc.isValid()) {
+            continue;
+        }
+        station.ageMs = std::max<qint64>(0, station.utc.msecsTo(now));
+        out.push_back(station);
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Station& a, const Station& b) { return a.ageMs < b.ageMs; });
     return out;
 }
 
@@ -98,6 +137,10 @@ Reporter::Reporter(Source source, QObject* parent)
 
     const QSettings settings;
     noticed_ = settings.value(QStringLiteral("reporter/noticed"), false).toBool();
+    if (const int minutes = settings.value(QStringLiteral("reporter/minutes"), minutes_).toInt();
+        std::find(std::begin(kMinutes), std::end(kMinutes), minutes) != std::end(kMinutes)) {
+        minutes_ = minutes;
+    }
     // Without the confirmed note nothing becomes public, whatever the file says.
     enabled_ = noticed_ && settings.value(QStringLiteral("reporter/enabled"), false).toBool();
     // A test server on this computer instead of the website.
@@ -111,6 +154,7 @@ Reporter::Reporter(Source source, QObject* parent)
 }
 
 Reporter::~Reporter() {
+    watching_ = false;
     dropReply();
 }
 
@@ -163,6 +207,7 @@ void Reporter::setEnabled(bool on) {
 
 void Reporter::tick() {
     const qint64 now = clock_.elapsed();
+    fetchIfDue(now);
     if (reply_) {
         return;
     }
@@ -205,7 +250,7 @@ void Reporter::signOffIfNeeded(qint64 now) {
         if (now >= notBefore_) {
             sendOff();
         }
-    } else if (!enabled_) {
+    } else if (!enabled_ && !watching_) {
         timer_.stop();
     }
 }
@@ -237,17 +282,22 @@ void Reporter::sendOff() {
     post(fields, false);
 }
 
-void Reporter::post(const QUrlQuery& fields, bool isReport) {
-    QUrlQuery body = fields;
-    body.addQueryItem(QStringLiteral("session"), session_);
+QNetworkRequest Reporter::requestTo() const {
     QUrl url = base_;
     url.setPath(url.path() + QStringLiteral("/api.php"));
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("StyXmtr/") + QStringLiteral(STYXMTR_VERSION));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
     request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
+    return request;
+}
+
+void Reporter::post(const QUrlQuery& fields, bool isReport) {
+    QUrlQuery body = fields;
+    body.addQueryItem(QStringLiteral("session"), session_);
+    QNetworkRequest request = requestTo();
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
     QNetworkReply* reply = net_->post(request, body.toString(QUrl::FullyEncoded).toLatin1());
     // A limit for the whole request; Qt's transfer timeout starts anew with every byte.
     QTimer::singleShot(timing_.requestMs, reply, &QNetworkReply::abort);
@@ -265,13 +315,14 @@ void Reporter::answered(QNetworkReply* reply, bool isReport) {
     reply_.clear();
     const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     // A request broken off is closed and has nothing to read.
-    const QByteArray text = reply->isOpen() ? reply->read(256 * 1024) : QByteArray();
+    const QByteArray text = reply->isOpen() ? reply->read(1024 * 1024) : QByteArray();
     const QJsonObject body = QJsonDocument::fromJson(text).object();
     // A login page of a hotspot also answers with 200, but not with this.
     const bool ours = body.value(QStringLiteral("v")).toInt() == 1;
     if (ours && status == 200) {
         backoffMs_ = 0;
         notBefore_ = 0;
+        takeList(body); // every answer brings the list along
         if (isReport) {
             reportedAt_ = QDateTime::fromString(body.value(QStringLiteral("now")).toString(), Qt::ISODate);
             if (enabled_) {
@@ -313,18 +364,109 @@ void Reporter::refusedWith(const QString& reason) {
     }
 }
 
-// Breaks a request off without hearing from it again.
+// Breaks the requests off without hearing from them again.
 void Reporter::dropReply() {
-    if (QNetworkReply* old = reply_.data()) {
-        reply_.clear();
-        old->disconnect();
-        old->abort();
-        old->deleteLater();
+    for (QPointer<QNetworkReply>* reply : {&reply_, &listReply_}) {
+        if (QNetworkReply* old = reply->data()) {
+            reply->clear();
+            old->disconnect();
+            old->abort();
+            old->deleteLater();
+        }
     }
+}
+
+// -- The list ----------------------------------------------------------------
+
+void Reporter::setWatching(bool on) {
+    if (on == watching_) {
+        return;
+    }
+    watching_ = on;
+    if (on) {
+        timer_.start();
+        fetchIfDue(clock_.elapsed());
+    }
+}
+
+void Reporter::setMinutes(int minutes) {
+    if (minutes == minutes_ || std::find(std::begin(kMinutes), std::end(kMinutes), minutes) == std::end(kMinutes)) {
+        return;
+    }
+    minutes_ = minutes;
+    QSettings().setValue(QStringLiteral("reporter/minutes"), minutes);
+    shown_ = visibleStations();
+    Q_EMIT stationsChanged();
+}
+
+// The list is sorted by age, so the visible ones are its beginning.
+int Reporter::visibleStations() const {
+    const qint64 limit = qint64(minutes_) * 60'000 - (clock_.elapsed() - listAt_);
+    return int(std::count_if(list_.begin(), list_.end(),
+                             [limit](const report::Station& station) { return station.ageMs <= limit; }));
+}
+
+QVariantList Reporter::stations() const {
+    QVariantList out;
+    for (int i = 0; i < visibleStations(); ++i) {
+        const report::Station& station = list_[std::size_t(i)];
+        out.append(QVariantMap{{QStringLiteral("call"), station.callsign},
+                               {QStringLiteral("hz"), double(station.hz)},
+                               {QStringLiteral("mode"), station.mode},
+                               {QStringLiteral("utc"), station.utc}});
+    }
+    return out;
+}
+
+void Reporter::fetchIfDue(qint64 now) {
+    if (!watching_) {
+        return;
+    }
+    // Lines grow too old between two lists, and while the server is out of reach.
+    if (const int visible = visibleStations(); visible != shown_) {
+        shown_ = visible;
+        Q_EMIT stationsChanged();
+    }
+    if (listReply_ || reply_ || now < nextList_) {
+        return;
+    }
+    QNetworkReply* reply = net_->get(requestTo());
+    QTimer::singleShot(timing_.requestMs, reply, &QNetworkReply::abort);
+    listReply_ = reply;
+    connect(reply, &QNetworkReply::finished, this, [this, reply] { listAnswered(reply); });
+}
+
+void Reporter::takeList(const QJsonObject& answer) {
+    list_ = report::stationsOf(answer);
+    listAt_ = clock_.elapsed();
+    listedAt_ = QDateTime::fromString(answer.value(QStringLiteral("now")).toString(), Qt::ISODate);
+    listState_ = QStringLiteral("ok");
+    listBackoffMs_ = 0;
+    const double wanted = answer.value(QStringLiteral("poll_s")).toDouble(60.0) * 1000.0;
+    nextList_ = listAt_ + qint64(std::clamp(wanted, double(timing_.pollMinMs), double(timing_.pollMaxMs)));
+    shown_ = visibleStations();
+    Q_EMIT stationsChanged();
+}
+
+void Reporter::listAnswered(QNetworkReply* reply) {
+    reply->deleteLater();
+    listReply_.clear();
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QByteArray text = reply->isOpen() ? reply->read(1024 * 1024) : QByteArray();
+    const QJsonObject body = QJsonDocument::fromJson(text).object();
+    if (status == 200 && body.value(QStringLiteral("v")).toInt() == 1) {
+        takeList(body);
+        return;
+    }
+    listBackoffMs_ = listBackoffMs_ == 0 ? timing_.backoffFirstMs : std::min(listBackoffMs_ * 2, timing_.backoffMaxMs);
+    nextList_ = clock_.elapsed() + listBackoffMs_;
+    listState_ = status == 0 ? QStringLiteral("offline") : QStringLiteral("http");
+    Q_EMIT stationsChanged(); // the old lines stay until they are too old
 }
 
 void Reporter::shutdown(int timeoutMs) {
     timer_.stop();
+    watching_ = false;
     enabled_ = false; // only for the rest of the program, the setting stays
     const QDeadlineTimer deadline(timeoutMs);
     const auto wait = [this, &deadline] {

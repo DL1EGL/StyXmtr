@@ -253,6 +253,9 @@ ApplicationWindow {
     onVisibleChanged: {
         if (visible)
             trackControls()
+        else if (reporterAfterClose)
+            reporterWindowWanted()
+        reporterAfterClose = false
         // The page "Farbschemata" starts with the scheme of Bandscope > Colors and
         // leaves no preview behind.
         schemeEditor.load(Theme.store.scopeColors)
@@ -363,7 +366,7 @@ ApplicationWindow {
                 Shortcut {
                     sequence: "Esc"
                     enabled: closeQuestion.visible
-                    onActivated: closeQuestion.close()
+                    onActivated: { dialog.reporterAfterClose = false; closeQuestion.close() }
                 }
                 Label {
                     objectName: "settingsCloseText"
@@ -393,7 +396,7 @@ ApplicationWindow {
                         objectName: "settingsCloseCancel"
                         text: qsTr("Abbrechen")
                         focusPolicy: Qt.NoFocus
-                        onClicked: closeQuestion.close()
+                        onClicked: { dialog.reporterAfterClose = false; closeQuestion.close() }
                     }
                 }
             }
@@ -635,6 +638,9 @@ ApplicationWindow {
     }
 
     // From the footer: straight to Radio with the connection on top.
+    // The settings are modal: the list of the StyXmtr-Reporter opens once they are closed.
+    signal reporterWindowWanted()
+    property bool reporterAfterClose: false
     function openTrx() {
         tabs.currentIndex = 2
         open()
@@ -4362,6 +4368,17 @@ ApplicationWindow {
                             font.pixelSize: 12
                             color: reporterPage.stateBad ? Theme.warn : Theme.dim
                             text: reporterPage.stateText
+                        }
+                    }
+                    HintRow {
+                        hint: qsTr("Die Liste zeigt, wer gerade wo hört. Ein Doppelklick auf eine Zeile stimmt dorthin ab. Mitlesen können Sie auch, ohne selbst zu melden. Die Einstellungen schließen sich dabei.")
+                        Button {
+                            objectName: "reporterShowList"
+                            text: qsTr("Liste anzeigen")
+                            onClicked: {
+                                dialog.reporterAfterClose = true
+                                dialog.close()
+                            }
                         }
                     }
                     Item { Layout.fillHeight: true }
