@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "../tools/datalink_channel.h"
+#include "receive_path.h"
 #include "dsp/catch_range.h"
 #include "dsp/datalink.h"
 #include "dsp/datalink_frame.h"
@@ -91,6 +92,7 @@ private Q_SLOTS:
     void soundCardRates();
     void signalIsAsWideAsPromised();
     void transmitChainKeepsIt();
+    void uncalibratedReceiverKeepsIt();
     void lengthIsKnownBeforehand();
     void missingPartsAtAnotherStage();
     void spareBytesSolveEverything();
@@ -472,6 +474,29 @@ void TstDatalink::transmitChainKeepsIt() {
         QVERIFY2(alc < 0.1, where.constData());
         QVERIFY2(h.files.size() == 1 && h.files[0].data == file.data, where.constData());
         QVERIFY2(h.status.snrDb > 22.0, where.constData());
+    } catch (const std::exception& e) {
+        QFAIL(e.what());
+    }
+}
+
+// Without a calibrated noise floor the AGC must not take the long signal for noise and
+// turn it down in the middle: every block arrives.
+void TstDatalink::uncalibratedReceiverKeepsIt() {
+    try {
+        const TxFile file = picture(8'000);
+        const Transmission t = transmission(Stage::Apsk16_3_4, file);
+        QVERIFY2(t.seconds > 6.0, qPrintable(QString::number(t.seconds)));
+        const FVec audio = styxmtr::testing::throughReceiver(t.audio, "USB-D", 20.0);
+        const Heard h = hear(audio, 48'000.0);
+        const QByteArray where = QStringLiteral("%1 s, blocks %2 good, %3 bad, S/N %4 dB")
+                                     .arg(t.seconds)
+                                     .arg(h.status.blocksOk)
+                                     .arg(h.status.blocksBad)
+                                     .arg(h.status.snrDb)
+                                     .toUtf8();
+        qInfo("%s", where.constData());
+        QVERIFY2(h.files.size() == 1 && h.files[0].data == file.data, where.constData());
+        QVERIFY2(int(h.status.blocksOk) == t.blocks && h.status.blocksBad == 0, where.constData());
     } catch (const std::exception& e) {
         QFAIL(e.what());
     }

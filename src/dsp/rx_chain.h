@@ -104,6 +104,8 @@ public:
     // Read before every block, so the noise reference follows the gain live.
     using GainSource = std::function<double()>;
     void setGainSource(GainSource source) { gainSource_ = std::move(source); }
+    // Another antenna: what the AGC knows of the noise no longer holds.
+    void forgetNoise() { agc_.forgetNoise(); }
     ChannelFilter& channel() { return channel_; }
     // Start and end of the filter in Hz around the VFO, as the detail view shows it
     // (USB +200..+2600, LSB -2600..-200, CW and AM/FM symmetric).

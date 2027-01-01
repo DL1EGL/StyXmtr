@@ -21,6 +21,11 @@ constexpr double kPllVoiceDelayS = 0.15;
 // CW-D and CW-R-D: CW offset like CW and CW-R, but the audio goes unprocessed to a
 // program (decoder, MorseKeyer), like USB-D.
 const std::vector<std::string> kDataModes = {"USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"};
+// Signals without pauses: the AGC keeps its noise estimate while one is there. RADE has
+// a rule of its own (estimateCapsGain).
+const std::vector<std::string> kHoldNoiseModes = {"USB-D", "LSB-D", "CW-D", "CW-R-D", "AM"};
+// Further than the narrow-band transponder is wide: another band with another noise.
+constexpr double kOtherBandHz = 500'000.0;
 
 bool upperCw(const std::string& mode) {
     return mode == "CW" || mode == "CW-D";
@@ -153,6 +158,7 @@ void RxChain::setMode(const std::string& modeIn) {
     // Not in RADE: after the estimation window the AGC would take the continuous
     // modem carrier for noise and reduce gain by 15 dB (plutotrx a7dbef1).
     agc_.estimateCapsGain = !(mode == "RADE" || mode == "RADE2");
+    agc_.setHoldNoise(contains(kHoldNoiseModes, mode));
     std::string side = "USB";
     if (mode == "AM" || mode == "FM") {
         side = "DSB";
@@ -220,6 +226,9 @@ double RxChain::tune(double downlinkHz, std::optional<double> beaconOffsetHz) {
         beaconOffsetHz_ = *beaconOffsetHz;
     }
     const bool retuned = downlinkHz != downlinkHz_;
+    if (std::abs(downlinkHz - downlinkHz_) > kOtherBandHz) {
+        agc_.forgetNoise();
+    }
     downlinkHz_ = downlinkHz;
     if (retuned) {
         applyNoiseFloor();
@@ -245,6 +254,7 @@ void RxChain::setRxGainDb(double gainDb) {
     if (gainDb == rxGainDb_) {
         return;
     }
+    agc_.shiftNoise(gainDb - rxGainDb_);
     rxGainDb_ = gainDb;
     applyNoiseFloor();
 }

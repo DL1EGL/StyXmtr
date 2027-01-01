@@ -1002,6 +1002,9 @@ private Q_SLOTS:
         try {
             dsp::RxChain chain(c.get("rate_hz").asDouble(), c.get("lo_hz").asDouble(), core::Config(),
                                c.get("mode").asString());
+            // Python takes a long signal for noise, here the AGC holds its estimate in AM and the
+            // data modes (dauersignalBehaeltDenPegel). Everything else must match.
+            chain.agc().setHoldNoise(false);
             chain.tune(c.get("downlink_hz").asDouble());
             for (std::size_t start = 0; start < iq.size(); start += block) {
                 const dsp::CVec piece(iq.begin() + static_cast<std::ptrdiff_t>(start),
@@ -3413,6 +3416,100 @@ private Q_SLOTS:
         QVERIFY(usbD.spreadHz < 0.05);
         QVERIFY(lsbD.spreadHz < 0.05);
         QVERIFY(usbD.dip > 0.8 && lsbD.dip > 0.8);
+    }
+
+    void dauersignalBehaeltDenPegel_data() {
+        QTest::addColumn<QString>("mode");
+        QTest::addColumn<double>("offsetHz");
+        QTest::newRow("USB-D") << QStringLiteral("USB-D") << 1'500.0;
+        QTest::newRow("LSB-D") << QStringLiteral("LSB-D") << -1'500.0;
+        QTest::newRow("CW-D") << QStringLiteral("CW-D") << 0.0;
+        QTest::newRow("CW-R-D") << QStringLiteral("CW-R-D") << 0.0;
+        QTest::newRow("AM") << QStringLiteral("AM") << 0.0;
+    }
+
+    // Without a calibrated noise floor the AGC estimates the noise itself. A signal without
+    // pauses must not become that noise: it stays as loud as it began, also when the receive
+    // gain or the filter changes meanwhile. Behind it the noise stays quieter than the
+    // signal, and on another band the estimate starts over.
+    void dauersignalBehaeltDenPegel() {
+        QFETCH(QString, mode);
+        QFETCH(double, offsetHz);
+        const bool am = mode == QLatin1String("AM");
+        const double rate = 576'000.0;
+        const double dial = 10'489'700'000.0;
+        Value dict = Value::map();
+        dict.set("lnb_lo_hz", Value::number(qo100::kLnbLoNominal));
+        const double lo = qo100::downlinkToIf(dial, qo100::kLnbLoNominal, 0.0) - 50'000.0;
+        try {
+            dsp::RxChain chain(rate, lo, core::Config::fromDict(dict), mode.toStdString());
+            chain.tune(dial);
+            double gainDb = 40.0;
+            chain.setGainSource([&gainDb] { return gainDb; });
+            std::mt19937 random(11);
+            std::normal_distribution<float> noise(0.0F, 3e-3F);
+            const double amplitude = 3e-3 * std::sqrt(2.0 * 3'000.0 / rate) * std::pow(10.0, 25.0 / 20.0);
+            std::int64_t n = 0;
+            // Plays this many seconds, returns the level of the last one in dBFS.
+            const auto play = [&](double seconds, bool signal) {
+                const float factor = float(std::pow(10.0, (gainDb - 40.0) / 20.0));
+                const int blocks = int(seconds * 100.0);
+                double sum = 0.0;
+                std::size_t count = 0;
+                for (int b = 0; b < blocks; ++b) {
+                    dsp::CVec block(5'760);
+                    for (auto& v : block) {
+                        v = {noise(random), noise(random)};
+                        if (signal) {
+                            const double t = double(n) / rate;
+                            const double size = am ? 1.0 + 0.5 * std::sin(2.0 * std::numbers::pi *
+                                                                          std::fmod(1'000.0 * t, 1.0))
+                                                   : 1.0;
+                            v += dsp::cf(std::polar(amplitude * size, 2.0 * std::numbers::pi *
+                                                                          std::fmod((50'000.0 + offsetHz) * t, 1.0)));
+                        }
+                        v *= factor;
+                        ++n;
+                    }
+                    const dsp::FVec out = chain(block);
+                    if (b >= blocks - 100) {
+                        for (const float v : out) {
+                            sum += double(v) * double(v);
+                        }
+                        count += out.size();
+                    }
+                }
+                return 10.0 * std::log10(sum / double(count));
+            };
+            play(5.0, false);
+            const double first = play(2.0, true);
+            const double later = play(7.0, true);
+            const double snr = chain.snrDb().value_or(0.0);
+            gainDb = 50.0;
+            const double louder = play(6.0, true);
+            gainDb = 34.0;
+            const double quieter = play(6.0, true);
+            chain.setBandwidth(am ? 6'000.0 : 2'000.0);
+            const double narrower = play(6.0, true);
+            const double pause = play(5.0, false);
+            const double again = play(6.0, true);
+            qInfo("%s: %.1f, %.1f, gain up %.1f, down %.1f, filter %.1f, pause %.1f, again %.1f dBFS, S/N %.1f dB",
+                  qPrintable(mode), first, later, louder, quieter, narrower, pause, again, snr);
+            for (const double level : {later, louder, quieter, narrower, again}) {
+                QVERIFY(std::abs(level - first) < 1.5);
+            }
+            QVERIFY(pause < first - 5.0);
+            QVERIFY(snr > 15.0);
+            // 20 dB more noise on another band: known again after the first windows.
+            chain.retarget(lo + 2'000'000.0, qo100::kLnbLoNominal);
+            chain.tune(dial + 2'000'000.0);
+            QVERIFY(!chain.snrDb());
+            noise = std::normal_distribution<float>(0.0F, 3e-2F);
+            play(4.0, false);
+            QVERIFY(std::abs(chain.snrDb().value_or(99.0)) < 3.0);
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
     }
 
     // The loop's cross-check: a measurement smeared by an LNB that moves within the

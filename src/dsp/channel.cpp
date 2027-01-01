@@ -20,6 +20,10 @@ constexpr double kMinDsbBandwidthHz = 2000.0;
 constexpr double kMaxDsbBandwidthHz = 20000.0;
 constexpr double kLowestEdgeHz = 20.0;
 constexpr double kSilence = 1e-9;
+// Held noise (Agc::setHoldNoise): what rises by less counts as the noise itself drifting,
+// and the held value follows slowly, per partial window of 0.375 s.
+constexpr double kNoiseDriftDb = 3.0;
+constexpr double kNoiseRiseDb = 0.1;
 
 std::size_t channelNfft(std::size_t taps) {
     return nextPow2(std::max<std::size_t>(2 * taps, 1024));
@@ -281,7 +285,75 @@ void Agc::setMode(const std::string& mode) {
     hangBlocks_ = static_cast<int>(pyRound(found->second.hangS / step));
 }
 
+void Agc::setBandwidth(double hz) {
+    if (holdNoise_ && hz > 0.0 && bandwidth_ > 0.0) {
+        shiftNoise(10.0 * std::log10(hz / bandwidth_));
+    }
+    bandwidth_ = hz;
+}
+
+void Agc::setHoldNoise(bool on) {
+    if (on == holdNoise_) {
+        return;
+    }
+    // Starts from what the sliding minimum knows so far.
+    heldNoise_ = on ? estimatedNoise() : std::nullopt;
+    holdNoise_ = on;
+}
+
+void Agc::shiftNoise(double db) {
+    if (!holdNoise_ || db == 0.0) {
+        return;
+    }
+    const double factor = std::pow(10.0, db / 20.0);
+    if (heldNoise_) {
+        *heldNoise_ *= factor;
+    }
+    for (double& value : minima_) {
+        value *= factor;
+    }
+    windowMin_ *= factor * factor; // power
+}
+
+void Agc::forgetNoise() {
+    if (!holdNoise_) {
+        return;
+    }
+    heldNoise_.reset();
+    minima_.clear();
+    windowMin_ = std::numeric_limits<double>::infinity();
+    windowRest_ = windowLength_;
+}
+
+// At the end of each partial window. Down at once, but only when two windows in a row say
+// so: a short gap in the stream or the filters filling up must not leave a value that is
+// far too low, since nothing would lift it again.
+void Agc::holdNoise() {
+    if (minima_.size() < 2) {
+        return;
+    }
+    const double recent = std::max(minima_.back(), minima_[minima_.size() - 2]);
+    if (recent <= kSilence) {
+        return;
+    }
+    if (!heldNoise_ || recent < *heldNoise_) {
+        heldNoise_ = recent;
+        return;
+    }
+    const double lowest = *std::min_element(minima_.begin(), minima_.end());
+    if (static_cast<int>(minima_.size()) < subWindows_ || lowest <= *heldNoise_) {
+        return;
+    }
+    const double rise = 20.0 * std::log10(lowest / *heldNoise_);
+    if (rise < kNoiseDriftDb) {
+        *heldNoise_ *= std::pow(10.0, std::min(rise, kNoiseRiseDb) / 20.0);
+    }
+}
+
 std::optional<double> Agc::estimatedNoise() const {
+    if (holdNoise_ && heldNoise_) {
+        return heldNoise_;
+    }
     if (minima_.empty()) {
         return std::nullopt;
     }
@@ -319,6 +391,7 @@ void Agc::reset() {
     hold_ = 0;
     primed_ = false;
     minima_.clear();
+    heldNoise_.reset();
     windowMin_ = std::numeric_limits<double>::infinity();
     windowRest_ = windowLength_;
     std::fill(smoothRing_.begin(), smoothRing_.end(), 0.0);
@@ -343,6 +416,9 @@ void Agc::feedNoise(double rms) {
             minima_.push_back(std::sqrt(windowMin_));
             if (static_cast<int>(minima_.size()) > subWindows_) {
                 minima_.pop_front();
+            }
+            if (holdNoise_) {
+                holdNoise();
             }
         }
         windowMin_ = std::numeric_limits<double>::infinity();

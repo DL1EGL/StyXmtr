@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "../tools/datalink_channel.h"
+#include "receive_path.h"
 #include "core/config.h"
 #include "dect2/hfdig/hfdig_hamdrm_tx.h"
 #include "dsp/catch_range.h"
@@ -462,6 +463,36 @@ private Q_SLOTS:
             addNoise(worse, qam == 4 ? 0.0 : qam == 16 ? 8.0 : 14.0); // over 24 kHz: 9 dB more in 3 kHz
             const auto w = receive(worse, 48'000.0, 960);
             QVERIFY2(w.files.size() == 1 && w.files.front().data == content, std::to_string(w.status.snrDb).c_str());
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
+    }
+
+    // Without a calibrated noise floor the AGC must not take the long signal for noise:
+    // the file arrives, and the last second is as loud as the first.
+    void empfangsketteUnkalibriert() {
+        try {
+            const std::vector<std::uint8_t> content = payload(3'000);
+            const hamdrm::Transmission t = hamdrm::transmission({'A', 2.5, 16, false, 0}, {"a.jp2", "N0CALL", content});
+            const double seconds = double(t.audio.size()) / 16'000.0;
+            QVERIFY2(seconds > 8.0, std::to_string(seconds).c_str());
+            const FVec heard = styxmtr::testing::throughReceiver(t.audio, "USB-D", 20.0);
+            const auto level = [&](double from) {
+                double sum = 0.0;
+                for (std::size_t i = 0; i < 48'000; ++i) {
+                    const double v = double(heard.at(std::size_t(from * 48'000.0) + i));
+                    sum += v * v;
+                }
+                return 10.0 * std::log10(sum / 48'000.0);
+            };
+            const double drop = level(5.0) - level(4.0 + seconds - 1.5);
+            const auto r = receive(heard, 48'000.0, 960);
+            const std::string where = std::to_string(seconds) + " s, level falls by " + std::to_string(drop) +
+                                      " dB, S/N " + std::to_string(r.status.snrDb) + " dB, files " +
+                                      std::to_string(r.files.size());
+            qInfo("%s", where.c_str());
+            QVERIFY2(r.files.size() == 1 && r.files.front().data == content, where.c_str());
+            QVERIFY2(std::abs(drop) < 1.5, where.c_str());
         } catch (const std::exception& error) {
             QFAIL(error.what());
         }

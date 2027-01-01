@@ -77,18 +77,28 @@ public:
         double blockS = 0.001, double maxGainDb = 60.0, double thresholdDb = 20.0,
         std::optional<double> noiseFloorDbfsPerHz = {}, double bandwidthHz = 2400.0, double noiseWindowS = 3.0);
     void setMode(const std::string& mode);
-    void setBandwidth(double hz) { bandwidth_ = hz; }
+    void setBandwidth(double hz);
     void setNoiseFloor(std::optional<double> v) { noiseFloor_ = v; }
     std::optional<double> noiseLevelDbfs() const;
     double maxGainDb() const;
     double gainDb() const { return gainDb_; }
     bool estimateCapsGain = true;
+    // For signals without pauses (data modes, the carrier of AM): the estimated noise
+    // stays where it is while a signal lies above it. Otherwise the sliding minimum
+    // takes the signal itself for noise after three seconds and turns it down.
+    // Only matters without a calibrated noise floor.
+    void setHoldNoise(bool on);
+    // The noise changes by this much from now on (another receive gain): the held value
+    // moves along, a running signal stays in the way of a new estimate.
+    void shiftNoise(double db);
+    void forgetNoise(); // another band: estimate anew
     CVec operator()(const CVec& block);
     void reset();
 
 private:
     std::optional<double> estimatedNoise() const;
     void feedNoise(double rms);
+    void holdNoise();
     void follow(double peak, int toPeak);
 
     double rate_;
@@ -110,6 +120,8 @@ private:
     std::deque<double> minima_;
     double windowMin_;
     int windowRest_;
+    bool holdNoise_ = false;
+    std::optional<double> heldNoise_; // rms, like minima_
     std::string mode_;
     double aAttack_ = 0.0;
     double aDecay_ = 0.0;

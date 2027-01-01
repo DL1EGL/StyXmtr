@@ -1472,6 +1472,10 @@ void PlutoRig::setRx(const std::string& key, const Value& value) {
         if (open_ && backend_ && !playback_) {
             try {
                 applyRxAntenna(true);
+                std::lock_guard chainLock(chainMutex_);
+                if (chain_ && before != int(number)) {
+                    chain_->forgetNoise();
+                }
             } catch (...) {
                 rxAntenna_[bandKey()] = before;
                 throw;
