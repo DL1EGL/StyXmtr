@@ -2729,6 +2729,77 @@ do modo de dados e volta ao microfone.
 * O QSSTV tem de correr no mesmo computador que o StyXmtr. A saída não aceita
   ligações de outros computadores.
 
+### 9.10 Quem escuta onde: o StyXmtr-Reporter
+
+No QO-100 só se ouve quem emite. Quem apenas escuta fica invisível. O
+StyXmtr-Reporter muda isso: mostra que estação está a escutar em que frequência
+do transponder de banda estreita. Assim, antes de chamar CQ, vê se há alguém por
+perto. Encontra tudo em *Definições > StyXmtr-Reporter*.
+
+Comunicar e consultar são coisas separadas. Pode usar a lista e as marcas sem
+comunicar a sua própria frequência. De fábrica, ambas estão desligadas.
+
+#### Comunicar a própria frequência
+
+Introduza primeiro o seu indicativo em *Rádio*. Depois marque **Comunicar a
+frequência de receção**. Da primeira vez, um aviso diz-lhe o que se torna
+público, e nada é enviado até premir **Ligar**.
+
+O StyXmtr comunica pouco depois de ligar ao rádio e, a seguir, a cada 5 minutos.
+Se mudar de frequência ou de modo, segue uma nova comunicação, no máximo uma por
+minuto. Enquanto ainda roda o VFO, o StyXmtr espera. As alterações abaixo de
+100 Hz seguem com a comunicação regular seguinte. Só conta o recetor principal,
+os recetores Memory ficam de fora.
+
+A linha por baixo da caixa indica o estado, por exemplo «Comunicado às
+14:05 UTC». Fora de 10489,500 a 10490,000 MHz, com o transponder simulado e
+durante a reprodução I/Q, o StyXmtr não comunica nada.
+
+#### O que os outros veem de si
+
+São públicos o seu indicativo, a sua frequência de receção, o modo e a hora da
+última comunicação. Qualquer pessoa os pode ler, no StyXmtr e no navegador, em
+<https://logrunner.dl1egl.de/StyXmtr-Reporter/>. Lembre-se de que um indicativo
+leva quase sempre a um nome e a uma morada, e de que a lista revela quando está
+na estação.
+
+Se desligar a função, desligar o rádio, sair do transponder de banda estreita ou
+fechar o StyXmtr, a sua entrada desaparece de imediato. Se nesse momento faltar
+a internet, o servidor apaga-a o mais tardar 60 minutos após a última
+comunicação. Não há histórico: de cada indicativo fica só a última comunicação.
+
+A política de privacidade (em inglês) tem os pormenores:
+<https://logrunner.dl1egl.de/en/privacy-policy/>.
+
+#### A lista
+
+**Mostrar a lista** fecha as definições e abre uma janela própria com data, UTC,
+frequência em kHz, indicativo e modo. Em cima, em **Comunicações dos últimos**,
+escolhe até onde recua a lista, de 5 a 60 minutos. Um clique num cabeçalho
+ordena, um segundo inverte a ordem. Um duplo clique numa linha ajusta a
+frequência e o modo, mas não durante a emissão.
+
+Enquanto a janela está aberta, o StyXmtr obtém a lista cerca de uma vez por
+minuto. Em baixo indica-se de que hora é.
+
+#### Os indicativos por cima da cascata
+
+Com **Mostrar marcas do StyXmtr-Reporter**, os indicativos aparecem também por
+cima da cascata, mesmo na frequência em que a estação escuta. Para isso a janela
+não precisa de estar aberta, basta o rádio estar ligado. Um clique ajusta a
+frequência e o modo; durante a emissão está bloqueado.
+
+Se várias estações escutarem na mesma frequência, a seguir ao indicativo vem o
+número das restantes, por exemplo «DL1EGL +3». Ao passar o rato por cima, o
+StyXmtr mostra-as com frequência, modo e idade da comunicação. As suas memórias,
+as marcas de frequência e as outras marcas mantêm o lugar. Quando o espaço
+aperta, várias estações juntam-se numa marca, ou a marca é omitida. Na lista
+estão sempre todas. O seu próprio indicativo não recebe marca.
+
+Cada um introduz o seu próprio indicativo e ninguém o verifica. Além disso, uma
+entrada só significa que o recetor está sintonizado ali. Se há alguém sentado ao
+equipamento, o Reporter não sabe.
+
 ## 10. Definições
 
 *Settings*, à esquerda na barra de estado junto a *Connect*, abre uma janela
@@ -3177,6 +3248,11 @@ tabela vale para todos os layouts.
 Em **User-Btn** compõe a área por trás do botão **User-Btn**. O botão fica na fila de painéis 2, entre Tune e Voice-Keyer, e abre uma área com colunas lado a lado. Em **Número de colunas** define quantas são, de uma a cinco; de fábrica três. Normalmente as colunas dividem a largura por igual. Se marcar **Os controlos mantêm a sua largura padrão**, cada coluna fica tão larga como a coluna direita, e com um recetor Memory tão larga como a esquerda. As colunas ficam então ao centro, com o mesmo espaço livre à esquerda e à direita. Cada coluna tem três posições, umas por baixo das outras. Para cada posição escolhe um dos grupos que também podem estar na coluna esquerda ou direita, por exemplo VFO, Audio ou Transmit, ou um único recetor Memory. Com **–** uma posição fica vazia e os grupos de baixo sobem. Numa coluna cada grupo aparece só uma vez: se escolher um que já lá está, as duas posições trocam. Já o mesmo grupo pode aparecer em várias colunas e ao mesmo tempo numa coluna lateral; todos mostram o mesmo. Os recetores Memory não aparecem na lista como grupo inteiro, mas um a um: **Recetor Memory MR1**, **MR2** e assim por diante, tantos quantos indicar **Número de recetores Memory** em Aparência. Com 4 encontra de MR1 a MR4. Um recetor mostra na área User o mesmo que na sua coluna e funciona da mesma forma. Uma coluna que oculte guarda a sua escolha para mais tarde. De fábrica, Receção, Transmit e Audio ficam lado a lado, um grupo por coluna. Cada disposição guarda a sua própria escolha e a caixa.
 
 Em **Botões do grupo GPO** dá nomes próprios aos oito botões GPO, por exemplo «Antena 2 m». Se deixar um campo vazio, o botão continua a chamar-se GPO 1 a GPO 8. Os nomes valem para todos os layouts. O relé que um botão comuta define-se em **Controlo IO**.
+
+Em **StyXmtr-Reporter** decide se o StyXmtr publica na internet a sua frequência
+de receção no QO-100 e se os indicativos de outras estações aparecem por cima da
+cascata. De fábrica, ambas as coisas estão desligadas. **Mostrar a lista** abre a
+janela com todas as estações (secção 9.10).
 
 Em **Interfaces** liga a saída rigctld, o servidor TCI e a partilha com o
 LogRunner, com endereço e chave para copiar. **MIDI** configura um controlador MIDI

@@ -2721,6 +2721,79 @@ StyXmtr leaves the data mode and goes back to the microphone.
 * QSSTV has to run on the same computer as StyXmtr. The output accepts no
   connections from other computers.
 
+### 9.10 Who is listening where: the StyXmtr-Reporter
+
+On QO-100 you only hear the stations that transmit. Those who just listen stay
+invisible. The StyXmtr-Reporter changes that: it shows which station is
+listening on which frequency of the narrowband transponder. So before you call
+CQ, you can see whether anyone is nearby. Everything is under *Settings >
+StyXmtr-Reporter*.
+
+Reporting and reading along are separate. You can use the list and the labels
+without reporting yourself. Both are off by default.
+
+#### Reporting your own frequency
+
+First enter your callsign under *Radio*. Then tick **Report receive
+frequency**. The first time, a note tells you what becomes public, and nothing
+is sent until you press **Switch on**.
+
+StyXmtr reports shortly after connecting and then every 5 minutes. If you
+change frequency or mode, a new report follows, at most one a minute. While
+you are still turning the VFO, StyXmtr waits. Changes below 100 Hz go out with
+the next regular report. Only the main receiver counts, the memory receivers
+are left out.
+
+The line below the tick box tells you how things stand, for example "Reported
+at 14:05 UTC". Outside 10489.500 to 10490.000 MHz, with the simulated
+transponder and during I/Q playback, StyXmtr reports nothing.
+
+#### What others can see about you
+
+Your callsign, your receive frequency, the mode and the time of the latest
+report are public. Anyone can read them, in StyXmtr and in the browser at
+<https://logrunner.dl1egl.de/StyXmtr-Reporter/>. Keep in mind that a callsign
+usually leads to a name and address, and that the list gives away when you are
+at the station.
+
+When you switch the function off, disconnect the radio, leave the narrowband
+transponder or quit StyXmtr, your entry disappears at once. If there is no
+internet connection at that moment, the server deletes it 60 minutes after the
+latest report at the latest. There is no history, only the latest report of
+each callsign is kept.
+
+The privacy policy has the details:
+<https://logrunner.dl1egl.de/en/privacy-policy/>.
+
+#### The list
+
+**Show the list** closes the settings and opens a window of its own with date,
+UTC, frequency in kHz, callsign and mode. At the top, **Reports of the last**
+sets how far back the list goes, from 5 to 60 minutes. A click on a heading
+sorts, a second one turns the order round. A double-click on a row takes
+frequency and mode, but not while transmitting.
+
+While the window is open, StyXmtr fetches the list about once a minute. The
+line at the bottom says how old it is.
+
+#### The callsigns above the waterfall
+
+With **Show StyXmtr-Reporter labels** the callsigns also stand above the
+waterfall, right on the frequency the station is listening on. The window does
+not have to be open for this, only the radio has to be connected. A click takes
+frequency and mode; it is locked while transmitting.
+
+If several stations listen on the same frequency, the number of the others
+stands behind the callsign, for example "DL1EGL +3". The tooltip names them
+with frequency, mode and age of the report. Your memories, frequency labels and
+the other flags keep their places. When space gets tight, stations move
+together into one label, or the label is left out. The list still shows them
+all. Your own callsign gets no label.
+
+Everyone enters their own callsign, and nobody checks it. And an entry only
+means that the receiver is tuned there. Whether anyone is sitting at the radio,
+the reporter does not know.
+
 ## 10. Settings
 
 *Settings* at the left of the status bar, right next to *Connect*, opens a window of its own. The
@@ -3167,6 +3240,11 @@ The table applies to all layouts.
 Under **User-Btn** you put together the area behind the **User-Btn** button. The button sits in panel row 2 between Tune and Voice-Keyer and opens an area with columns side by side. **Number of columns** sets how many there are, one to five; from the factory three. Normally the columns share the width equally. Tick **Controls keep their standard width** and each column becomes as wide as the right column, with a memory receiver as wide as the left one. The columns then stand in the middle, with the same free space on the left and right. Each column has three places, one below the other. For each place you pick one of the groups that can also stand in the left and right column, such as VFO, Audio or Transmit, or a single memory receiver. With **–** a place stays empty and the groups below move up. Within a column each group stands only once: pick one that is already there and the two places swap. The same group may stand in several columns, though, and in a side column at the same time; they all show the same. The memory receivers are not in the list as a whole group but one by one: **Memory receiver MR1**, **MR2** and so on, as many as **Number of memory receivers** under Appearance is set to. With 4 there you find MR1 to MR4. A receiver in the User area shows the same as in its column and works the same way. A column you hide keeps its choice for later. From the factory Receive, Transmit and Audio stand side by side, one group per column. Each layout keeps its own choice and tick.
 
 Under **Buttons of the group GPO** you give the eight GPO buttons names of your own, for example "2 m antenna". Leave a field empty and the button keeps its name GPO 1 to GPO 8. The names apply to all layouts. Which relay a button switches is set under **IO control**.
+
+Under **StyXmtr-Reporter** you choose whether StyXmtr publishes your receive
+frequency on QO-100 on the internet, and whether the callsigns of other
+stations stand above the waterfall. Both are off by default. **Show the list**
+opens the window with all stations (section 9.10).
 
 Under **Interfaces** you turn on the rigctld output, the TCI server and the
 sharing with LogRunner, with address and key to copy down. **MIDI** sets up a MIDI controller

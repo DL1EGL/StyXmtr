@@ -2875,6 +2875,81 @@ StyXmtr quitte le mode de données et reprend le microphone.
 * QSSTV doit tourner sur le même ordinateur que StyXmtr. La sortie n'accepte
   aucune connexion venant d'autres ordinateurs.
 
+### 9.10 Qui écoute où : le StyXmtr-Reporter
+
+Sur QO-100, on n'entend que les stations qui émettent. Celles qui se contentent
+d'écouter restent invisibles. Le StyXmtr-Reporter change cela : il montre quelle
+station écoute sur quelle fréquence du transpondeur à bande étroite. Avant de
+lancer un appel CQ, vous voyez donc s'il y a quelqu'un à proximité. Tout se
+trouve dans *Paramètres > StyXmtr-Reporter*.
+
+Signaler et consulter sont deux choses séparées. Vous pouvez utiliser la liste
+et les repères sans signaler votre propre fréquence. À l'origine, les deux sont
+désactivés.
+
+#### Signaler sa propre fréquence
+
+Saisissez d'abord votre indicatif dans *Radio*. Cochez ensuite **Signaler la
+fréquence de réception**. La première fois, une note vous dit ce qui devient
+public, et rien ne part avant que vous n'appuyiez sur **Activer**.
+
+StyXmtr envoie un signalement peu après la connexion, puis toutes les
+5 minutes. Si vous changez de fréquence ou de mode, un nouveau signalement
+suit, au plus un par minute. Tant que vous tournez encore le VFO, StyXmtr
+attend. Les écarts de moins de 100 Hz partent avec le prochain signalement
+régulier. Seul le récepteur principal compte, pas les récepteurs Memory.
+
+La ligne sous la case indique l'état, par exemple « Signalé à 14:05 UTC ». En
+dehors de 10489,500 à 10490,000 MHz, avec le transpondeur simulé et pendant la
+lecture I/Q, StyXmtr ne signale rien.
+
+#### Ce que les autres voient de vous
+
+Votre indicatif, votre fréquence de réception, le mode et l'heure du dernier
+signalement sont publics. Chacun peut les lire, dans StyXmtr et dans le
+navigateur à l'adresse <https://logrunner.dl1egl.de/StyXmtr-Reporter/>. Gardez à
+l'esprit qu'un indicatif mène le plus souvent à un nom et à une adresse, et que
+la liste révèle quand vous êtes à la station.
+
+Si vous désactivez la fonction, déconnectez la radio, quittez le transpondeur à
+bande étroite ou fermez StyXmtr, votre entrée disparaît aussitôt. Si internet
+manque à ce moment-là, le serveur l'efface au plus tard 60 minutes après le
+dernier signalement. Il n'y a pas d'historique : seul le dernier signalement de
+chaque indicatif est conservé.
+
+La politique de confidentialité (en anglais) donne les détails :
+<https://logrunner.dl1egl.de/en/privacy-policy/>.
+
+#### La liste
+
+**Afficher la liste** ferme les paramètres et ouvre une fenêtre à part avec la
+date, l'heure UTC, la fréquence en kHz, l'indicatif et le mode. En haut,
+**Signalements des dernières** fixe jusqu'où remonte la liste, de 5 à
+60 minutes. Un clic sur un en-tête trie, un second inverse l'ordre. Un
+double-clic sur une ligne règle la fréquence et le mode, mais pas pendant
+l'émission.
+
+Tant que la fenêtre est ouverte, StyXmtr récupère la liste environ une fois par
+minute. L'heure de la liste figure en bas.
+
+#### Les indicatifs au-dessus de la cascade
+
+Avec **Afficher les repères StyXmtr-Reporter**, les indicatifs apparaissent
+aussi au-dessus de la cascade, exactement sur la fréquence où la station écoute.
+La fenêtre n'a pas besoin d'être ouverte, il suffit que la radio soit connectée.
+Un clic règle la fréquence et le mode ; il est bloqué pendant l'émission.
+
+Si plusieurs stations écoutent sur la même fréquence, le nombre des autres suit
+l'indicatif, par exemple « DL1EGL +3 ». Au survol de la souris, StyXmtr les
+nomme avec la fréquence, le mode et l'âge du signalement. Vos mémoires, vos
+repères de fréquence et les autres marques gardent leur place. Quand la place
+manque, des stations se regroupent dans un même repère, ou le repère est omis.
+La liste les montre toutes. Votre propre indicatif ne reçoit pas de repère.
+
+Chacun saisit lui-même son indicatif, et personne ne le vérifie. De plus, une
+entrée signifie seulement que le récepteur est réglé là. Le Reporter ne sait
+pas si quelqu'un est assis devant l'appareil.
+
 ## 10. Paramètres
 
 *Settings*, à gauche de la barre d'état à côté de *Connect*, ouvre une fenêtre à part.
@@ -3355,6 +3430,11 @@ tableau vaut pour tous les layouts.
 Dans **User-Btn**, vous composez la zone derrière le bouton **User-Btn**. Le bouton se trouve dans la rangée de panneaux 2, entre Tune et Voice-Keyer, et ouvre une zone de colonnes côte à côte. **Nombre de colonnes** fixe combien il y en a, d'une à cinq ; en usine trois. Normalement, les colonnes se partagent la largeur à parts égales. Cochez **Les commandes gardent leur largeur standard** et chaque colonne devient aussi large que la colonne droite, avec un récepteur Memory aussi large que la gauche. Les colonnes se placent alors au milieu, avec autant d'espace libre à gauche qu'à droite. Chaque colonne a trois places, l'une sous l'autre. Pour chaque place, vous choisissez l'un des groupes qui peuvent aussi figurer dans la colonne gauche ou droite, par exemple VFO, Audio ou Transmit, ou un seul récepteur Memory. Avec **–**, une place reste vide et les groupes du dessous remontent. Dans une colonne, chaque groupe n'apparaît qu'une fois : si vous en choisissez un qui y est déjà, les deux places s'échangent. Le même groupe peut en revanche figurer dans plusieurs colonnes et en même temps dans une colonne latérale ; tous affichent la même chose. Les récepteurs Memory ne figurent pas dans la liste comme groupe entier, mais un par un : **Récepteur Memory MR1**, **MR2**, etc., autant que l'indique **Nombre de récepteurs Memory** sous Apparence. Avec 4, vous trouvez MR1 à MR4. Un récepteur affiche dans la zone User la même chose que dans sa colonne et s'utilise de la même façon. Une colonne que vous masquez garde son choix pour plus tard. En usine, Réception, Transmit et Audio se suivent côte à côte, un groupe par colonne. Chaque disposition garde son propre choix et sa case.
 
 Sous **Boutons du groupe GPO**, vous donnez vos propres noms aux huit boutons GPO, par exemple « Antenne 2 m ». Si vous laissez un champ vide, le bouton garde son nom GPO 1 à GPO 8. Les noms valent pour tous les layouts. Le relais commuté par un bouton se règle sous **Commande IO**.
+
+Dans **StyXmtr-Reporter**, vous décidez si StyXmtr publie sur internet votre
+fréquence de réception sur QO-100 et si les indicatifs des autres stations
+apparaissent au-dessus de la cascade. À l'origine, les deux sont désactivés.
+**Afficher la liste** ouvre la fenêtre avec toutes les stations (section 9.10).
 
 Dans **Interfaces**, vous activez la sortie rigctld, le serveur TCI et le
 partage avec LogRunner, avec l'adresse et la clé à recopier. **MIDI** configure un contrôleur MIDI

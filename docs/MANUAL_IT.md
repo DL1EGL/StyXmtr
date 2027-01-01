@@ -2773,6 +2773,80 @@ il modo dati e torna al microfono.
 * QSSTV deve girare sullo stesso computer di StyXmtr. L'uscita non accetta
   collegamenti da altri computer.
 
+### 9.10 Chi ascolta dove: lo StyXmtr-Reporter
+
+Su QO-100 si sente solo chi trasmette. Chi si limita ad ascoltare resta
+invisibile. Lo StyXmtr-Reporter cambia le cose: mostra quale stazione ascolta su
+quale frequenza del transponder a banda stretta. Così, prima di chiamare CQ,
+vede se c'è qualcuno nelle vicinanze. Tutto si trova in *Impostazioni >
+StyXmtr-Reporter*.
+
+Segnalare e consultare sono due cose separate. Può usare la lista e le etichette
+anche senza segnalare la Sua frequenza. Di fabbrica sono spente entrambe.
+
+#### Segnalare la propria frequenza
+
+Inserisca prima il Suo nominativo in *Radio*. Poi spunti **Segnala la frequenza
+di ricezione**. La prima volta un avviso Le dice che cosa diventa pubblico, e
+nulla parte finché non preme **Attiva**.
+
+StyXmtr invia una segnalazione poco dopo il collegamento e poi ogni 5 minuti.
+Se cambia frequenza o modo, ne segue una nuova, al massimo una al minuto.
+Finché gira ancora il VFO, StyXmtr aspetta. Le variazioni sotto i 100 Hz partono
+con la successiva segnalazione regolare. Conta solo il ricevitore principale,
+non i ricevitori Memory.
+
+La riga sotto la casella indica lo stato, per esempio «Segnalato alle
+14:05 UTC». Fuori da 10489,500 a 10490,000 MHz, con il transponder simulato e
+durante la riproduzione I/Q, StyXmtr non segnala nulla.
+
+#### Che cosa vedono gli altri
+
+Sono pubblici il Suo nominativo, la frequenza di ricezione, il modo e l'ora
+dell'ultima segnalazione. Chiunque può leggerli, in StyXmtr e nel browser su
+<https://logrunner.dl1egl.de/StyXmtr-Reporter/>. Tenga presente che un
+nominativo porta quasi sempre a nome e indirizzo, e che la lista rivela quando
+Lei è in stazione.
+
+Se disattiva la funzione, scollega la radio, lascia il transponder a banda
+stretta o chiude StyXmtr, la Sua voce scompare subito. Se in quel momento manca
+internet, il server la cancella al più tardi 60 minuti dopo l'ultima
+segnalazione. Non c'è uno storico: di ogni nominativo resta solo l'ultima
+segnalazione.
+
+I dettagli sono nell'informativa sulla privacy (in inglese):
+<https://logrunner.dl1egl.de/en/privacy-policy/>.
+
+#### La lista
+
+**Mostra la lista** chiude le impostazioni e apre una finestra a parte con data,
+UTC, frequenza in kHz, nominativo e modo. In alto, con **Segnalazioni degli
+ultimi**, sceglie fin dove risale la lista, da 5 a 60 minuti. Un clic su
+un'intestazione ordina, un secondo inverte l'ordine. Un doppio clic su una riga
+imposta frequenza e modo, ma non durante la trasmissione.
+
+Finché la finestra è aperta, StyXmtr recupera la lista circa una volta al
+minuto. In basso è indicato a che ora risale.
+
+#### I nominativi sopra la cascata
+
+Con **Mostra le etichette StyXmtr-Reporter** i nominativi compaiono anche sopra
+la cascata, proprio sulla frequenza su cui la stazione ascolta. La finestra non
+deve essere aperta, basta che la radio sia collegata. Un clic imposta frequenza
+e modo; durante la trasmissione è bloccato.
+
+Se più stazioni ascoltano sulla stessa frequenza, dopo il nominativo c'è il
+numero delle altre, per esempio «DL1EGL +3». Passandoci sopra con il mouse,
+StyXmtr le elenca con frequenza, modo ed età della segnalazione. Le memorie, le
+etichette di frequenza e gli altri contrassegni restano al loro posto. Se lo
+spazio non basta, più stazioni si uniscono in un'etichetta, oppure l'etichetta
+viene omessa. Nella lista ci sono comunque tutte. Il Suo nominativo non riceve
+etichetta.
+
+Ognuno inserisce da sé il proprio nominativo e nessuno lo controlla. Inoltre una
+voce significa soltanto che il ricevitore è sintonizzato lì. Se qualcuno sia
+davvero davanti all'apparato, il Reporter non lo sa.
+
 ## 10. Impostazioni
 
 *Settings*, a sinistra nella barra di stato accanto a *Connect*, apre una finestra propria.
@@ -3236,6 +3310,11 @@ tabella vale per tutti i layout.
 In **User-Btn** compone l'area dietro il pulsante **User-Btn**. Il pulsante sta nella fila di pannelli 2, tra Tune e Voice-Keyer, e apre un'area con colonne affiancate. In **Numero di colonne** stabilisce quante sono, da una a cinque; di fabbrica tre. Di norma le colonne si dividono la larghezza in parti uguali. Se spunta **I comandi mantengono la loro larghezza standard**, ogni colonna diventa larga quanto la colonna destra, con un ricevitore Memory quanto la sinistra. Le colonne stanno allora al centro, con lo stesso spazio libero a sinistra e a destra. Ogni colonna ha tre posti, uno sotto l'altro. Per ogni posto sceglie uno dei gruppi che possono stare anche nella colonna sinistra o destra, per esempio VFO, Audio o Transmit, oppure un singolo ricevitore Memory. Con **–** un posto resta vuoto e i gruppi sotto salgono. In una colonna ogni gruppo compare una sola volta: se ne sceglie uno che c'è già, i due posti si scambiano. Lo stesso gruppo può invece comparire in più colonne e insieme in una colonna laterale; tutti mostrano la stessa cosa. I ricevitori Memory non compaiono nell'elenco come gruppo intero, ma uno per uno: **Ricevitore Memory MR1**, **MR2** e così via, quanti ne indica **Numero di ricevitori Memory** in Aspetto. Con 4 trova da MR1 a MR4. Un ricevitore mostra nell'area User lo stesso che nella sua colonna e si usa allo stesso modo. Una colonna che nasconde conserva la sua scelta per dopo. Di fabbrica Ricezione, Transmit e Audio stanno affiancati, un gruppo per colonna. Ogni layout conserva la propria scelta e la spunta.
 
 In **Pulsanti del gruppo GPO** dà nomi propri agli otto pulsanti GPO, per esempio «Antenna 2 m». Se lascia vuoto un campo, il pulsante continua a chiamarsi GPO 1, GPO 2 e così via. I nomi valgono per tutti i layout. Quale relè commuta un pulsante si imposta in **Controllo IO**.
+
+In **StyXmtr-Reporter** decide se StyXmtr pubblica in internet la Sua frequenza
+di ricezione su QO-100 e se i nominativi delle altre stazioni compaiono sopra la
+cascata. Di fabbrica sono spente entrambe le cose. **Mostra la lista** apre la
+finestra con tutte le stazioni (sezione 9.10).
 
 In **Interfacce** attiva l'uscita rigctld, il server TCI e la condivisione
 con LogRunner, con indirizzo e chiave da ricopiare. **MIDI** configura un controller MIDI

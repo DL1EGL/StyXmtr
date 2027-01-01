@@ -2807,6 +2807,80 @@ Mikrofon.
 * QSSTV muss auf demselben Rechner laufen wie StyXmtr. Der Ausgang nimmt keine
   Verbindungen von anderen Rechnern an.
 
+### 9.10 Wer hört wo: der StyXmtr-Reporter
+
+Auf QO-100 hört man nur, wer sendet. Wer bloß zuhört, bleibt unsichtbar. Der
+StyXmtr-Reporter ändert das: Er zeigt, welche Station gerade auf welcher
+Frequenz des Schmalbandtransponders hört. So sehen Sie vor dem CQ-Ruf, ob
+jemand in der Nähe ist. Alles dazu steht unter *Einstellungen >
+StyXmtr-Reporter*.
+
+Melden und Mitlesen sind getrennt. Die Liste und die Labels können Sie auch
+benutzen, ohne selbst zu melden. Ab Werk ist beides aus.
+
+#### Die eigene Frequenz melden
+
+Tragen Sie zuerst unter *Radio* Ihr Rufzeichen ein. Kreuzen Sie dann
+**Empfangsfrequenz melden** an. Beim ersten Mal sagt Ihnen ein Hinweis, was
+öffentlich wird, und erst mit **Einschalten** geht es los.
+
+StyXmtr meldet kurz nach dem Verbinden, danach alle 5 Minuten. Wechseln Sie
+Frequenz oder Modus, folgt eine neue Meldung, höchstens eine je Minute.
+Solange Sie noch am VFO drehen, wartet StyXmtr. Änderungen unter 100 Hz kommen
+erst mit der nächsten regelmäßigen Meldung. Es zählt der Hauptempfänger, die
+Memory-Receiver bleiben außen vor.
+
+Die Zeile unter dem Haken sagt, wie es steht, etwa „Gemeldet um 14:05 UTC“.
+Außerhalb von 10489,500 bis 10490,000 MHz, beim nachgebauten Transponder und
+bei der I/Q-Wiedergabe meldet StyXmtr nichts.
+
+#### Was andere über Sie sehen
+
+Öffentlich sind Ihr Rufzeichen, Ihre Empfangsfrequenz, der Modus und die
+Uhrzeit der letzten Meldung. Jeder kann das lesen, in StyXmtr und im Browser
+unter <https://logrunner.dl1egl.de/StyXmtr-Reporter/>. Denken Sie daran: Ein
+Rufzeichen führt meist zu Name und Anschrift, und die Liste verrät, wann Sie an
+der Station sitzen.
+
+Schalten Sie die Funktion aus, trennen Sie das Radio, verlassen Sie den
+Schmalbandtransponder oder beenden Sie StyXmtr, verschwindet Ihr Eintrag
+sofort. Fehlt in diesem Moment das Internet, löscht ihn der Server spätestens
+60 Minuten nach der letzten Meldung. Einen Verlauf gibt es nicht, je
+Rufzeichen steht nur die letzte Meldung da.
+
+Mehr dazu steht in der Datenschutzerklärung:
+<https://logrunner.dl1egl.de/datenschutz/>.
+
+#### Die Liste
+
+**Liste anzeigen** schließt die Einstellungen und öffnet ein eigenes Fenster
+mit Datum, UTC, Frequenz in kHz, Rufzeichen und Modus. Oben wählen Sie unter
+**Meldungen der letzten**, wie weit die Liste zurückreicht, von 5 bis
+60 Minuten. Ein Klick auf eine Überschrift sortiert, ein zweiter dreht die
+Reihenfolge um. Ein Doppelklick auf eine Zeile stellt Frequenz und Modus ein,
+aber nicht beim Senden.
+
+Solange das Fenster offen ist, holt StyXmtr die Liste etwa einmal je Minute.
+Unten steht, von wann sie ist.
+
+#### Die Rufzeichen über dem Wasserfall
+
+Mit **StyXmtr-Reporter-Label anzeigen** stehen die Rufzeichen auch über dem
+Wasserfall, genau auf der Frequenz, auf der die Station hört. Das Fenster
+braucht dafür nicht offen zu sein, nur das Radio muss verbunden sein. Ein Klick
+stellt Frequenz und Modus ein, beim Senden ist er gesperrt.
+
+Hören mehrere Stationen auf derselben Frequenz, steht die Zahl der übrigen
+dahinter, zum Beispiel „DL1EGL +3“. Der Hinweis unter der Maus nennt sie mit
+Frequenz, Modus und Alter der Meldung. Ihre Speicher, Frequenzlabels und die
+anderen Marken behalten ihren Platz. Wird es eng, rücken Stationen in einem
+Label zusammen, oder das Label entfällt. In der Liste finden Sie trotzdem alle.
+Ihr eigenes Rufzeichen bekommt kein Label.
+
+Die Rufzeichen trägt jeder selbst ein, geprüft werden sie nicht. Und ein
+Eintrag heißt nur, dass der Empfänger dort steht. Ob gerade jemand am Gerät
+sitzt, weiß der Reporter nicht.
+
 ## 10. Einstellungen
 
 *Settings* links in der Statuszeile, gleich neben *Connect*, öffnet ein eigenes Fenster.
@@ -3276,6 +3350,11 @@ ist. In USB-D, LSB-D, CW-D, CW-R-D und RADE regelt StyXmtr Filter und NR
 selbst, die beiden Felder sind dann grau.
 **Löschen** entfernt eine Zeile. **Standardwerte** holt die fünf vorgegebenen
 Zeilen zurück, Ihre eigenen bleiben stehen. Die Tabelle gilt für alle Layouts.
+
+Unter **StyXmtr-Reporter** legen Sie fest, ob StyXmtr Ihre Empfangsfrequenz auf
+QO-100 im Internet veröffentlicht und ob die Rufzeichen anderer Stationen über
+dem Wasserfall stehen. Ab Werk ist beides aus. **Liste anzeigen** öffnet das
+Fenster mit allen Stationen (Abschnitt 9.10).
 
 Unter **Schnittstellen** schalten Sie den rigctld-Ausgang, den TCI-Server und die
 Freigabe für LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. **MIDI** richtet
