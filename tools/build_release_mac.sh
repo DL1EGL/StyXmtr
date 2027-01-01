@@ -56,6 +56,7 @@ ORT="${STYXMTR_ORT_LIB:-$ROOT/../deps/onnxruntime-1.32.0/osx-arm64/libonnxruntim
 # whisper.cpp for the transcription (tools/build_whisper.sh); models are downloaded on request.
 WHISPER_LIB="${STYXMTR_WHISPER_LIBDIR:-$ROOT/../deps/whisper.cpp-1.9.6/osx-arm64/lib}"
 cmake --preset macos -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= -DSTYXMTR_WHISPER_DIR= -DSTYXMTR_OPUSMT_DIR= \
+    -DSTYXMTR_WEBSDR="${STYXMTR_WEBSDR:-OFF}" \
     ${STYXMTR_PRERELEASE:+-DSTYXMTR_PRERELEASE=$STYXMTR_PRERELEASE} >/dev/null
 cmake --build "$BUILD" -j8
 if [[ $SKIP_TESTS -eq 0 ]]; then

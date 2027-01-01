@@ -16,6 +16,7 @@ void TstApp::init() {
 void TstApp::initTestCase() {
     Q_INIT_RESOURCE(core_resources);
     Q_INIT_RESOURCE(fake_defaults); // the stub (fake:) for radio_selector.cpp
+    app::RadioProfiles::offerWeb(true); // tested in public builds too, which do not offer it
     // Own settings, so the test does not touch the remembered address.
     QCoreApplication::setOrganizationName(QStringLiteral("DL1EGL-Test"));
     QCoreApplication::setApplicationName(QStringLiteral("tst_app"));

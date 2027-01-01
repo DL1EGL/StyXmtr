@@ -569,6 +569,7 @@ private Q_SLOTS:
     void stickOverTheService();
     void radioAirspyHasItsOwnReach();
     void radioWebSdr();
+    void radioWebSdrNotOffered();
     void radioStartsWhereItsRangeBegins();
     void radioKeepsItsFrequency();
     void radioKeepsItsMode();

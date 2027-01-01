@@ -24,6 +24,12 @@ const QString kMode = QStringLiteral("radio/mode");
 const QString kBeaconPin = QStringLiteral("radio/beacon_pin"); // by hand, the error of this one receiver
 const QString kUsbUri = QStringLiteral("ip:192.168.2.1"); // the Pluto as a network device on USB
 
+#ifdef STYXMTR_WEBSDR
+bool webOnOffer = true;
+#else
+bool webOnOffer = false;
+#endif
+
 // The models that only receive: model, reach at the device and the highest sample rate offered.
 struct ReceiverOnly {
     RadioProfiles::Device device;
@@ -90,11 +96,22 @@ RadioProfile::Link linkFromKey(const QString& wanted) {
     return RadioProfile::Link::Usb;
 }
 
-const QStringList& RadioProfiles::models() {
-    static const QStringList list = {QStringLiteral("ADALM-Pluto"), QStringLiteral("Pluto Plus"),
-                                     QStringLiteral("LibreSDR"),    kReceivers[0].model,
-                                     kReceivers[1].model,           kReceivers[2].model};
+QStringList RadioProfiles::models() {
+    QStringList list = {QStringLiteral("ADALM-Pluto"), QStringLiteral("Pluto Plus"), QStringLiteral("LibreSDR")};
+    for (const ReceiverOnly& one : kReceivers) {
+        if (one.device != Device::Web || webOffered()) {
+            list << one.model;
+        }
+    }
     return list;
+}
+
+bool RadioProfiles::webOffered() {
+    return webOnOffer;
+}
+
+void RadioProfiles::offerWeb(bool on) {
+    webOnOffer = on;
 }
 
 RadioProfiles::Device RadioProfiles::deviceOf(const QString& model) {
@@ -203,7 +220,7 @@ void RadioProfiles::load(QSettings& settings) {
         radio.highMhz = read("high_mhz").toDouble();
         radio.simplex = read("simplex").toBool();
         radio.pttOutput = read("ptt_output").toString();
-        if (!models().contains(radio.model)) {
+        if (!isWeb(radio.model) && !models().contains(radio.model)) {
             radio.model = models().first();
         }
         if (isWeb(radio.model)) {

@@ -1873,6 +1873,10 @@ void Radio::open() {
         setError(QStringLiteral("Dem Radio fehlt die Adresse (Einstellungen > Radio)."));
         return;
     }
+    if (webRadio() && !RadioProfiles::webOffered()) {
+        setError(QStringLiteral("Diese Fassung von StyXmtr empfängt nicht über einen Web-SDR."));
+        return;
+    }
     if (opener_.joinable()) {
         opener_.join();
     }

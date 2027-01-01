@@ -149,6 +149,8 @@ ColumnLayout {
                 Layout.preferredWidth: panel.fieldWidth
                 model: panel.radio.radioModels
                 currentIndex: Math.max(0, model.indexOf(panel.current.model))
+                // A stored Web-SDR is not on the list of a build without it.
+                displayText: panel.current.model || currentText
                 onActivated: index => panel.change(() => panel.radio.updateRadio({ model: model[index] }))
             }
             Caption { text: qsTr("Art") }

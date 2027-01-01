@@ -321,8 +321,8 @@ Cada rádio tem:
 
 * **Nome**: o que quiser. Se o campo ficar vazio, o StyXmtr usa o modelo e o
   endereço.
-* **Modelo**: ADALM-Pluto, Pluto Plus, LibreSDR, RTL-SDR, Airspy HF+
-  Discovery ou Web-SDR (ver abaixo).
+* **Modelo**: ADALM-Pluto, Pluto Plus, LibreSDR, RTL-SDR ou Airspy HF+
+  Discovery (ver abaixo).
 * **Tipo**: emissor ou recetor. Com um recetor, o StyXmtr nunca emite, mesmo
   que o equipamento pudesse. Desaparece então tudo o que só serve para emitir: o
   grupo de emissão, os instrumentos TX, Split e XIT, as secções Audio, Transmit e
@@ -470,48 +470,6 @@ O que muda em relação ao Pluto:
   Ajuste-a com um sinal conhecido em **Nível sem farol**.
 
 Desligue também a antena dele quando emitir por perto.
-
-#### Um Web-SDR como recetor
-
-Sem antena própria, pode escutar com um recetor na Internet. Crie um rádio com
-**Novo** e escolha o modelo **Web-SDR**. Em **Endereço** basta o que o navegador
-mostra, por exemplo `sdr.example.org:8073`. Se o operador pedir uma
-palavra-passe, escreva-a por baixo, caso contrário deixe o campo vazio.
-
-O StyXmtr fala com três programas e descobre sozinho qual responde:
-
-* **KiwiSDR** recebe de 10 kHz a 30 MHz. Tem poucos lugares, e alguns não têm
-  cascata. Nesse caso o StyXmtr avisa. Muitos operadores limitam o tempo de
-  escuta. Desligue quando terminar, por favor.
-* **OpenWebRX** mostra sempre uma parte do espetro, a mesma para todos os
-  ouvintes. Se a sua frequência ficar fora, o StyXmtr procura a parte adequada e
-  muda, **também para todos os outros**. Se outra pessoa mudar, a sua imagem
-  acompanha.
-* **UberSDR** recebe de 10 kHz a 30 MHz, alguns até 60 MHz. Cada ouvinte
-  sintoniza por si. Os operadores limitam muitas vezes o tempo de escuta por dia.
-  Alguns só admitem navegadores ou programas autorizados, ou pedem uma verificação
-  no navegador. Nesse caso o StyXmtr indica-o e não liga.
-
-O software WebSDR de PA3FWM não funciona. O StyXmtr indica-o ao ligar.
-
-O que muda em relação ao Pluto:
-
-* O áudio e o espetro chegam já prontos da Internet. Por isso faltam RADE, os
-  recetores de memória, IQ Record e tudo o que avalia o farol. O StyXmtr oculta
-  os botões e as definições correspondentes. O que lá guardou mantém-se e volta
-  com o rádio seguinte. Também ficam ocultos Auto-VFO, Auto-RIT, AGC, Auto notch
-  e as temperaturas. WFM só funciona com OpenWebRX. Filtro, NR e squelch
-  trabalham como habitualmente.
-* O Web-SDR diz ao ligar o que recebe. O StyXmtr recusa outra frequência e indica
-  os intervalos.
-* O KiwiSDR e o UberSDR comunicam o seu nível em dBm. O OpenWebRX não está
-  calibrado, aí o S-meter é só indicativo.
-* Se a ligação cair, o StyXmtr não volta a ligar sozinho.
-* O StyXmtr-Reporter não comunica nada, e a partilha como StyXmtr-Bridge fica
-  suspensa.
-
-Perante o operador, o StyXmtr apresenta-se só com o nome do programa. Não envia o
-seu indicativo.
 
 ### 3.2 A configuração
 

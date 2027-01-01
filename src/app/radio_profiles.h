@@ -44,7 +44,11 @@ public:
     static const QString kSynthId;
 
     // The models on offer; the first is the default.
-    static const QStringList& models();
+    static QStringList models();
+    // The Web-SDR is not in public builds (CMake option STYXMTR_WEBSDR): neither offered nor
+    // opened. A stored one stays as it is. The tests switch it on for themselves.
+    static bool webOffered();
+    static void offerWeb(bool on);
     // What a model is driven as. All but the Pluto never transmit; RTL-SDR and Airspy hang
     // on USB, the Web-SDR is a receiver on the Internet (web_rig.h).
     enum class Device { Pluto, RtlSdr, AirspyHf, Web };

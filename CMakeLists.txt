@@ -760,6 +760,12 @@ option(STYXMTR_RIGMIRROR "Offer RigMirror in the settings" OFF)
 if(STYXMTR_RIGMIRROR)
     set_source_files_properties(src/app/radio.cpp PROPERTIES COMPILE_DEFINITIONS STYXMTR_RIGMIRROR)
 endif()
+# The Web-SDR stays on the author's own computers for now: nothing published on GitHub
+# offers it. It is always built and tested (tst_web, tst_app).
+option(STYXMTR_WEBSDR "Offer the Web-SDR as a radio (not for public releases)" OFF)
+if(STYXMTR_WEBSDR)
+    set_source_files_properties(src/app/radio_profiles.cpp PROPERTIES COMPILE_DEFINITIONS STYXMTR_WEBSDR)
+endif()
 # Bytecode only, no QML compiled to C++: Qt 6.8.3 crashed with the
 # collapsible sections and tabs in AOTCompiledContext::initSetValueLookup
 # (without cache the same QML ran without warning), and MSVC reported C4702 in the

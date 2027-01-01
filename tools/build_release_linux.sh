@@ -95,6 +95,7 @@ fi
 # whisper.cpp for the transcription (tools/build_whisper.sh); models are downloaded on request.
 WHISPER_LIB="${STYXMTR_WHISPER_LIBDIR:-$ROOT/../deps/whisper.cpp-1.9.6/$PLATFORM/lib}"
 cmake --preset linux -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= -DSTYXMTR_WHISPER_DIR= -DSTYXMTR_OPUSMT_DIR= \
+    -DSTYXMTR_WEBSDR="${STYXMTR_WEBSDR:-OFF}" \
     "${CONFIGURE_QT[@]}" >/dev/null
 cmake --build "$BUILD" -j"$(nproc)"
 if [[ $SKIP_TESTS -eq 0 ]]; then

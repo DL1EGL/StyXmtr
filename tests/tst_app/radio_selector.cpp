@@ -462,6 +462,39 @@ void TstApp::radioAirspyHasItsOwnReach() {
     QCOMPARE(radio.uri(), QStringLiteral("airspyhf:3B52ABCD12345678"));
 }
 
+// Without the CMake option STYXMTR_WEBSDR: not on the list, a stored one stays but is not opened.
+void TstApp::radioWebSdrNotOffered() {
+    const bool offered = app::RadioProfiles::webOffered();
+    const auto clean = qScopeGuard([&] {
+        app::RadioProfiles::offerWeb(offered);
+        forgetRadios();
+    });
+    forgetRadios();
+    const QString web = QStringLiteral("Web-SDR");
+    fake_web::FakeKiwi kiwi;
+    app::RadioProfiles::offerWeb(true);
+    {
+        app::Radio radio(wire::Value::map(), {true, false, true});
+        radio.useActiveRadio();
+        QVERIFY(radio.radioModels().contains(web));
+        QVERIFY(radio.addRadio());
+        QVERIFY(radio.updateRadio({{QStringLiteral("model"), web}}));
+        QVERIFY(radio.updateRadio({{QStringLiteral("address"), kiwi.address()}}));
+    }
+    app::RadioProfiles::offerWeb(false);
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(!radio.radioModels().contains(web));
+    QCOMPARE(now(radio, "model").toString(), web);
+    QCOMPARE(now(radio, "address").toString(), kiwi.address());
+    radio.open();
+    QVERIFY(!radio.busy());
+    QVERIFY2(radio.errorText().contains(QStringLiteral("nicht über einen Web-SDR")), qPrintable(radio.errorText()));
+    QVERIFY(radio.updateRadio({{QStringLiteral("model"), QStringLiteral("RTL-SDR")}}));
+    QVERIFY(radio.updateRadio({{QStringLiteral("model"), web}})); // not offered: nothing changes
+    QCOMPARE(now(radio, "model").toString(), QStringLiteral("RTL-SDR"));
+}
+
 // A KiwiSDR on the Internet: the address as in the browser, its password apart from it, and
 // the connection with everything the program asks a radio for.
 void TstApp::radioWebSdr() {
