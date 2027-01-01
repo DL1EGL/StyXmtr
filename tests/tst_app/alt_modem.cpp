@@ -364,7 +364,8 @@ void TstApp::fileModemsAnswerThemselves() {
     play(*modem, onAir(theirs));
     QTRY_COMPARE(modem->messages().size(), 3);
     QTRY_VERIFY(!state("test").toBool());
-    QCOMPARE(state("callsign").toString(), QStringLiteral("DL2BBB"));
+    // The message is listed at once, the callsign follows with the next report.
+    QTRY_COMPARE(state("callsign").toString(), QStringLiteral("DL2BBB"));
 
     // Not without the satellite, and not once it is off.
     if (!alt) {
