@@ -22,7 +22,7 @@ const std::map<std::string, std::string> kLevelLabels = {
     {"RF", "HF-Verstärkung"},
     {"SQL", "Rauschsperre"},
     {"NR", "NR-Level"},
-    {"AGC", "AGC"},
+    {"AGC", "HW AGC"},
     {"RFPOWER", "Leistung"},
     {"MICGAIN", "Mikrofon"},
     {"COMP", "Kompression"},

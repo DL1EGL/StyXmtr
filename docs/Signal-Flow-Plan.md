@@ -151,7 +151,7 @@ flowchart LR
 
     C1(["Band choice · spectrum click · VFO entry<br/>mouse wheel · arrow keys · memories"]):::ctl -->|"LO frequency (on band change)<br/>followBand pluto_rig_band.cpp:320"| A1
     C1 -->|"NCO frequency<br/>setFrequency pluto_rig.cpp:950"| A3
-    C2(["AGC Off/Slow/Fast<br/>RF gain"]):::ctl -->|"gain_control_mode, hardwaregain<br/>applyGain pluto_rig.cpp:1244"| A1
+    C2(["HW AGC Off/Slow/Fast<br/>RF gain"]):::ctl -->|"gain_control_mode, hardwaregain<br/>applyGain pluto_rig.cpp:1244"| A1
     C3(["Sample rate (settings)"]):::ctl -->|"sample rate, FIR, decimation<br/>reconnect only"| A1
     C4(["RIT · Auto-RIT · pin beacon"]):::ctl -->|"RX offset / beacon offset"| A3
     C5(["Filter FIL 0-3 · filter width"]):::ctl -->|"filter bandwidth<br/>applyFilter pluto_rig.cpp:1219"| A6
@@ -171,7 +171,7 @@ flowchart LR
 ### 2.3 Order of processing in the narrow path
 
 Shown in `dsp/rx_chain.cpp:351-412`:
-Autotune tap (`:351-353`) → detail IF tap (`:354-357`) → channel filter (`:358`) → level measurement (`:359-367`) → fine beacon correction `fineApply` (`:369`) → auto notch (`:370`) → DSP AGC (`:371`) → demodulator (`:376-385`) → NR, not in data modes (`:391-393`) → RADE decoder (`:395-397`) → detail AF tap (`:398-407`) → limiter → output with squelch and volume factor (`:408`) → `volumeLimiter_` when the factor is above 1 (`:409-411`).
+Autotune tap (`:351-353`) → detail IF tap (`:354-357`) → channel filter (`:358`) → level measurement (`:359-367`) → fine beacon correction `fineApply` (`:369`) → auto notch (`:370`) → DSP AGC (`:371`, a fixed gain with "DSP AGC Off") → demodulator (`:376-385`) → NR, not in data modes (`:391-393`) → RADE decoder (`:395-397`) → detail AF tap (`:398-407`) → limiter → output with squelch and volume factor (`:408`) → `volumeLimiter_` when the factor is above 1 (`:409-411`).
 After that, outside the chain: recording tap (`radio.cpp:1650`) → AF gain (`audio_out.cpp:208`) → AF mute (`audio_out.cpp:268`).
 
 ### 2.4 Demodulation per mode

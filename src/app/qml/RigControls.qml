@@ -53,7 +53,7 @@ RowLayout {
     // font is wider, and "Clip auf Huellkurve" was cut off there.
     FontMetrics { id: labelMetrics }
     readonly property int compactLabel: Math.max(104, Math.ceil(Math.max(...[
-        qsTr("AGC"), qsTr("HF-Verstärkung"), qsTr("Filter"), qsTr("Filterbreite"), qsTr("NR"), qsTr("NR-Level"),
+        qsTr("HF-Verstärkung"), qsTr("DSP-Verstärkung"), qsTr("Filter"), qsTr("Filterbreite"), qsTr("NR"), qsTr("NR-Level"),
         qsTr("Auto-Notch"), qsTr("Squelch"), qsTr("Kompressor"), qsTr("Kompression"),
         qsTr("Clipping"), qsTr("Clip auf Hüllkurve"), qsTr("TBW"), qsTr("Präsenz"), qsTr("Hochpass"), "CW WPM"
     ].map(t => labelMetrics.advanceWidth(t)))) + 2)
@@ -214,7 +214,7 @@ RowLayout {
                 }
 
                 // -- Receive ---------------------------------------------------
-                // Three columns without wrapping, of equal width: AGC and RF gain,
+                // Three columns without wrapping, of equal width: HW AGC and RF gain, DSP AGC and its gain,
                 // filter and filter width, NR and NR level. Squelch and Auto-Notch are
                 // only in the sidebar, the FM deviation under
                 // Settings > Radio.
@@ -234,7 +234,7 @@ RowLayout {
                             uniform: true
                             objectName: "rxAgcChoice"
                             visible: !root.web
-                            prefix: "AGC "
+                            prefix: "HW AGC "
                             options: [["off", "Off"], ["slow", "Slow"], ["fast", "Fast"]]
                             value: root.rxValue("agc", "off")
                             available: root.usable && root.hasRx("agc")
@@ -248,6 +248,40 @@ RowLayout {
                             value: root.rxValue("rf_gain", 0)
                             available: root.usable && root.hasRx("rf_gain")
                             onMoved: v => root.radio.setRx("rf_gain", Math.round(v))
+                        }
+                        // The AGC of StyXmtr behind the channel filter (requested by the author,
+                        // 1 Jan 2027): while it runs, the slider follows its gain and is
+                        // disabled, as are both in the modes without a choice (FM, WFM, RADE).
+                        Button {
+                            id: dspAgcButton
+                            objectName: "dspAgcButton"
+                            readonly property bool on: root.rxValue("dsp_agc", "auto") !== "off"
+                            visible: !root.web
+                            implicitWidth: 150 // as the choice boxes above
+                            Layout.preferredHeight: Theme.controlRow
+                            text: on ? "DSP AGC Auto" : "DSP AGC Off"
+                            enabled: root.usable && root.hasRx("dsp_agc") && !root.rxValue("dsp_agc_fixed", false)
+                            // On: the blue frame of a selected button (K3), not checkable.
+                            checked: on
+                            highlighted: on
+                            onClicked: root.radio.setRx("dsp_agc", on ? "off" : "auto")
+                            HoverHandler { id: dspAgcHover }
+                            ToolTip.visible: dspAgcHover.hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: qsTr("Auto: StyXmtr hält den Ton gleich laut. Off: Es gilt die feste Verstärkung darunter")
+                        }
+                        CtlSlider {
+                            objectName: "dspGain"
+                            uniform: true
+                            visible: !root.web
+                            label: qsTr("DSP-Verstärkung")
+                            labelWidth: root.compactLabel; sliderWidth: root.compactSlider; valueWidth: root.compactValue
+                            from: -20; to: 60; unit: "dB"
+                            // rx only changes when something is set, the status comes every second.
+                            readonly property var now: (root.radio.status || ({})).dsp_gain
+                            value: dspAgcButton.on && now !== undefined ? now : root.rxValue("dsp_gain", 0)
+                            available: dspAgcButton.enabled && !dspAgcButton.on
+                            onMoved: v => root.radio.setRx("dsp_gain", Math.round(v))
                         }
                     }
                     ColumnLayout {

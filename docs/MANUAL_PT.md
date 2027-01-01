@@ -356,7 +356,7 @@ Cada rádio tem:
 O StyXmtr memoriza ainda para cada rádio: frequência do VFO, modo, uma largura
 de filtro ajustada à mão, correção do relógio, taxa de amostragem, potência
 máxima, potência e potência de Tune, buffer de emissão, modo 2R2T e antenas,
-calibração, ganho de RF, AGC, conversores, offsets, correção pela baliza, nível
+calibração, ganho de RF, HW AGC, conversores, offsets, correção pela baliza, nível
 sem baliza e os relés USB. Tudo o resto vale para todos os rádios.
 
 Ao mudar de rádio, o StyXmtr fecha a ligação e espera por *Ligar*. Depois, o
@@ -522,7 +522,7 @@ listas para banda, modo, filtro e NR. Não têm título: cada valor diz a que
 pertence, *Band 13cm/3cm*, *Mode USB*, *Filter FIL 2*, *NR Off*. Se o seu
 Pluto tiver duas entradas e duas saídas (firmware `2r2t`), por cima de Band
 fica *ANT RX1/RX2* e por cima de Mode *ANT TX1/TX2* (pontos 5.5 e 7.2). Ambos só aparecem com o **modo 2R2T** ligado em *Definições > Rádio*. Por
-baixo estão **Auto notch** e **AGC** e depois o **Squelch** (ponto 5.7). Segue-se um campo para a
+baixo estão **Auto notch** e **HW AGC** e depois o **Squelch** (ponto 5.7). Segue-se um campo para a
 frequência com a unidade ao lado (Hz, kHz ou MHz): escreva a frequência e
 prima Enter. Pode separar os milhares com espaços, como na indicação grande,
 por exemplo `10 489 750` em kHz, ou com pontos. Uma unidade escrita no fim (`145,5 MHz`,
@@ -652,7 +652,7 @@ se houver, e **Exit** em ecrã inteiro.
 | HamDRM | HamDRM | transmitir e receber imagens digitais e ficheiros pequenos | 7.8 |
 | ALT-Modem | ALT-Modem | trocar imagens e ficheiros pequenos mais depressa ou com menos sinal, só entre StyXmtr | 7.9 |
 | Memory | Memory | teclas de memória | 6.4 |
-| Receção | Receive | CAG, ganho de RF, filtro, NR, notch, desvio FM | 5.5 |
+| Receção | Receive | HW AGC, ganho de RF, filtro, NR, notch, desvio FM | 5.5 |
 | Recording | Recording | gravar a receção, transmitir gravações, gravar e reproduzir I/Q | 7.7 |
 | S-Plot | S-Plot | evolução da intensidade do sinal | 5.6 |
 | Sinc. farol | Beacon sync | farol central, desvio, estado | 8.1 |
@@ -929,8 +929,18 @@ esquerda e o eixo de baixo conta para trás a partir de 0 em milissegundos.
 
 ![A secção Receção.](images/pt/rig_rx.png)
 
-A **CAG** é o controlo automático de ganho do Pluto. Escolhe *AGC Off*,
-*AGC Slow* ou *AGC Fast*. Também **Filtro** e **NR** levam o nome no valor. Desligada, vale o **Ganho de RF** fixo de 0 a 70 dB.
+A **HW AGC** é o controlo automático de ganho (CAG) dentro do Pluto. Escolhe *HW AGC Off*,
+*HW AGC Slow* ou *HW AGC Fast*. Também **Filtro** e **NR** levam o nome no valor. Desligada, vale o **Ganho de RF** fixo de 0 a 70 dB.
+
+A **DSP AGC** é o segundo controlo. Trabalha no computador, depois do filtro, e mantém o áudio com o
+mesmo volume. O botão está por baixo do ganho de RF e, por baixo dele, o regulador **Ganho DSP**. Com *DSP AGC Auto*
+o StyXmtr ajusta o ganho sozinho e o regulador mostra o que está a usar. Um clique no botão muda
+para *DSP AGC Off*. Passa então a valer o ganho fixo que definir no regulador, de -20 a 60 dB. O
+StyXmtr começa com o último valor do controlo, por isso o áudio não dá saltos. Com Off, os sinais
+fortes continuam fortes e os fracos, fracos. Se chegar muito mais nível, o StyXmtr limita o áudio,
+que soa distorcido. Baixe então o ganho. Em FM, WFM, RADE e RADE V2 não há nada a escolher e o botão
+está a cinzento. Os recetores Memory regulam sempre o nível sozinhos. O StyXmtr memoriza a definição
+para cada rádio.
 
 **Filtro** escolhe uma de quatro larguras de filtro por modo (FIL 0 a
 FIL 3). Com **Largura filtro** ajusta o filtro escolhido: em SSB e CW de 100
@@ -1920,13 +1930,15 @@ imagem na lista, ligue **Receive**, **Autoteste**, **REQ Auto** e **REQ Ack Auto
 carregue em **Send**. O StyXmtr trata então a sua transmissão como a de outra
 estação e, na receção, deita fora um pedaço de propósito. A imagem sai completa.
 Depois pede o pedaço que falta, ouve o próprio pedido pelo satélite e reenvia o
-pedaço. Sem as duas caixas, clique em **REQ Missing** e **Resend**.
+pedaço. Sem as duas caixas, clique em **REQ Missing** e **Resend**. Com ficheiros
+funciona da mesma forma.
 
 Para isso o StyXmtr transmite até três vezes, por isso escute primeiro a frequência.
 Nada é guardado, nem na lista das imagens recebidas. Se o StyXmtr ouvir outra
 estação, o teste termina. Só funciona no QO-100, e a caixa desliga-se ao fechar a
 secção e depois de cada arranque. O teste não mostra o que acontece quando várias
-estações pedem ao mesmo tempo.
+estações pedem ao mesmo tempo. O teste precisa de duplex: se o rádio estiver em
+*Simplex* (secção 3.1), a caixa está bloqueada.
 
 **Mensagens no autoteste.** Se enviar uma mensagem com o autoteste ligado, ela
 aparece duas vezes na lista: com «TX», tal como saiu, e com o seu indicativo, tal
@@ -1959,7 +1971,19 @@ construído, para que também outros programas o possam emitir e ler.
 A secção está disposta como o HamDRM (secção 7.8) e usa-se da mesma forma: **Receive**, a
 lista para transmitir, **Folder**, **Large**, **Repeat**, a leitura da própria transmissão, **Autoteste**, **REQ Missing**,
 **REQ Auto**, **Resend**, **REQ Ack Auto** e as mensagens. Também aqui: USB ou USB-D, NR e
-Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
+Auto notch desligados, e nunca mais forte do que o farol.
+
+**Ler a própria transmissão** mostra, enquanto transmite via QO-100, o que volta do
+satélite: imagem, segmentos e S/N. Assim vê se a sua potência chega, e depois o
+StyXmtr pode recomendar-lhe um nível adequado.
+
+**Autoteste** serve para praticar quando não há outra estação disponível. A sua
+própria transmissão conta então como a de outra estação, e perde-se de propósito um
+pedaço das imagens e dos ficheiros na receção. O pedaço é tão grande que nem os
+blocos de reserva o substituem. Assim experimenta REQ e Resend sozinho. Para os
+contactos normais, deixe a caixa desligada. Os passos estão na secção 7.8.
+
+Em relação ao HamDRM, só muda o seguinte:
 
 * **Mode** substitui Mode, QAM e Width e só vale para a sua própria emissão. Na receção não
   tem de ajustar nada: o StyXmtr reconhece o nível sozinho. Para isso, cada bloco traz o
@@ -2178,7 +2202,7 @@ servidor a partir do mesmo computador. Não transporta spots nem CW. Para o áud
 chegar, o próprio StyXmtr tem de conseguir abrir um altifalante ou uma saída.
 
 **Comandos e leituras por TCI.** Um programa também pode regular por TCI a
-largura do filtro, o volume, o AF Mute, o NR, o Auto Notch, o squelch e o AGC, e
+largura do filtro, o volume, o AF Mute, o NR, o Auto Notch, o squelch e a HW AGC, e
 ligar o TX-Tune. Em troca recebe o S-meter, a potência e a frequência de emissão.
 Alguns valores são diferentes do que talvez espere:
 
@@ -2186,8 +2210,8 @@ Alguns valores são diferentes do que talvez espere:
   StyXmtr.
 * Num filtro de SSB o programa só move o limite exterior; o interior fica como no
   filtro escolhido.
-* `AGC_GAIN` é no StyXmtr o **Ganho de RF** de 0 a 70 dB. Só atua com *AGC Off*.
-  Com a AGC ligada, o Pluto regula o ganho sozinho e o StyXmtr não indica nenhum
+* `AGC_GAIN` é no StyXmtr o **Ganho de RF** de 0 a 70 dB. Só atua com *HW AGC Off*.
+  Com a HW AGC ligada, o Pluto regula o ganho sozinho e o StyXmtr não indica nenhum
   valor ao programa.
 * O S-meter vem em dBm, S9 são −93 dBm. No QO-100 a baliza conta como S9, por isso
   ali o valor é uma comparação com a baliza.
@@ -2440,7 +2464,7 @@ atribuir lá torna-se uma página nova. O dialpad é igual em todas as páginas.
 
 **Modelos**: de fábrica está pronto o *StyXmtr de fábrica*. O botão grande
 sintoniza com VFO-DYN, o rolo com o seu próprio passo. As teclas de imagem têm
-memórias, NR, A/B, bandas e volume; a página 2 tem Modo, Filtro, AGC e os
+memórias, NR, A/B, bandas e volume; a página 2 tem Modo, Filtro, HW AGC e os
 passos fixos. Guarde a sua própria atribuição com um nome; vai para a pasta
 `StyXmtr/Console`, ao lado do `StyXmtr.ini`. **Aplicar** substitui toda a
 atribuição pelo modelo escolhido.
@@ -2613,22 +2637,23 @@ frequência são as mesmas de USB, LSB, CW e CW-R.
 
 | Etapa | USB, LSB, CW, CW-R | USB-D, LSB-D | CW-D, CW-R-D |
 |---|---|---|---|
-| AGC do Pluto | conforme definido | desliga ao mudar | desliga ao mudar |
+| HW AGC do Pluto | conforme definido | desliga ao mudar | desliga ao mudar |
 | Filtro | conforme definido | ao mudar FIL 0, de 100 a 3600 Hz | ao mudar FIL 0, 500 Hz em torno do tom de CW |
 | Correção da baliza no QO-100 | imediata | alinhada no tempo, o áudio chega 0,15 s mais tarde | imediata |
 | Auto notch | em USB e LSB | não atua | não atua |
-| Controlo de nível no StyXmtr | médio, em CW com tempos próprios | lento | lento |
+| DSP AGC | conforme definido, com Auto médio, em CW com tempos próprios | ao mudar Auto, lento | ao mudar Auto, lento |
 | NR | conforme definido | não atua | não atua |
 | Squelch | conforme definido | desliga ao mudar | desliga ao mudar |
 | Volume | regulador *AF* | nível fixo *Dados* | nível fixo *Dados CW* |
 | AF Mute, RX Mute | atuam | não atuam | não atuam |
 
-**AGC:** Com *AGC Off* vale o **Ganho de RF** fixo da secção Receção. Assim, um
+**HW AGC:** Com *HW AGC Off* vale o **Ganho de RF** fixo da secção Receção. Assim, um
 sinal forte algures na banda não esmaga toda a receção. Depois do filtro continua
-a funcionar um controlo de nível do StyXmtr. Mantém o áudio na gama que a placa
+a funcionar a **DSP AGC** do StyXmtr. Mantém o áudio na gama que a placa
 de som trata bem e, depois de um sinal forte, demora algum tempo a voltar a subir.
 Sobe ou desce ao mesmo tempo todos os sinais do filtro, por isso a distância entre
-eles fica igual.
+eles fica igual. Se não quiser controlo nenhum, mude para *DSP AGC Off* depois da
+mudança (ponto 5.5).
 
 **Filtro:** Em USB-D e LSB-D é suficientemente largo para o programa ver de uma
 vez toda a gama de áudio habitual. Em CW-D e CW-R-D continua estreito. Com o tom
@@ -2642,8 +2667,8 @@ portanto, o seu próprio sinal através do satélite. Nas bandas diretas a rece�
 fica muda durante a emissão, como sempre.
 
 O que o StyXmtr ajusta ao mudar pode alterá-lo depois à mão, por exemplo escolher
-um filtro mais estreito ou ligar a AGC. Ao voltar, valem de novo os seus valores
-anteriores de AGC, filtro, NR, Auto notch, squelch e AF. O StyXmtr não memoriza o
+um filtro mais estreito ou ligar a HW AGC. Ao voltar, valem de novo os seus valores
+anteriores de HW AGC, DSP AGC, filtro, NR, Auto notch, squelch e AF. O StyXmtr não memoriza o
 que aí alterou no modo de dados. Se passar apenas de um modo D para outro, tudo
 fica como está.
 
@@ -2884,7 +2909,7 @@ baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
-A **Área de estado** fica entre o Bandscope e a indicação grande de frequência e mostra num relance o que está ajustado. Na primeira linha estão AF-Set 1 e 2, AF Mute, RX Mute, Mic Mute, Mic NR e EQ, depois banda e modo, a seguir filtro, NR, Auto notch, AGC e SQL e, no fim, tantos recetores Memory quantos definiu em **Recetores Memory**. Na segunda linha seguem-se Record e IQ Record, depois PTT, VOX, Roger beep e CW ID, a seguir QTOC e, no fim, VFO A e VFO B, Split, RIT e XIT com o seu desvio, Auto-VFO e Auto-RIT. Um ponto separa os grupos. Se a janela for estreita, uma linha quebra. O que está ligado aparece claro, o que está desligado a cinzento. O que está silenciado aparece a laranja, uma gravação em curso e PTT ao emitir a vermelho e o descodificador QTOC a verde. Um recetor Memory só conta como ligado enquanto estiver ligado. Se retiver o áudio, aparece a verde. Escolha **Estado**, **Interativo** ou **Desligado**. Com **Interativo**, cada nome fica numa pequena moldura que fica azul assim que a função está ligada. Pode clicar nos mosaicos; comutam como o botão da função. Se uma função tiver vários valores, cada clique passa ao seguinte e, depois do último, recomeça. Isto vale para banda, modo, filtro, AGC e SQL. Um recetor Memory ocupado passa de desligado a ligado, depois a áudio retido e de novo a desligado. **PTT** emite ao primeiro clique e para ao segundo. O que não for possível no momento não reage ao clique. Com **Estado**, a área só mostra. A área de estado faz parte do layout. Nos três layouts padrão está desligada; pode ligá-la numa cópia própria. Assim o seu layout habitual não se desloca.
+A **Área de estado** fica entre o Bandscope e a indicação grande de frequência e mostra num relance o que está ajustado. Na primeira linha estão AF-Set 1 e 2, AF Mute, RX Mute, Mic Mute, Mic NR e EQ, depois banda e modo, a seguir filtro, NR, Auto notch, HW AGC e SQL e, no fim, tantos recetores Memory quantos definiu em **Recetores Memory**. Na segunda linha seguem-se Record e IQ Record, depois PTT, VOX, Roger beep e CW ID, a seguir QTOC e, no fim, VFO A e VFO B, Split, RIT e XIT com o seu desvio, Auto-VFO e Auto-RIT. Um ponto separa os grupos. Se a janela for estreita, uma linha quebra. O que está ligado aparece claro, o que está desligado a cinzento. O que está silenciado aparece a laranja, uma gravação em curso e PTT ao emitir a vermelho e o descodificador QTOC a verde. Um recetor Memory só conta como ligado enquanto estiver ligado. Se retiver o áudio, aparece a verde. Escolha **Estado**, **Interativo** ou **Desligado**. Com **Interativo**, cada nome fica numa pequena moldura que fica azul assim que a função está ligada. Pode clicar nos mosaicos; comutam como o botão da função. Se uma função tiver vários valores, cada clique passa ao seguinte e, depois do último, recomeça. Isto vale para banda, modo, filtro, HW AGC e SQL. Um recetor Memory ocupado passa de desligado a ligado, depois a áudio retido e de novo a desligado. **PTT** emite ao primeiro clique e para ao segundo. O que não for possível no momento não reage ao clique. Com **Estado**, a área só mostra. A área de estado faz parte do layout. Nos três layouts padrão está desligada; pode ligá-la numa cópia própria. Assim o seu layout habitual não se desloca.
 
 Sob o título **Coluna de comando** vêm **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia. Depois vêm **Ecrã inteiro**, **Fila de painéis 1**, **Fila de painéis 2**, **Ordem da coluna esquerda** e **Ordem da coluna direita**.
 

@@ -325,6 +325,11 @@ void Agc::forgetNoise() {
     windowRest_ = windowLength_;
 }
 
+void Agc::setManualGain(std::optional<double> db) {
+    manualGainDb_ = db;
+    hold_ = 0;
+}
+
 // At the end of each partial window. Down at once, but only when two windows in a row say
 // so: a short gap in the stream or the filters filling up must not leave a value that is
 // far too low, since nothing would lift it again.
@@ -427,6 +432,10 @@ void Agc::feedNoise(double rms) {
 }
 
 void Agc::follow(double peak, int toPeak) {
+    if (manualGainDb_) {
+        gainDb_ = *manualGainDb_; // as a ramp over one block, like every change
+        return;
+    }
     const double limit = maxGainDb();
     if (mode_ == "aus") {
         gainDb_ = std::min(gainDb_, limit);

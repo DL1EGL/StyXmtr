@@ -2246,11 +2246,16 @@ void Radio::setRx(const QString& key, const QVariant& value) {
                                  (key == QLatin1String("filter") || key == QLatin1String("nr_mode") ||
                                   key == QLatin1String("squelch") || key == QLatin1String("squelch_on") ||
                                   key == QLatin1String("auto_notch") || key == QLatin1String("agc") ||
+                                  key == QLatin1String("dsp_agc") || key == QLatin1String("dsp_gain") ||
                                   key == QLatin1String("af_gain"));
         if (rememberRx(key) && !dataManaged) {
             QSettings().setValue(kRxGroup + QLatin1Char('/') + key, value);
         }
         refresh();
+        // Switched off, the rig goes on with the gain of the AGC: that is the value now.
+        if (key == QLatin1String("dsp_agc") && !dataManaged && rx_.value(key).toString() == QLatin1String("off")) {
+            QSettings().setValue(kRxGroup + QStringLiteral("/dsp_gain"), rx_.value(QStringLiteral("dsp_gain")));
+        }
         if (key == QLatin1String("antenna") && rx_.contains(QStringLiteral("antennas"))) {
             QSettings().setValue(QStringLiteral("station/rx_antenna"),
                                  rx_.value(QStringLiteral("antennas")).toString());

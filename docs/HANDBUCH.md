@@ -361,7 +361,7 @@ Zu jedem Radio gehören:
 Außerdem merkt sich StyXmtr je Radio: VFO-Frequenz, Betriebsart, eine von Hand
 eingestellte Filterbreite, Taktkorrektur, Abtastrate, Höchstleistung, Leistung
 und Tune-Leistung, Sendepuffer, 2R2T-Modus und Antennen, Kalibrierung,
-HF-Verstärkung, AGC, Konverter, Offsets, Bakenkorrektur, Pegel ohne Bake und die
+HF-Verstärkung, HW AGC, Konverter, Offsets, Bakenkorrektur, Pegel ohne Bake und die
 USB-Relais. Alles andere gilt für alle Radios.
 
 Wechseln Sie das Radio, trennt StyXmtr die Verbindung und wartet auf
@@ -536,7 +536,7 @@ Wert nennt selbst, wozu er gehört: *Band 13cm/3cm*, *Mode USB*,
 *Filter FIL 2*, *NR Off*. Ist unter Einstellungen > Radio der
 **2R2T-Modus** an und hat Ihr Pluto zwei Ein- und Ausgänge (Firmware `2r2t`),
 stehen darüber noch *ANT RX1/RX2* über Band und *ANT TX1/TX2* über Mode
-(Abschnitte 5.5 und 7.2). Darunter stehen **Auto notch** und **AGC** und dann die **Rauschsperre** (Abschnitt 5.7). Es
+(Abschnitte 5.5 und 7.2). Darunter stehen **Auto notch** und **HW AGC** und dann die **Rauschsperre** (Abschnitt 5.7). Es
 folgt ein Feld für
 die Frequenz mit der Einheit daneben (Hz, kHz oder MHz): Tippen Sie die
 Frequenz ein und drücken Sie die Eingabetaste. Die Tausender dürfen Sie wie in
@@ -672,7 +672,7 @@ erscheinen *Neue Version*, wenn es eine gibt, und im Vollbild **Exit**.
 | Bandscope | Bandscope | Auflösung, Tempo, Fensterfunktion, Farben, Zoom, Spitzen | 5.3 |
 | CW Decoder | CW Decoder | empfangenes CW als Text mitschreiben | 5.9 |
 | Detail | Detail | Spektrum und Wasserfall um den VFO und vom Ton | 5.4 |
-| Empfang | Receive | AGC, HF-Verstärkung, Filter, NR, Notch, FM-Hub | 5.5 |
+| Empfang | Receive | HW AGC, HF-Verstärkung, Filter, NR, Notch, FM-Hub | 5.5 |
 | FreeDV | FreeDV | RADE V1 und V2 | 7.6 |
 | HamDRM | HamDRM | Bilder und kleine Dateien digital senden und empfangen | 7.8 |
 | ALT-Modem | ALT-Modem | Bilder und kleine Dateien schneller oder mit weniger Signal austauschen, nur unter StyXmtr | 7.9 |
@@ -962,8 +962,18 @@ Achse darunter zählt von 0 aus in Millisekunden zurück.
 
 ![Der Bereich Empfang.](images/de/rig_rx.png)
 
-**AGC** ist die automatische Verstärkungsregelung des Pluto. Sie wählen *AGC Off*, *AGC Slow* oder
-*AGC Fast*. Auch **Filter** und **NR** tragen ihren Namen im Wert. Ist sie aus, gilt die feste **HF-Verstärkung** von 0 bis 70 dB.
+**HW AGC** ist die automatische Verstärkungsregelung im Pluto. Sie wählen *HW AGC Off*, *HW AGC Slow* oder
+*HW AGC Fast*. Auch **Filter** und **NR** tragen ihren Namen im Wert. Ist sie aus, gilt die feste **HF-Verstärkung** von 0 bis 70 dB.
+
+**DSP AGC** ist die zweite Regelung. Sie arbeitet im Rechner hinter dem Filter und hält den Ton
+gleich laut. Die Taste steht unter der HF-Verstärkung, darunter der Regler **DSP-Verstärkung**. Bei
+*DSP AGC Auto* regelt StyXmtr selbst, und der Regler zeigt die gerade benutzte Verstärkung. Ein
+Klick auf die Taste schaltet auf *DSP AGC Off*. Dann gilt die feste Verstärkung, die Sie am Regler
+einstellen, von -20 bis 60 dB. StyXmtr fängt dabei mit dem Wert an, den die Regelung zuletzt
+hatte, der Ton springt also nicht. Bei Off bleiben laute Signale laut und leise leise. Kommt viel
+mehr Pegel an, begrenzt StyXmtr den Ton, und er klingt verzerrt. Stellen Sie die Verstärkung dann
+niedriger ein. In FM, WFM, RADE und RADE V2 gibt es nichts zu wählen, die Taste ist dort grau. Die
+Memory-Receiver regeln immer selbst. StyXmtr merkt sich die Einstellung für jedes Radio.
 
 **Filter** wählt eine von vier Filterbreiten je Betriebsart (FIL 0 bis FIL 3).
 Mit **Filterbreite** passen
@@ -1979,13 +1989,15 @@ ein Bild in der Liste an, schalten Sie **Receive**, **Selbsttest**, **REQ Auto**
 wie die einer anderen Station und wirft beim Empfang absichtlich ein Stück davon
 weg. Ausgesendet wird das Bild vollständig. Danach fordert es das fehlende Stück an,
 hört die eigene Anforderung über den Satelliten und sendet das Stück nach. Ohne die
-beiden Haken klicken Sie selbst auf **REQ Missing** und **Resend**.
+beiden Haken klicken Sie selbst auf **REQ Missing** und **Resend**. Mit Dateien geht
+es genauso.
 
 StyXmtr geht dabei bis zu dreimal auf Sendung, hören Sie also vorher auf die
 Frequenz. Gespeichert wird nichts, auch nicht in „Empfangen“. Hört StyXmtr eine
 andere Station, endet der Test. Er geht nur auf QO-100, und der Haken ist aus,
 sobald Sie den Bereich schließen, und nach jedem Programmstart. Wie es zugeht, wenn
-mehrere Stationen gleichzeitig anfordern, zeigt der Test nicht.
+mehrere Stationen gleichzeitig anfordern, zeigt der Test nicht. Der Test braucht
+Duplex: Steht das Radio auf *Simplex* (Abschnitt 3.1), ist der Haken gesperrt.
 
 **Nachrichten im Selbsttest.** Schicken Sie bei eingeschaltetem Selbsttest eine
 Nachricht, steht sie zweimal in der Liste: mit „TX“, wie sie hinausging, und mit
@@ -2021,7 +2033,18 @@ Der Bereich ist aufgebaut wie HamDRM (Abschnitt 7.8) und bedient sich genauso:
 **Receive**, die Liste zum Senden, **Folder**, **Large**, **Repeat**, **Eigene Sendung
 mitlesen**, **Selbsttest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** und die Nachrichten.
 Auch hier gelten USB oder USB-D, NR und Auto-Notch aus, und nicht lauter als die Bake.
-Anders ist nur Folgendes:
+
+**Eigene Sendung mitlesen** zeigt beim Senden über QO-100, was vom Satelliten
+zurückkommt: Bild, Segmente und S/N. Daran sehen Sie, ob Ihre Leistung reicht, und
+StyXmtr kann Ihnen danach eine passende Stufe empfehlen.
+
+**Selbsttest** ist zum Üben da, wenn keine Gegenstation zur Hand ist. Ihre eigene
+Sendung zählt dann wie die einer anderen Station, und von Bildern und Dateien geht
+beim Empfang absichtlich ein Stück verloren. Das Stück ist so groß, dass auch die
+Reserveblöcke es nicht ersetzen. So probieren Sie REQ und Resend allein aus. Für
+normale Verbindungen lassen Sie den Haken weg. Die Schritte stehen in Abschnitt 7.8.
+
+Anders als in HamDRM ist nur Folgendes:
 
 * **Mode** ersetzt Mode, QAM und Width und gilt nur für Ihre eigene Sendung. Im
   Empfang müssen Sie nichts einstellen, StyXmtr erkennt die Stufe von selbst. Jeder
@@ -2248,7 +2271,7 @@ nicht. Damit Ton ankommt, muss StyXmtr selbst einen Lautsprecher oder Ausgang
 öffnen können.
 
 **Bedienen und Anzeigen über TCI.** Ein Programm kann über TCI auch die
-Filterbreite, die Lautstärke, AF Mute, NR, Auto-Notch, Squelch und die AGC
+Filterbreite, die Lautstärke, AF Mute, NR, Auto-Notch, Squelch und die HW AGC
 stellen und TX-Tune einschalten. Es bekommt außerdem das S-Meter, die
 Sendeleistung und die Sendefrequenz gemeldet. Ein paar Werte sind anders, als
 Sie vielleicht erwarten:
@@ -2258,7 +2281,7 @@ Sie vielleicht erwarten:
 * Beim SSB-Filter verstellt das Programm nur die äußere Kante, die innere bleibt
   beim gewählten Filter.
 * `AGC_GAIN` ist in StyXmtr die **HF-Verstärkung** von 0 bis 70 dB. Das wirkt nur
-  bei *AGC Off*. Läuft die AGC, regelt der Pluto selbst, und StyXmtr meldet dem
+  bei *HW AGC Off*. Läuft die HW AGC, regelt der Pluto selbst, und StyXmtr meldet dem
   Programm keinen Wert.
 * Das S-Meter kommt in dBm, S9 sind −93 dBm. Auf QO-100 gilt die Bake als S9, der
   Wert ist dort also ein Vergleich mit der Bake.
@@ -2511,7 +2534,7 @@ wird zu einer neuen Seite. Das Dialpad gilt auf allen Seiten gleich.
 
 **Vorlagen**: Ab Werk liegt *StyXmtr ab Werk* bereit. Der große Knopf stimmt
 mit VFO-DYN ab, der Roller mit dem eigenen Schritt. Auf den Bildtasten liegen
-Speicher, NR, A/B, Bänder und Lautstärke, auf Seite 2 Mode, Filter, AGC und
+Speicher, NR, A/B, Bänder und Lautstärke, auf Seite 2 Mode, Filter, HW AGC und
 die festen Schritte. Ihre eigene Belegung legen Sie unter einem Namen ab, sie
 landet im Ordner `StyXmtr/Console` neben der `StyXmtr.ini`. **Übernehmen**
 ersetzt die ganze Belegung durch die gewählte Vorlage.
@@ -2686,23 +2709,24 @@ Seitenband und Frequenz stimmen mit USB, LSB, CW und CW-R überein.
 
 | Stufe | USB, LSB, CW, CW-R | USB-D, LSB-D | CW-D, CW-R-D |
 |---|---|---|---|
-| AGC des Pluto | wie eingestellt | beim Wechsel aus | beim Wechsel aus |
+| HW AGC des Pluto | wie eingestellt | beim Wechsel aus | beim Wechsel aus |
 | Filter | wie eingestellt | beim Wechsel FIL 0, 100 bis 3600 Hz | beim Wechsel FIL 0, 500 Hz um die CW-Tonhöhe |
 | Bakenkorrektur auf QO-100 | sofort | zeitgenau, der Ton kommt 0,15 s später | sofort |
 | Auto notch | in USB und LSB | wirkt nicht | wirkt nicht |
-| Pegelregelung in StyXmtr | mittelschnell, in CW eigene Zeiten | langsam | langsam |
+| DSP AGC | wie eingestellt, bei Auto mittelschnell, in CW eigene Zeiten | beim Wechsel Auto, langsam | beim Wechsel Auto, langsam |
 | NR | wie eingestellt | wirkt nicht | wirkt nicht |
 | Rauschsperre | wie eingestellt | beim Wechsel aus | beim Wechsel aus |
 | Lautstärke | Regler *AF* | fester Pegel *Daten* | fester Pegel *CW-Daten* |
 | AF Mute, RX Mute | wirken | wirken nicht | wirken nicht |
 
-**AGC:** Mit *AGC Off* gilt die feste **HF-Verstärkung** aus dem Bereich
+**HW AGC:** Mit *HW AGC Off* gilt die feste **HF-Verstärkung** aus dem Bereich
 Empfang. Ein starkes Signal irgendwo im Band drückt so nicht den ganzen
-Empfang herunter. Hinter dem Filter läuft trotzdem noch eine Pegelregelung in
+Empfang herunter. Hinter dem Filter läuft trotzdem noch die **DSP AGC** in
 StyXmtr. Sie hält den Ton in dem Bereich, den die Soundkarte gut verarbeitet,
 und lässt sich nach einem starken Signal Zeit, bis sie wieder aufregelt. Alle
 Signale im Filter macht sie gleichzeitig lauter oder leiser, ihr Abstand
-zueinander bleibt gleich.
+zueinander bleibt gleich. Möchten Sie gar keine Regelung, schalten Sie sie nach
+dem Wechsel auf *DSP AGC Off* (Abschnitt 5.5).
 
 **Filter:** In USB-D und LSB-D ist es so breit, dass das Programm den ganzen
 üblichen Tonbereich auf einmal sieht. In CW-D und CW-R-D bleibt es schmal. Bei
@@ -2717,8 +2741,8 @@ senden. Es hört also Ihr eigenes Signal über den Satelliten mit. Auf den
 direkten Bändern ist der Empfang beim Senden wie immer stumm.
 
 Was StyXmtr beim Wechsel umstellt, können Sie danach von Hand ändern, zum
-Beispiel ein engeres Filter wählen oder die AGC einschalten. Beim Zurückwechseln
-gelten wieder Ihre vorherigen Werte für AGC, Filter, NR, Auto notch,
+Beispiel ein engeres Filter wählen oder die HW AGC einschalten. Beim Zurückwechseln
+gelten wieder Ihre vorherigen Werte für HW AGC, DSP AGC, Filter, NR, Auto notch,
 Rauschsperre und AF. Was Sie in der Datenbetriebsart daran geändert haben,
 merkt sich StyXmtr nicht. Wechseln Sie nur von einer D-Betriebsart in eine andere,
 bleibt alles so stehen, wie es gerade ist.
@@ -2966,7 +2990,7 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Der **Statusbereich** steht zwischen Bandscope und großer Frequenzanzeige und zeigt auf einen Blick, was gerade eingestellt ist. In der ersten Zeile finden Sie AF-Set 1 und 2, AF Mute, RX Mute, Mic Mute, Mic NR und EQ, dann Band und Mode, danach Filter, NR, Auto notch, AGC und SQL und am Ende so viele Memory-Receiver, wie Sie unter **Memory-Receiver** eingestellt haben. In der zweiten Zeile folgen Record und IQ Record, dann PTT, VOX, Roger beep und CW ID, danach QTOC und zum Schluss VFO A und VFO B, Split, RIT und XIT mit ihrer Ablage, Auto-VFO und Auto-RIT. Ein Punkt trennt die Gruppen. Ist das Fenster schmal, bricht eine Zeile um. Was an ist, steht hell, was aus ist, grau. Stummgeschaltetes erscheint in Orange, eine laufende Aufnahme und PTT beim Senden in Rot, der QTOC-Dekoder in Grün. Ein Memory-Receiver gilt nur als an, solange er eingeschaltet ist. Hält er den Ton (**Ton dieses Empfängers halten**), steht er in Grün. Wählen Sie **Status**, **Interaktiv** oder **Aus**. Bei **Interaktiv** steht jeder Name in einem kleinen Rahmen, der blau wird, sobald die Funktion an ist. Die Kacheln können Sie anklicken, sie schalten dann wie die Taste der Funktion. Hat eine Funktion mehrere Werte, bringt jeder Klick den nächsten, nach dem letzten geht es von vorn los. Das gilt für Band, Mode, Filter, AGC und SQL. Ein belegter Memory-Receiver wechselt von aus über an zu gehaltenem Ton und wieder zu aus. **PTT** sendet beim ersten Klick und hört beim zweiten auf. Was gerade nicht geht, reagiert nicht auf den Klick. Bei **Status** zeigt der Bereich nur an. Der Statusbereich gehört zum Layout. In den drei Standard-Layouts ist er aus, einschalten können Sie ihn in einer eigenen Kopie. So verrutscht Ihr gewohntes Layout nicht.
+Der **Statusbereich** steht zwischen Bandscope und großer Frequenzanzeige und zeigt auf einen Blick, was gerade eingestellt ist. In der ersten Zeile finden Sie AF-Set 1 und 2, AF Mute, RX Mute, Mic Mute, Mic NR und EQ, dann Band und Mode, danach Filter, NR, Auto notch, HW AGC und SQL und am Ende so viele Memory-Receiver, wie Sie unter **Memory-Receiver** eingestellt haben. In der zweiten Zeile folgen Record und IQ Record, dann PTT, VOX, Roger beep und CW ID, danach QTOC und zum Schluss VFO A und VFO B, Split, RIT und XIT mit ihrer Ablage, Auto-VFO und Auto-RIT. Ein Punkt trennt die Gruppen. Ist das Fenster schmal, bricht eine Zeile um. Was an ist, steht hell, was aus ist, grau. Stummgeschaltetes erscheint in Orange, eine laufende Aufnahme und PTT beim Senden in Rot, der QTOC-Dekoder in Grün. Ein Memory-Receiver gilt nur als an, solange er eingeschaltet ist. Hält er den Ton (**Ton dieses Empfängers halten**), steht er in Grün. Wählen Sie **Status**, **Interaktiv** oder **Aus**. Bei **Interaktiv** steht jeder Name in einem kleinen Rahmen, der blau wird, sobald die Funktion an ist. Die Kacheln können Sie anklicken, sie schalten dann wie die Taste der Funktion. Hat eine Funktion mehrere Werte, bringt jeder Klick den nächsten, nach dem letzten geht es von vorn los. Das gilt für Band, Mode, Filter, HW AGC und SQL. Ein belegter Memory-Receiver wechselt von aus über an zu gehaltenem Ton und wieder zu aus. **PTT** sendet beim ersten Klick und hört beim zweiten auf. Was gerade nicht geht, reagiert nicht auf den Klick. Bei **Status** zeigt der Bereich nur an. Der Statusbereich gehört zum Layout. In den drei Standard-Layouts ist er aus, einschalten können Sie ihn in einer eigenen Kopie. So verrutscht Ihr gewohntes Layout nicht.
 
 Unter der Überschrift **Bedienspalte** folgen **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 1**, **Panel-Reihe 2**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
 

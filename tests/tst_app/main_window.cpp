@@ -714,6 +714,44 @@ void TstApp::mainWindowBandAndModeSideBySide() {
                                   2000);
         QVERIFY(QMetaObject::invokeMethod(nr, "activated", Q_ARG(int, 0)));
         QTRY_COMPARE_WITH_TIMEOUT(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("off"), 2000);
+        // The AGC of StyXmtr in the Receive section: HW AGC, RF gain, its button, its gain.
+        {
+            auto* hardware = findIn<QQuickItem>(window, QStringLiteral("rxAgcChoice"));
+            auto* button = findIn<QQuickItem>(window, QStringLiteral("dspAgcButton"));
+            auto* gain = findIn<QQuickItem>(window, QStringLiteral("dspGain"));
+            auto* controls = findIn<QQuickItem>(window, QStringLiteral("rigControls"));
+            auto* section = findIn<QQuickItem>(window, QStringLiteral("rigControlsSection"));
+            QVERIFY(hardware && button && gain && controls && section);
+            const QVariant wasOpen = section->property("open");
+            const QVariant before = controls->property("current");
+            section->setProperty("open", true);
+            controls->setProperty("current", QStringLiteral("rx"));
+            QTRY_VERIFY(button->isVisible());
+            QCOMPARE(button->parentItem(), hardware->parentItem());
+            QTRY_COMPARE(button->y() - hardware->y(), 60.0); // two rows of 24 with spacing 6
+            QCOMPARE(gain->y() - button->y(), 30.0);
+            QCOMPARE(button->x(), hardware->x());
+            QCOMPARE(button->width(), hardware->findChild<QQuickItem*>(QStringLiteral("choiceBox"))->width());
+            QVERIFY(button->property("contentItem").value<QQuickItem*>()->implicitWidth() < button->width() - 8.0);
+            controls->setProperty("current", before);
+            section->setProperty("open", wasOpen);
+            radio.setMode(QStringLiteral("USB"));
+            radio.setRx(QStringLiteral("dsp_agc"), QStringLiteral("auto"));
+            QTRY_COMPARE(button->property("text").toString(), QStringLiteral("DSP AGC Auto"));
+            QVERIFY(button->property("highlighted").toBool());
+            QVERIFY(!gain->property("available").toBool());
+            QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+            QTRY_COMPARE(button->property("text").toString(), QStringLiteral("DSP AGC Off"));
+            QVERIFY(!button->property("highlighted").toBool());
+            QVERIFY(gain->property("available").toBool());
+            QVERIFY(QMetaObject::invokeMethod(gain, "moved", Q_ARG(double, 41.0)));
+            QTRY_COMPARE(radio.rx().value(QStringLiteral("dsp_gain")).toInt(), 41);
+            QTRY_COMPARE(gain->property("value").toDouble(), 41.0);
+            QCOMPARE(QSettings().value(QStringLiteral("rx_settings/dsp_agc")).toString(), QStringLiteral("off"));
+            QCOMPARE(QSettings().value(QStringLiteral("rx_settings/dsp_gain")).toInt(), 41);
+            QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+            QTRY_COMPARE(radio.rx().value(QStringLiteral("dsp_agc")).toString(), QStringLiteral("auto"));
+        }
         // Modes deselected under Display are missing from the Mode menu, the current one stays
         // (requested by a user).
         auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
@@ -2728,7 +2766,7 @@ void TstApp::mainWindowSideBarValues() {
         }
         // Receive, Transmit, Waterfall: prefix instead of a label on the left.
         const QList<QPair<const char*, const char*>> choices{
-            {"rxAgcChoice", "AGC "},         {"rxFilterChoice", "Filter "},    {"rxNrChoice", "NR "},
+            {"rxAgcChoice", "HW AGC "},      {"rxFilterChoice", "Filter "},    {"rxNrChoice", "NR "},
             {"tbwChoice", "TBW "},           {"highpassChoice", "High-pass "}, {"maxHoldChoice", "Max hold "},
             {"scopeColorsChoice", "Colors "}};
         for (const auto& [name, prefix] : choices) {

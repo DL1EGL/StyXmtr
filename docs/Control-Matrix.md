@@ -60,9 +60,11 @@ There is no separate touch interface (see [Signal-Flow-Plan.md](Signal-Flow-Plan
 | Button `autoVfoButton`, VFO panel | "Auto-VFO" | `autoVfoStart` / `autoVfoCancel` | move the VFO once | `setFrequency(f + shift)`, TX follows | RX/TX/QO-100 | VB:270-281; R:2099-2109; `pluto_rig_autotune.cpp:61, 252-282` | immediate |
 | Click into the beacon view, Beacon sync panel | – | `pinBeacon` | pinned beacon | beacon tracker → `beaconOffset` in the RX NCO and the waterfall | QO-100 RX | RC:684-691; R:2173; `pluto_rig_beacon.cpp:465` | immediate |
 | Button, Beacon sync panel | "Auto" | `unpinBeacon` | automatic beacon | same | QO-100 RX | RC:734-738; R:2180 | immediate |
-| ComboBox `agcChoice`, sidebar | "AGC Off/Slow/Fast" | `setRx("agc")` → `applyGain` | `gain_control_mode` manual / slow_attack / fast_attack | **AD9361 hardware AGC** (not the DSP AGC) | RX | M:1472-1485; P:69-70, 1144-1152, 1244-1265 | immediate |
-| CtlChoice `rxAgcChoice`, Receive panel | "AGC" | same | same | same | RX | RC:234-314; P:1144 | immediate |
-| CtlSlider, Receive panel | "RF gain" (0-70 dB) | `setRx("rf_gain")` → `setRxHardwaregainDb` | RX `hardwaregain` | AD9361 RX gain, **only with AGC Off** | RX | RC:234-314; P:1139-1143, 1259-1261 | immediate |
+| ComboBox `agcChoice`, sidebar | "HW AGC Off/Slow/Fast" | `setRx("agc")` → `applyGain` | `gain_control_mode` manual / slow_attack / fast_attack | **AD9361 hardware AGC** (not the DSP AGC) | RX | M:1472-1485; P:69-70, 1144-1152, 1244-1265 | immediate |
+| CtlChoice `rxAgcChoice`, Receive panel | "HW AGC" | same | same | same | RX | RC:234-314; P:1144 | immediate |
+| CtlSlider, Receive panel | "RF gain" (0-70 dB) | `setRx("rf_gain")` → `setRxHardwaregainDb` | RX `hardwaregain` | AD9361 RX gain, **only with HW AGC Off** | RX | RC:234-314; P:1139-1143, 1259-1261 | immediate |
+| Button `dspAgcButton`, Receive panel below "RF gain" | "DSP AGC Auto/Off" | `setRx("dsp_agc")` → `applyDspGain` → `RxChain::setManualGain` | `dsp_agc` auto / off; with off `dsp_gain` takes over the last gain | **DSP AGC** behind the channel filter; always auto in FM, WFM and RADE, auto when switching to data modes | RX | RigControls.qml; `channel.cpp` (`follow`) | immediate |
+| CtlSlider `dspGain`, Receive panel below `dspAgcButton` | "DSP gain" (-20 to 60 dB) | `setRx("dsp_gain")` | `dsp_gain` | fixed gain of the DSP AGC, **only with DSP AGC Off** | RX | RigControls.qml | immediate |
 | ComboBox `modeChoice`, sidebar | "Mode LSB…" | `setMode` → `set_rig_mode`; with RADE on QO-100 also split off, VFO A, 10 489.640 MHz | mode | demodulator, filter set, AGC type, notch, NR (off in data modes), TX modulator | RX/TX | M:1413-1428; R:1907-1927; P:1000-1059 | immediate |
 | Buttons "RADE" / "RADE V2", FreeDV panel | same | `setMode` | mode RADE/RADE2 | RADE decoder and encoder | RX/TX | RC:502 | immediate |
 | Button `radeCatch`, FreeDV panel | "AFC" | `setRadeCatch` → `set_rade_catch` (without a connection `applyStation`) | `rade_catch` (on as delivered) | RADE V2 decoder: one jump of 60 Hz when the signal is 32 to 90 Hz off, back if nothing locks; VFO and transmitter unchanged | RX | RigControls.qml; `CatchAid` in `dsp/rade.cpp` | immediate |
@@ -249,7 +251,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 3. Since 23 Dec 2026 the marker "FreeDV" is a row of the table of frequency labels and can be hidden there (before, it was always shown while the FreeDV area existed). Without RADE it only tunes. Since 3 December `setMode` always jumps to the calling frequency (R:1908-1913).
 4. **The Band, Mode and Audio tabs in RigControls** (RC:190-227, 457-482, 631-654) can no longer be reached, because `showTabs: false` (M:470, 1277) and no button opens them (comment M:348-349). Their elements (for example volume RC:197, squelch RC:205, `rigAfMute`) are dead code in the main window.
 5. **The section header button** (`Section.qml:64-72`) is hidden everywhere with `showHeader: false`.
-6. **"RF gain"** only works with AGC Off. With Slow/Fast the value is stored but not sent to the hardware (P:1259-1261). The UI does not show this.
+6. **"RF gain"** only works with HW AGC Off. With Slow/Fast the value is stored but not sent to the hardware (P:1259-1261). The UI does not show this.
 7. **Auto notch** outside USB/LSB: the value is set, the notch stays off (`rx_chain.cpp:191`).
 8. **USB relay** has no effect in network mode (R:1719 local only, R:1268).
 9. **In data modes** filter, NR, squelch, notch, AGC and AF gain are set but not remembered (R:1963-1969).
@@ -260,7 +262,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 
 | Parameter | Where | Remark |
 |---|---|---|
-| DSP AGC mode `agc_mode` | `rx_chain.cpp:117-129`, `config_defaults.json:17` | Only from the configuration and the mode. The UI element "AGC" sets the **hardware** AGC of the AD9361. Same name, different stage. |
+| DSP AGC mode `agc_mode` | `rx_chain.cpp:117-129`, `config_defaults.json:17` | Times and type only from the configuration and the mode. "DSP AGC" switches it on and off, the **hardware** AGC of the AD9361 is called "HW AGC". |
 | RF bandwidth of the AD9361 | `pluto_rig.cpp:265` (rate·0.9, at most 20 MHz) | fixed from the rate, only at stream start |
 | TX drive `tx_drive_dbfs`, ALC on/off, limiter | `txchain.cpp:84-99` | configuration only, when the chain is built |
 | Beacon on/off | `pluto_rig.cpp:283, 345` | tracker and beacon thread run on every open; they rest only on direct bands |
@@ -277,7 +279,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 | **PTT** | PTT button, ^ key, VOX, voice keyer, Recording play, HamDRM, foot switch, rigctld `T`, MIDI/MX, network service | No OR and no counter: the last command applies (T:516-519). When the foot switch releases, a MIDI PTT drops too. Keying yourself aborts the keyer and the recording (T:495-501). In the hub there is one owner (`rig/hub.cpp:18-25, 53-75`). Tune signals run separately via `tx_tune`. |
 | **Maximum power** | Settings (SD:528), rigctld `L POWER_MAX`, MIDI `level:POWER_MAX` | All of them write `tx/power_max_dbm`, and every change triggers a reconnect. A MIDI control mapped to it reconnects after every pause longer than 400 ms (R:851-853, 1376-1380). |
 | **FM deviation** | Settings (SD:612), rigctld/MIDI `FM_DEVIATION` | both via `setRx`, the last value applies, acts on RX and TX at once |
-| **RX gain** | "Apply measurement" (sets `rx_gain_db` + manual), "RF gain" and "AGC" (main window), rigctld `L RF`/`AGC` | After opening, `restoreRig` plays back `rx_settings/rf_gain` and `agc` (R:2008-2019). The manual setting wins over the calibration value, but `noise_floor_gain_db` stays calibrated. The noise reference for S/N follows the gain (`RxChain::applyNoiseFloor`) and the transponder's noise profile at the tuned frequency (`noise_floor_profile`). |
+| **RX gain** | "Apply measurement" (sets `rx_gain_db` + manual), "RF gain" and "HW AGC" (main window), rigctld `L RF`/`AGC` | After opening, `restoreRig` plays back `rx_settings/rf_gain` and `agc` (R:2008-2019). The manual setting wins over the calibration value, but `noise_floor_gain_db` stays calibrated. The noise reference for S/N follows the gain (`RxChain::applyNoiseFloor`) and the transponder's noise profile at the tuned frequency (`noise_floor_profile`). |
 | **Filter, NR, AGC** | sidebar and Receive panel, memory recall, rigctld/MIDI | same setter, the last one applies; the displays follow via `rx_settings` |
 | **Mic gain, VOX, roger** | sidebar and Audio panel, rigctld/MIDI | same property in `Transmit` |
 | **AF gain** | AF slider, AF set change (R:1502), rigctld `L AF`, MIDI | the last one applies; a set change loads the value stored for that set |

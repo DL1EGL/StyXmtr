@@ -2821,6 +2821,57 @@ private Q_SLOTS:
         QCOMPARE(call(rig, "rx_settings").get("antennas").asString(), std::string("2m:2,qo100:1"));
     }
 
+    // The AGC of the receive chain by hand: goes on with the gain it had, belongs to the
+    // mode like the other values of reception, and the modes without a choice keep it on.
+    void dspAgcByHand() {
+        Fixture f;
+        call(*f.rig, "open");
+        const auto rx = [&](const char* key) { return call(*f.rig, "rx_settings").get(key); };
+        const auto set = [&](const char* key, const Value& value) {
+            call(*f.rig, "set_rx", {Value::string(key), value});
+        };
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+        QCOMPARE(rx("dsp_agc").asString(), std::string("auto"));
+        QVERIFY(!rx("dsp_agc_fixed").asBool());
+        auto audio = f.rig->openAudio(16'000);
+        listen(*audio, 1.0);
+        const std::int64_t before = rx("dsp_gain").asInt();
+        set("dsp_agc", Value::string("off"));
+        const std::int64_t taken = rx("dsp_gain").asInt();
+        qInfo("gain %lld dB, taken over %lld dB", (long long)before, (long long)taken);
+        QVERIFY(before != 30 && std::abs(taken - before) <= 3); // not the value from before
+        listen(*audio, 1.0);
+        QCOMPARE(rx("dsp_gain").asInt(), taken); // stands still
+        set("dsp_gain", Value::number(99.0));    // capped
+        QCOMPARE(rx("dsp_gain").asInt(), std::int64_t(60));
+        set("dsp_gain", Value::number(-99.0));
+        QCOMPARE(rx("dsp_gain").asInt(), std::int64_t(-20));
+        set("dsp_gain", Value::number(12.0));
+        listen(*audio, 0.5);
+        QCOMPARE(call(*f.rig, "stream_status").get("dsp_gain").asInt(), std::int64_t(12));
+        for (const char* mode : {"FM", "WFM"}) {
+            call(*f.rig, "set_rig_mode", {Value::string(mode)});
+            QVERIFY2(rx("dsp_agc_fixed").asBool(), mode);
+            QCOMPARE(rx("dsp_agc").asString(), std::string("auto"));
+        }
+        // In the data modes it starts with the AGC and can be switched off there, too.
+        call(*f.rig, "set_rig_mode", {Value::string("USB-D")});
+        QCOMPARE(rx("dsp_agc").asString(), std::string("auto"));
+        set("dsp_agc", Value::string("off"));
+        set("dsp_gain", Value::number(20.0));
+        QCOMPARE(rx("dsp_gain").asInt(), std::int64_t(20));
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+        QCOMPARE(rx("dsp_agc").asString(), std::string("off"));
+        QCOMPARE(rx("dsp_gain").asInt(), std::int64_t(12));
+        // It stays set when the radio is opened again.
+        call(*f.rig, "close");
+        call(*f.rig, "open");
+        QCOMPARE(rx("dsp_agc").asString(), std::string("off"));
+        QCOMPARE(rx("dsp_gain").asInt(), std::int64_t(12));
+        set("dsp_agc", Value::string("auto"));
+        QCOMPARE(rx("dsp_agc").asString(), std::string("auto"));
+    }
+
     void settingsRoundTrip() {
         Fixture f;
         call(*f.rig, "open");
@@ -2899,6 +2950,7 @@ private Q_SLOTS:
              std::vector<std::pair<std::string, Value>>{{"filter", Value::string("fil9")},
                                                         {"filter_width", Value::string("breit")},
                                                         {"agc", Value::string("turbo")},
+                                                        {"dsp_agc", Value::string("manual")},
                                                         {"fm_deviation", Value::integer(3000)},
                                                         {"nonsense", Value::integer(1)}}) {
             try {

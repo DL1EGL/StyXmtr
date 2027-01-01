@@ -3428,6 +3428,47 @@ private Q_SLOTS:
         QTest::newRow("AM") << QStringLiteral("AM") << 0.0;
     }
 
+    // A gain by hand: what comes in 20 dB louder goes out 20 dB louder, a new value arrives
+    // without a click, and back in the control both are equally loud again.
+    void handverstaerkungRegeltNicht() {
+        dsp::Agc agc(48'000.0);
+        agc.setNoiseFloor(-120.0); // calibrated, otherwise the tone counts as noise in the end
+        std::int64_t n = 0;
+        float last = 0.0F;
+        double step = 0.0; // largest change between two samples
+        const auto play = [&](double seconds, double amplitude) {
+            double sum = 0.0;
+            std::size_t count = 0;
+            step = 0.0;
+            for (int b = 0; b < int(seconds * 100.0); ++b) {
+                dsp::CVec block(480);
+                for (auto& v : block) {
+                    v = dsp::cf(std::polar(amplitude, 2.0 * std::numbers::pi * std::fmod(0.01 * double(n++), 1.0)));
+                }
+                for (const auto& v : agc(block)) {
+                    step = std::max(step, double(std::abs(v.real() - last)));
+                    last = v.real();
+                    if (b >= int(seconds * 50.0)) {
+                        sum += double(std::norm(v));
+                        ++count;
+                    }
+                }
+            }
+            return 10.0 * std::log10(sum / double(count));
+        };
+        agc.setManualGain(30.0);
+        QVERIFY(std::abs(play(1.0, 1e-3) - -30.0) < 0.01);
+        QCOMPARE(agc.gainDb(), 30.0);
+        QVERIFY(std::abs(play(5.0, 1e-2) - -10.0) < 0.01); // longer than the noise window
+        agc.setManualGain(36.0);
+        QVERIFY(std::abs(play(1.0, 1e-2) - -4.0) < 0.01);
+        QVERIFY2(step < 0.06, qPrintable(QString::number(step))); // the sine alone: 0.04
+        agc.setManualGain({});
+        const double quiet = play(2.0, 2e-2);
+        const double loud = play(2.0, 2e-1);
+        QVERIFY2(std::abs(quiet - loud) < 0.5, qPrintable(QStringLiteral("%1 %2").arg(quiet).arg(loud)));
+    }
+
     // Without a calibrated noise floor the AGC estimates the noise itself. A signal without
     // pauses must not become that noise: it stays as loud as it began, also when the receive
     // gain or the filter changes meanwhile. Behind it the noise stays quieter than the

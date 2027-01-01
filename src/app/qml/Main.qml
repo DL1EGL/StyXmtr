@@ -1414,8 +1414,8 @@ ApplicationWindow {
                       can: window.radio.connected && window.radio.rx.nr_mode !== undefined },
                     { key: "notch", text: "Auto notch", state: on(!!rx("auto_notch")), tip: "Auto notch",
                       can: window.radio.connected && window.radio.rx.auto_notch !== undefined },
-                    { key: "agc", text: "AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "AGC",
-                      widest: ["AGC Off", "AGC Slow", "AGC Fast"],
+                    { key: "agc", text: "HW AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "HW AGC",
+                      widest: ["HW AGC Off", "HW AGC Slow", "HW AGC Fast"],
                       can: window.radio.connected && window.radio.rx.agc !== undefined },
                     { key: "sql", text: "SQL", state: on(!!rx("squelch_on")), tip: qsTr("Rauschsperre"),
                       can: window.radio.connected && window.radio.rx.squelch_on !== undefined }
@@ -1781,7 +1781,7 @@ ApplicationWindow {
                     // Spacing comes from rowSpacing
                     readonly property var keys: ["off", "slow", "fast"]
                     model: ["Off", "Slow", "Fast"]
-                    displayText: "AGC " + currentText
+                    displayText: "HW AGC " + currentText
                     currentIndex: keys.indexOf(window.rxValue("agc", ""))
                     enabled: window.radio.connected && window.radio.rx.agc !== undefined
                     onActivated: function (index) { window.radio.setRx("agc", keys[index]) }

@@ -92,6 +92,9 @@ public:
     // moves along, a running signal stays in the way of a new estimate.
     void shiftNoise(double db);
     void forgetNoise(); // another band: estimate anew
+    // A gain set by hand instead of the control; empty = the control works again and goes
+    // on from there. The noise is still measured, for the S/N.
+    void setManualGain(std::optional<double> db);
     CVec operator()(const CVec& block);
     void reset();
 
@@ -122,6 +125,7 @@ private:
     int windowRest_;
     bool holdNoise_ = false;
     std::optional<double> heldNoise_; // rms, like minima_
+    std::optional<double> manualGainDb_;
     std::string mode_;
     double aAttack_ = 0.0;
     double aDecay_ = 0.0;

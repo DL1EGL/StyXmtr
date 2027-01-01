@@ -126,6 +126,8 @@ constexpr double kAfGainMax = dsp::kAfGainMax;
 // 2026): there the voice decoder runs before volume and limiter, the limiter gets
 // decoded speech as in SSB, so up to 200 % as there.
 constexpr double kDataAfGainMax = 100.0;
+constexpr double kDspGainMinDb = -20.0; // a signal near full scale needs less than none
+constexpr double kDspGainMaxDb = 60.0;  // like agc_max_gain_db
 const std::vector<std::string> kAfCappedModes = {"USB-D", "LSB-D", "CW-D", "CW-R-D"};
 constexpr double kSquelchMaxDb = 30.0;
 constexpr int kScopeBaseNfft = 8192;
@@ -439,6 +441,7 @@ void PlutoRig::open() {
         applyOutput();
         applyNr();
         applyNotch();
+        applyDspGain();
         applyFmDeviation();
         buildBeacon();
 
@@ -1275,6 +1278,7 @@ void PlutoRig::setRigMode(const std::string& modeIn) {
         rx_.squelchOn = false;
         rx_.autoNotch = false;
         rx_.agc = "off";
+        rx_.dspAgc = true;
     } else if (wasData && !isData && dataMemo_) {
         const RxSettings memo = *dataMemo_;
         rx_.filter = memo.filter;
@@ -1284,6 +1288,8 @@ void PlutoRig::setRigMode(const std::string& modeIn) {
         rx_.squelchOn = memo.squelchOn;
         rx_.autoNotch = memo.autoNotch;
         rx_.agc = memo.agc;
+        rx_.dspAgc = memo.dspAgc;
+        rx_.dspGain = memo.dspGain;
         rx_.afGain = memo.afGain;
         dataMemo_.reset();
     }
@@ -1303,6 +1309,7 @@ void PlutoRig::setRigMode(const std::string& modeIn) {
         applyFilter();
         applyNr();
         applyNotch();
+        applyDspGain();
     }
     if (rx_.agc != agcBefore) {
         applyGain();
@@ -1365,6 +1372,11 @@ Value PlutoRig::rxSettings() {
     out.set("auto_notch", Value::boolean(rx_.autoNotch));
     out.set("rf_gain", Value::integer(pyRoundInt(gainNow())));
     out.set("agc", Value::string(rx_.agc));
+    // With the AGC the gain it uses now. In a mode that has no choice it is always on.
+    const bool byHand = !rx_.dspAgc && dspGainCounts();
+    out.set("dsp_agc_fixed", Value::boolean(!dspGainCounts()));
+    out.set("dsp_agc", Value::string(byHand ? "off" : "auto"));
+    out.set("dsp_gain", Value::integer(pyRoundInt(byHand || !chain_ ? rx_.dspGain : dspGainNow())));
     out.set("af_gain", Value::integer(pyRoundInt(rx_.afGain)));
     // Upper end of the AF slider in the current mode: the slider stops there
     // instead of jumping back (13 Dec 2026).
@@ -1413,6 +1425,23 @@ void PlutoRig::setRx(const std::string& key, const Value& value) {
         std::lock_guard lock(mutex_);
         rx_.agc = mode;
         applyGain();
+    } else if (key == "dsp_agc") {
+        const bool on = oneOf(value, {"auto", "off"}, "DSP-Regelung") == "auto";
+        std::lock_guard lock(mutex_);
+        if (!on && rx_.dspAgc && dspGainCounts()) {
+            // Goes on with the gain of the AGC, so that nothing jumps.
+            std::lock_guard chainLock(chainMutex_);
+            if (chain_) {
+                rx_.dspGain = std::round(dspGainNow());
+            }
+        }
+        rx_.dspAgc = on;
+        applyDspGain();
+    } else if (key == "dsp_gain") {
+        const double number = finiteNumber(value, "DSP-Verstärkung");
+        std::lock_guard lock(mutex_);
+        rx_.dspGain = std::clamp(number, kDspGainMinDb, kDspGainMaxDb);
+        applyDspGain();
     } else if (key == "nr_mode") {
         const std::string mode = oneOf(value, kNrModes, "Rauschminderung");
         std::lock_guard lock(mutex_);
@@ -1561,6 +1590,23 @@ void PlutoRig::applyGain() {
         }
     } catch (const device::DeviceError& error) {
         throw refused(std::string("Verstärkung liess sich nicht setzen: ") + error.what());
+    }
+}
+
+// FM does not hear the gain, WFM goes past it, and the decoder of RADE needs the AGC.
+bool PlutoRig::dspGainCounts() const {
+    return mode_ != "FM" && mode_ != "WFM" && mode_ != "RADE" && mode_ != "RADE2";
+}
+
+// Under chainMutex_ and only with a chain.
+double PlutoRig::dspGainNow() const {
+    return std::clamp(chain_->gainDb(), kDspGainMinDb, kDspGainMaxDb);
+}
+
+void PlutoRig::applyDspGain() {
+    std::lock_guard chainLock(chainMutex_);
+    if (chain_) {
+        chain_->setManualGain(rx_.dspAgc || !dspGainCounts() ? std::nullopt : std::optional(rx_.dspGain));
     }
 }
 
@@ -2107,6 +2153,13 @@ Value PlutoRig::streamStatus() {
     {
         std::lock_guard lock(audioMutex_);
         status.set("audio_lost", Value::integer(audioLost_));
+    }
+    {
+        // For the slider that follows the AGC of the chain.
+        std::lock_guard chainLock(chainMutex_);
+        if (chain_) {
+            status.set("dsp_gain", Value::integer(pyRoundInt(dspGainNow())));
+        }
     }
     {
         std::lock_guard lock(rawMutex_);

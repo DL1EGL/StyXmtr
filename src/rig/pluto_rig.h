@@ -145,7 +145,11 @@ private:
         double nrLevel = 50.0;
         bool autoNotch = false;
         double rfGain = 0.0;
-        std::string agc = "off";
+        std::string agc = "off"; // of the device
+        // The AGC of the receive chain, behind the channel filter: without it the gain
+        // set by hand applies.
+        bool dspAgc = true;
+        double dspGain = 30.0;
         // FM deviation for transmit and receive: +-2.5 kHz per DARC band plan
         // (12.5 kHz raster, 12K F3E), switchable to +-5 kHz (16K0F3E).
         double fmDeviation = 2'500.0;
@@ -416,6 +420,9 @@ private:
     void applyGain();
     void applyNr();
     void applyNotch();
+    bool dspGainCounts() const;
+    double dspGainNow() const;
+    void applyDspGain();
     void applyOutput();
     // ifViewHz/audioViewHz: what the UI shows (0 = not specified), for the
     // finer sampling at a small span.

@@ -38,7 +38,7 @@ const char* const kTexts[] = {
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "HF-Verstärkung"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Rauschsperre"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "NR-Level"),
-    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "AGC"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "HW AGC"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Leistung"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Mikrofon"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Kompression"),

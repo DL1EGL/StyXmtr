@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 01.01.2027: DSP AGC abschaltbar, AGC heißt HW AGC
+
+- **Was**: Im Bereich Receive stehen unter „HF-Verstärkung“ der Button „DSP AGC Auto/Off“ (DESIGN.md K3) und darunter der CtlSlider „DSP-Verstärkung“, -20 bis 60 dB. Bei Auto folgt der Regler der Regelung und ist gesperrt. Ein erster Entwurf in der Seitenleiste über der Rauschsperre wurde nach der Hörprobe dorthin verschoben. Die bisherige AGC heißt in Seitenleiste, Bereich Receive, Statusbereich, MIDI und Konsole „HW AGC“. Beim Web-SDR sind Button und Regler ausgeblendet. Keine neuen Tokens oder Komponenten.
+- **Warum**: Vorgabe des Nutzers. Anwender wollen die Regelung hinter dem Filter selbst beeinflussen, und zwei Regelungen brauchen zwei Namen.
+
 ## 01.01.2027: Web-SDR nur in Bauten mit STYXMTR_WEBSDR
 
 - **Was**: Das Modell „Web-SDR“ steht nur noch in Bauten mit der CMake-Option `STYXMTR_WEBSDR` in der Liste. Ein schon gespeichertes Web-SDR-Radio bleibt ohne die Option erhalten und zeigt sein Modell weiter an, verbindet aber nicht. Aus den Handbüchern ist der Abschnitt gestrichen. Kein neues Token.

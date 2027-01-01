@@ -350,7 +350,7 @@ Each radio has:
 
 StyXmtr also remembers for each radio: VFO frequency, mode, a filter width set
 by hand, clock correction, sample rate, maximum power, power and Tune power, TX
-buffer, 2R2T mode and antennas, calibration, RF gain, AGC, converters, offsets,
+buffer, 2R2T mode and antennas, calibration, RF gain, HW AGC, converters, offsets,
 beacon correction, level without beacon and the USB relays. Everything else
 holds for all radios.
 
@@ -518,7 +518,7 @@ band, mode, filter and NR. They have no heading; each value says what it
 belongs to: *Band 13cm/3cm*, *Mode USB*, *Filter FIL 2*, *NR Off*. If your
 Pluto has two inputs and outputs (firmware `2r2t`), *ANT RX1/RX2* sits above
 Band and *ANT TX1/TX2* above Mode (sections 5.5 and 7.2). Both only appear with **2R2T mode** switched on under *Settings > Radio*. Below
-them are **Auto notch** and **AGC**, then **Squelch** (section 5.7). Then comes a field for the
+them are **Auto notch** and **HW AGC**, then **Squelch** (section 5.7). Then comes a field for the
 frequency with its unit next to it (Hz, kHz or MHz): type the frequency and
 press Enter. You may group the thousands with spaces, as in the large display,
 for example `10 489 750` in kHz, or with dots. A unit typed at the end (`145.5 MHz`,
@@ -652,7 +652,7 @@ is one, and **Exit** in full screen.
 | ALT-Modem | exchange pictures and small files faster or with less signal, StyXmtr only | 7.9 |
 | Memory | memory keys | 6.4 |
 | MM beacon | multimedia beacon | 8.3 |
-| Receive | AGC, RF gain, filter, NR, notch, FM deviation | 5.5 |
+| Receive | HW AGC, RF gain, filter, NR, notch, FM deviation | 5.5 |
 | Recording | record the receiver, transmit recordings, record and play I/Q | 7.7 |
 | S-Plot | signal strength over time | 5.6 |
 | Transmit | power, compressor, bandwidth | 7.2 |
@@ -931,8 +931,18 @@ and the axis below counts back from 0 in milliseconds.
 
 ![The Receive section.](images/en/rig_rx.png)
 
-**AGC** is the Pluto's automatic gain control. You choose *AGC Off*, *AGC Slow* or
-*AGC Fast*. **Filter** and **NR** carry their names in the value too. When it is off, the fixed **RF gain** of 0 to 70 dB applies.
+**HW AGC** is the automatic gain control inside the Pluto. You choose *HW AGC Off*, *HW AGC Slow* or
+*HW AGC Fast*. **Filter** and **NR** carry their names in the value too. When it is off, the fixed **RF gain** of 0 to 70 dB applies.
+
+**DSP AGC** is the second control. It works in the computer, behind the filter, and keeps the audio
+equally loud. The button is below the RF gain, with the slider **DSP gain** under it. With
+*DSP AGC Auto* StyXmtr sets the gain itself, and the slider shows the gain in use. A click on the
+button switches to *DSP AGC Off*. Then the fixed gain applies that you set with the slider, from
+-20 to 60 dB. StyXmtr starts with the last value of the control, so the audio does not jump. With
+Off, loud signals stay loud and quiet ones quiet. If the level gets much higher, StyXmtr limits
+the audio and it sounds distorted. Set the gain lower then. In FM, WFM, RADE and RADE V2 there is
+nothing to choose, the button is grey there. The memory receivers always control their level
+themselves. StyXmtr remembers the setting for each radio.
 
 **Filter** picks one of four filter widths per mode (FIL 0 to FIL 3). With
 **Filter width** you adjust the chosen filter: in SSB and CW from 100 to
@@ -1917,13 +1927,15 @@ one picture in the list, switch on **Receive**, **Self-test**, **REQ Auto** and
 that of another station and drops a piece of it on purpose while receiving. The
 picture itself goes out complete. Afterwards StyXmtr asks for the missing piece,
 hears its own request over the satellite and sends the piece again. Without the two
-boxes you click **REQ Missing** and **Resend** yourself.
+boxes you click **REQ Missing** and **Resend** yourself. It works the same way with
+files.
 
 StyXmtr transmits up to three times for this, so listen to the frequency first.
 Nothing is stored, not in the list of received pictures either. If StyXmtr hears
 another station, the test ends. It only works on QO-100, and the box is cleared when
 you close the section and after every program start. The test does not show what
-happens when several stations ask at the same time.
+happens when several stations ask at the same time. The test needs duplex: if the
+radio is set to *Simplex* (section 3.1), the box is disabled.
 
 **Messages in the self-test.** If you send a message with the self-test on, it
 appears twice in the list: with “TX” as it went out, and with your callsign as it
@@ -1957,7 +1969,18 @@ The section is laid out like HamDRM (section 7.8) and works the same way:
 **Receive**, the list to send, **Folder**, **Large**, **Repeat**, monitoring your own
 transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** and the messages. Here too:
 USB or USB-D, NR and auto notch off, and never louder than the beacon.
-Only this is different:
+
+**Monitor own transmission** shows what comes back from the satellite while you
+transmit over QO-100: picture, segments and S/N. This tells you whether your power is
+sufficient, and afterwards StyXmtr can recommend a suitable stage.
+
+**Self-test** is for practising when no other station is at hand. Your own
+transmission then counts as that of another station, and a piece of every picture and
+file is lost on purpose while receiving. The piece is so large that even the spare
+blocks cannot replace it. This lets you try out REQ and Resend on your own. Leave the
+box off for normal contacts. The steps are in section 7.8.
+
+Only this differs from HamDRM:
 
 * **Mode** replaces Mode, QAM and Width and only applies to your own transmission. For
   reception there is nothing to set, StyXmtr recognises the stage by itself. Every block
@@ -2177,7 +2200,7 @@ server can only be reached on the same computer. It does not carry spots or CW.
 For audio to arrive, StyXmtr itself must be able to open a speaker or output.
 
 **Controls and readings over TCI.** A program can also use TCI to set the filter
-width, the volume, AF Mute, NR, Auto Notch, squelch and AGC, and to turn on TX
+width, the volume, AF Mute, NR, Auto Notch, squelch and HW AGC, and to turn on TX
 Tune. In return it gets the S-meter, the transmit power and the transmit
 frequency. A few values differ from what you might expect:
 
@@ -2185,8 +2208,8 @@ frequency. A few values differ from what you might expect:
   go louder.
 * With an SSB filter the program moves only the outer edge; the inner one stays
   with the selected filter.
-* `AGC_GAIN` is the **RF gain** of 0 to 70 dB in StyXmtr. It only works with *AGC
-  Off*. While the AGC is running, the Pluto sets the gain itself and StyXmtr
+* `AGC_GAIN` is the **RF gain** of 0 to 70 dB in StyXmtr. It only works with *HW AGC
+  Off*. While the HW AGC is running, the Pluto sets the gain itself and StyXmtr
   reports no value to the program.
 * The S-meter comes in dBm, with S9 at −93 dBm. On QO-100 the beacon counts as S9,
   so there the value is a comparison with the beacon.
@@ -2435,7 +2458,7 @@ assign there becomes a new page. The dialpad stays the same on every page.
 
 **Templates**: *StyXmtr default* is ready from the start. The large knob tunes
 with VFO-DYN, the roller with its own step. The display keys hold memories,
-NR, A/B, bands and volume, page 2 holds Mode, Filter, AGC and the fixed steps.
+NR, A/B, bands and volume, page 2 holds Mode, Filter, HW AGC and the fixed steps.
 Store your own layout under a name; it goes into the folder `StyXmtr/Console`
 next to `StyXmtr.ini`. **Apply** replaces the whole layout with the chosen
 template.
@@ -2606,22 +2629,23 @@ frequency are the same as in USB, LSB, CW and CW-R.
 
 | Stage | USB, LSB, CW, CW-R | USB-D, LSB-D | CW-D, CW-R-D |
 |---|---|---|---|
-| AGC of the Pluto | as set | off when you switch | off when you switch |
+| HW AGC of the Pluto | as set | off when you switch | off when you switch |
 | Filter | as set | FIL 0 when you switch, 100 to 3600 Hz | FIL 0 when you switch, 500 Hz around the CW pitch |
 | Beacon correction on QO-100 | immediate | time-aligned, the audio arrives 0.15 s later | immediate |
 | Auto notch | in USB and LSB | no effect | no effect |
-| Level control in StyXmtr | medium, CW has its own times | slow | slow |
+| DSP AGC | as set, with Auto medium, CW has its own times | Auto when you switch, slow | Auto when you switch, slow |
 | NR | as set | no effect | no effect |
 | Squelch | as set | off when you switch | off when you switch |
 | Volume | *AF* slider | fixed level *Data* | fixed level *CW data* |
 | AF Mute, RX Mute | work | no effect | no effect |
 
-**AGC:** With *AGC Off* the fixed **RF gain** from the Receive section applies. A
+**HW AGC:** With *HW AGC Off* the fixed **RF gain** from the Receive section applies. A
 strong signal somewhere in the band then does not push down the whole
-reception. Behind the filter, a level control in StyXmtr still runs. It keeps
+reception. Behind the filter, the **DSP AGC** in StyXmtr still runs. It keeps
 the audio in the range the sound card handles well, and after a strong signal
 it takes its time before turning up again. It makes all signals in the filter
 louder or quieter together, so the distance between them stays the same.
+If you want no control at all, set it to *DSP AGC Off* after switching (section 5.5).
 
 **Filter:** In USB-D and LSB-D it is wide enough for the program to see the
 whole usual audio range at once. In CW-D and CW-R-D it stays narrow. With the
@@ -2635,8 +2659,8 @@ So it hears your own signal via the satellite. On the direct bands the
 reception is silent during transmit, as always.
 
 You can change by hand afterwards whatever StyXmtr sets when you switch, for
-example choose a narrower filter or turn on the AGC. When you switch back, your
-previous values for AGC, filter, NR, auto notch, squelch and AF apply again.
+example choose a narrower filter or turn on the HW AGC. When you switch back, your
+previous values for HW AGC, DSP AGC, filter, NR, auto notch, squelch and AF apply again.
 StyXmtr does not remember what you changed there in the data mode. If you only
 switch from one D mode to another, everything stays as it is.
 
@@ -2876,7 +2900,7 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-The **Status area** sits between the band scope and the large frequency display and shows at a glance what is set. The first row holds AF-Set 1 and 2, AF Mute, RX Mute, Mic Mute, Mic NR and EQ, then band and mode, after that filter, NR, Auto notch, AGC and SQL, and finally as many memory receivers as you set under **Memory receivers**. The second row follows with Record and IQ Record, then PTT, VOX, Roger beep and CW ID, after that QTOC, and finally VFO A and VFO B, Split, RIT and XIT with their offset, Auto-VFO and Auto-RIT. A dot separates the groups. In a narrow window a row wraps. What is on is bright, what is off is gray. Anything muted shows in orange, a running recording and PTT while transmitting in red, the QTOC decoder in green. A memory receiver counts as on only while it is switched on. When it holds the audio, it shows in green. Choose **Status**, **Interactive** or **Off**. With **Interactive**, each name sits in a small frame that turns blue as soon as the function is on. You can click the tiles; they switch like the button of the function. If a function has several values, each click brings the next one, and after the last it starts over. This applies to band, mode, filter, AGC and SQL. A filled memory receiver goes from off to on, then to held audio and back to off. **PTT** transmits on the first click and stops on the second. What is not possible at the moment does not react to a click. With **Status** the area only shows. The status area belongs to the layout. It is off in the three standard layouts; you can switch it on in a copy of your own. That way your usual layout does not shift.
+The **Status area** sits between the band scope and the large frequency display and shows at a glance what is set. The first row holds AF-Set 1 and 2, AF Mute, RX Mute, Mic Mute, Mic NR and EQ, then band and mode, after that filter, NR, Auto notch, HW AGC and SQL, and finally as many memory receivers as you set under **Memory receivers**. The second row follows with Record and IQ Record, then PTT, VOX, Roger beep and CW ID, after that QTOC, and finally VFO A and VFO B, Split, RIT and XIT with their offset, Auto-VFO and Auto-RIT. A dot separates the groups. In a narrow window a row wraps. What is on is bright, what is off is gray. Anything muted shows in orange, a running recording and PTT while transmitting in red, the QTOC decoder in green. A memory receiver counts as on only while it is switched on. When it holds the audio, it shows in green. Choose **Status**, **Interactive** or **Off**. With **Interactive**, each name sits in a small frame that turns blue as soon as the function is on. You can click the tiles; they switch like the button of the function. If a function has several values, each click brings the next one, and after the last it starts over. This applies to band, mode, filter, HW AGC and SQL. A filled memory receiver goes from off to on, then to held audio and back to off. **PTT** transmits on the first click and stops on the second. What is not possible at the moment does not react to a click. With **Status** the area only shows. The status area belongs to the layout. It is off in the three standard layouts; you can switch it on in a copy of your own. That way your usual layout does not shift.
 
 Under the heading **Control column** come **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 1**, **Panel row 2**, **Order of the left column** and **Order of the right column**.
 

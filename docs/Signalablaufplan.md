@@ -151,7 +151,7 @@ flowchart LR
 
     C1(["Band-Auswahl · Spektrumklick · VFO-Eingabe<br/>Mausrad · Pfeiltasten · Speicher"]):::ctl -->|"LO-Frequenz (bei Bandwechsel)<br/>followBand pluto_rig_band.cpp:320"| A1
     C1 -->|"NCO-Frequenz<br/>setFrequency pluto_rig.cpp:950"| A3
-    C2(["AGC Off/Slow/Fast<br/>HF-Verstärkung"]):::ctl -->|"gain_control_mode, hardwaregain<br/>applyGain pluto_rig.cpp:1244"| A1
+    C2(["HW AGC Off/Slow/Fast<br/>HF-Verstärkung"]):::ctl -->|"gain_control_mode, hardwaregain<br/>applyGain pluto_rig.cpp:1244"| A1
     C3(["Abtastrate (Einstellungen)"]):::ctl -->|"Samplerate, FIR, Dezimation<br/>nur Neu verbinden"| A1
     C4(["RIT · Auto-RIT · Bake festlegen"]):::ctl -->|"RX-Ablage / Bakenoffset"| A3
     C5(["Filter FIL 0-3 · Filterbreite"]):::ctl -->|"Filterbandbreite<br/>applyFilter pluto_rig.cpp:1219"| A6
@@ -171,7 +171,7 @@ flowchart LR
 ### 2.3 Reihenfolge der Bearbeitung im schmalen Zweig
 
 Belegt in `dsp/rx_chain.cpp:351-412`:
-Abgriff Autotune (`:351-353`) → Abgriff Detail-ZF (`:354-357`) → Kanalfilter (`:358`) → Pegelmessung (`:359-367`) → Bakenfeinkorrektur `fineApply` (`:369`) → Auto-Notch (`:370`) → DSP-AGC (`:371`) → Demodulator (`:376-385`) → NR, nicht in Datenarten (`:391-393`) → RADE-Decoder (`:395-397`) → Abgriff Detail-NF (`:398-407`) → Limiter → Output mit Squelch und Lautstärkefaktor (`:408`) → `volumeLimiter_`, wenn der Faktor über 1 liegt (`:409-411`).
+Abgriff Autotune (`:351-353`) → Abgriff Detail-ZF (`:354-357`) → Kanalfilter (`:358`) → Pegelmessung (`:359-367`) → Bakenfeinkorrektur `fineApply` (`:369`) → Auto-Notch (`:370`) → DSP-AGC (`:371`, bei „DSP AGC Off“ feste Verstärkung) → Demodulator (`:376-385`) → NR, nicht in Datenarten (`:391-393`) → RADE-Decoder (`:395-397`) → Abgriff Detail-NF (`:398-407`) → Limiter → Output mit Squelch und Lautstärkefaktor (`:408`) → `volumeLimiter_`, wenn der Faktor über 1 liegt (`:409-411`).
 Danach außerhalb der Kette: Recording-Abgriff (`radio.cpp:1650`) → AF-Gain (`audio_out.cpp:208`) → AF Mute (`audio_out.cpp:268`). Beim Senden mischt der Recorder dort das gesendete Mikrofon dazu (`Recorder::feedMic` aus `Transmit::onChunk`, nach Mic Mute und VOX, 16 auf 48 kHz).
 
 ### 2.4 Demodulation je Betriebsart

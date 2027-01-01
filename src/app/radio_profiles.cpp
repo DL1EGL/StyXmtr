@@ -195,6 +195,8 @@ const QStringList& RadioProfiles::valueKeys() {
         QStringLiteral("station/tx_antenna"),
         QStringLiteral("rx_settings/rf_gain"),
         QStringLiteral("rx_settings/agc"),
+        QStringLiteral("rx_settings/dsp_agc"),
+        QStringLiteral("rx_settings/dsp_gain"),
         QStringLiteral("rx_settings/level_offset_db"),
         QStringLiteral("tx/power_max_dbm"),
         QStringLiteral("tx/buffer_ms"),

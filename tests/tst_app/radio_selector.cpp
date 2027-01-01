@@ -1013,10 +1013,11 @@ void TstApp::mainWindowRadioSelector() {
         };
         QVERIFY(!panelHidden("tune"));
         const QStringList devices = {QStringLiteral("autoNotchButton"), QStringLiteral("agcChoice"),
-                                     QStringLiteral("rxAgcChoice"),     QStringLiteral("autoVfoButton"),
+                                     QStringLiteral("rxAgcChoice"),     QStringLiteral("dspAgcButton"),
+                                     QStringLiteral("dspGain"),         QStringLiteral("autoVfoButton"),
                                      QStringLiteral("autoRitBox"),      QStringLiteral("fpgaMeter"),
                                      QStringLiteral("rfTempMeter"),     QStringLiteral("beaconRow")};
-        // What of them stands in the window; rxAgcChoice only with its tab open.
+        // What of them stands in the window; rxAgcChoice and the DSP AGC only with their tab open.
         const auto devicesShown = [&] {
             QStringList out;
             for (const QString& name : devices) {

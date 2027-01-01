@@ -505,6 +505,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     'Ausgleich fester Frequenzfehler (−100000 bis +100000 Hz). RX-Offset: Bake 500 Hz zu tief = +500. TX-Offset: Signal 300 Hz zu hoch = −300. TX sofort wirksam, RX verbindet kurz neu.': ('Compensates fixed frequency errors (−100000 to +100000 Hz). RX offset: beacon 500 Hz too low = +500. TX offset: signal 300 Hz too high = −300. TX applies at once, RX reconnects briefly.', 'Compensa errores de frecuencia fijos (−100000 a +100000 Hz). Offset RX: baliza 500 Hz demasiado baja = +500. Offset TX: señal 300 Hz demasiado alta = −300. TX al instante, RX reconecta brevemente.', 'Compense les erreurs de fréquence fixes (−100000 à +100000 Hz). Offset RX : balise 500 Hz trop bas = +500. Offset TX : signal 300 Hz trop haut = −300. TX immédiat, RX reconnecte brièvement.', 'Compensa errori di frequenza fissi (da −100000 a +100000 Hz). Offset RX: beacon 500 Hz troppo basso = +500. Offset TX: segnale 300 Hz troppo alto = −300. TX subito attivo, RX riconnette brevemente.', 'Compensa erros de frequência fixos (−100000 a +100000 Hz). Offset RX: farol 500 Hz demasiado baixo = +500. Offset TX: sinal 300 Hz demasiado alto = −300. TX imediato, RX volta a ligar brevemente.'),
     "A ⇄ B": ("A ⇄ B", "A ⇄ B", "A ⇄ B", "A ⇄ B", "A ⇄ B"),
     "AGC": ("AGC", "CAG", "CAG", "AGC", "CAG"),
+    "HW AGC": ("HW AGC", "HW AGC", "HW AGC", "HW AGC", "HW AGC"),  # the name of the button
     "Adresse": ("Address", "Dirección", "Adresse", "Indirizzo", "Endereço"),
     "Anzeige": ("Display", "Pantalla", "Affichage", "Display", "Ecrã"),
     "Aufnahme M%1 - noch ein Klick auf ● beendet": (
@@ -1630,6 +1631,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Gerät bedienen": ("Rig controls", "Controles del equipo", "Commandes du poste", "Comandi dell'apparato", "Comandos do equipamento"),
     "grob": ("coarse", "gruesa", "grossière", "grossolana", "grossa"),
     "Güte": ("Quality", "Calidad", "Qualité", "Qualità", "Qualidade"),
+    "DSP-Verstärkung": ("DSP gain", "Ganancia DSP", "Gain DSP", "Guadagno DSP", "Ganho DSP"),
     "HF-Verstärkung": ("RF gain", "Ganancia RF", "Gain HF", "Guadagno RF", "Ganho de RF"),
     "Hochpass": ("High-pass", "Paso alto", "Passe-haut", "Passa-alto", "Passa-alto"),
     "Höre zu … %1 s": ("Listening … %1 s", "Escuchando … %1 s", "À l'écoute … %1 s", "In ascolto … %1 s", "A ouvir … %1 s"),
@@ -2536,6 +2538,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     'TX-Pegel (0 dB = −18 dBFS)': ('TX level (0 dB = −18 dBFS)', 'Nivel TX (0 dB = −18 dBFS)', 'Niveau TX (0 dB = −18 dBFS)', 'Livello TX (0 dB = −18 dBFS)', 'Nível TX (0 dB = −18 dBFS)'),
     'PEP am Pluto-Ausgang': ('PEP at the Pluto output', 'PEP en la salida del Pluto', 'PEP en sortie du Pluto', "PEP all'uscita del Pluto", 'PEP na saída do Pluto'),
     'PTT-Restzeit': ('PTT time left', 'Tiempo restante de PTT', 'Temps PTT restant', 'Tempo PTT rimanente', 'Tempo de PTT restante'),
+    'Auto: StyXmtr hält den Ton gleich laut. Off: Es gilt die feste Verstärkung darunter': (
+        'Auto: StyXmtr keeps the audio equally loud. Off: the fixed gain below applies',
+        'Auto: StyXmtr mantiene el audio con el mismo volumen. Off: vale la ganancia fija de abajo',
+        'Auto : StyXmtr garde le son au même volume. Off : le gain fixe en dessous s’applique',
+        "Auto: StyXmtr mantiene l'audio allo stesso volume. Off: vale il guadagno fisso sotto",
+        'Auto: o StyXmtr mantém o áudio com o mesmo volume. Off: vale o ganho fixo em baixo'),
     'SQL-Pegel: Signal über Schwelle. SQL-Pegel&Voice: Signal über Schwelle und Sprache erkannt (Träger/Rauschen stumm). 0 % = nur Sprache': ('SQL-Level: signal above the threshold. SQL-Level&Voice: signal above the threshold and speech detected (carrier/noise muted). 0 % = speech only', 'SQL-Level: señal sobre el umbral. SQL-Level&Voice: señal sobre el umbral y voz detectada (portadora/ruido en silencio). 0 % = solo voz', 'SQL-Level : signal au-dessus du seuil. SQL-Level&Voice : signal au-dessus du seuil et parole détectée (porteuse/bruit muets). 0 % = parole seule', 'SQL-Level: segnale sopra la soglia. SQL-Level&Voice: segnale sopra la soglia e voce rilevata (portante/rumore muti). 0 % = solo voce', 'SQL-Level: sinal acima do limiar. SQL-Level&Voice: sinal acima do limiar e voz detetada (portadora/ruído mudos). 0 % = só voz'),
     'Standard (System)': ('Default (system)', 'Predeterminado (sistema)', 'Par défaut (système)', 'Predefinito (sistema)', 'Predefinição (sistema)'),
     'Datenmodi: ohne Wirkung, der Ton geht unbearbeitet hinaus': ('Data modes: no effect, the audio goes out unprocessed', 'Modos de datos: sin efecto, el audio sale sin procesar', 'Modes données : sans effet, le son sort sans traitement', 'Modi dati: nessun effetto, l’audio esce non elaborato', 'Modos de dados: sem efeito, o áudio sai sem processamento'),

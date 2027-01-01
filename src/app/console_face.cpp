@@ -115,7 +115,7 @@ const std::map<std::string, std::string> kChoices = {
     {"MODE", "Mode"},
     {"BAND", "Band"},
     {"FILTER", "Filter"},
-    {"AGC", "AGC"},
+    {"AGC", "HW AGC"},
     {"NR_MODE", "NR"},
     {"SQUELCH_MODE", "Squelch mode"},
     {"FM_DEVIATION", "FM deviation"},
