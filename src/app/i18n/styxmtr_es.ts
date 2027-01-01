@@ -39,11 +39,16 @@
     </message>
     <message>
         <location filename="../qml/AltModemPanel.qml" line="41" />
+        <source>Hängt zusätzliche Blöcke an. Jeder ersetzt einen beliebigen Block, der unterwegs verloren ging. So kommt ein Bild oft ohne Nachfordern vollständig an. Dafür dauert die Sendung um diesen Anteil länger. Nachrichten und sehr kleine Dateien gehen ohne Reserve hinaus.</source>
+        <translation>Añade bloques adicionales. Cada uno sustituye a cualquier bloque perdido por el camino, así que una imagen llega a menudo completa sin pedir nada. A cambio, la transmisión dura más en esa proporción. Los mensajes y los archivos muy pequeños salen sin reserva.</translation>
+    </message>
+    <message>
+        <location filename="../qml/AltModemPanel.qml" line="51" />
         <source>Längere Seite des gesendeten Bildes. Kleinere Bilder bleiben, wie sie sind.</source>
         <translation>Lado mayor de la imagen transmitida. Las imágenes más pequeñas se quedan como están.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="51" />
+        <location filename="../qml/AltModemPanel.qml" line="61" />
         <source>Wie stark das Bild komprimiert wird. High sieht besser aus und dauert länger.</source>
         <translation>Cuánto se comprime la imagen. High se ve mejor y tarda más.</translation>
     </message>
@@ -1488,7 +1493,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="840" />
-        <location filename="../qml/Main.qml" line="3462" />
+        <location filename="../qml/Main.qml" line="3468" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
@@ -1520,13 +1525,13 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="861" />
-        <location filename="../qml/Main.qml" line="3372" />
+        <location filename="../qml/Main.qml" line="3378" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="862" />
-        <location filename="../qml/Main.qml" line="3430" />
+        <location filename="../qml/Main.qml" line="3436" />
         <source>Transkription</source>
         <translation>Transcripción</translation>
     </message>
@@ -1760,7 +1765,7 @@
         <translation>TX bloqueado (--no-tx)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3833" />
+        <location filename="../qml/Main.qml" line="3839" />
         <source>Update verfügbar (Klick)</source>
         <translation>Actualización disponible (clic)</translation>
     </message>
@@ -1819,19 +1824,19 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="3091" />
-        <location filename="../qml/Main.qml" line="3239" />
+        <location filename="../qml/Main.qml" line="3245" />
         <source>Ref.-Pegel</source>
         <translation>Nivel ref.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="3092" />
-        <location filename="../qml/Main.qml" line="3253" />
+        <location filename="../qml/Main.qml" line="3259" />
         <source>Umfang</source>
         <translation>Rango</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="858" />
-        <location filename="../qml/Main.qml" line="3287" />
+        <location filename="../qml/Main.qml" line="3293" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
@@ -1842,24 +1847,24 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="856" />
-        <location filename="../qml/Main.qml" line="3320" />
+        <location filename="../qml/Main.qml" line="3326" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="838" />
-        <location filename="../qml/Main.qml" line="3272" />
+        <location filename="../qml/Main.qml" line="3278" />
         <source>Detail</source>
         <translation>Detalle</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="859" />
-        <location filename="../qml/Main.qml" line="3336" />
+        <location filename="../qml/Main.qml" line="3342" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3493" />
+        <location filename="../qml/Main.qml" line="3499" />
         <source>Gerät bedienen</source>
         <translation>Controles del equipo</translation>
     </message>
@@ -1951,57 +1956,57 @@ Micrófono: %2</translation>
         <translation>Fila de paneles 2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3668" />
+        <location filename="../qml/Main.qml" line="3674" />
         <source>Nachgebauter Transponder</source>
         <translation>Transpondedor simulado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3682" />
+        <location filename="../qml/Main.qml" line="3688" />
         <source>Aktives Radio: %1</source>
         <translation>Radio en uso: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3723" />
+        <location filename="../qml/Main.qml" line="3729" />
         <source>Netz</source>
         <translation>Red</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3725" />
+        <location filename="../qml/Main.qml" line="3731" />
         <source>offen</source>
         <translation>abierto</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3725" />
+        <location filename="../qml/Main.qml" line="3731" />
         <source>öffnet</source>
         <translation>abriendo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3725" />
+        <location filename="../qml/Main.qml" line="3731" />
         <source>zu</source>
         <translation>cerrado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3726" />
+        <location filename="../qml/Main.qml" line="3732" />
         <source>Dienst %1</source>
         <translation>Servicio %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3741" />
+        <location filename="../qml/Main.qml" line="3747" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3756" />
+        <location filename="../qml/Main.qml" line="3762" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>perdidos: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3757" />
+        <location filename="../qml/Main.qml" line="3763" />
         <source>Aussetzer %1</source>
         <translation>cortes %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3829" />
+        <location filename="../qml/Main.qml" line="3835" />
         <source>Neue Version %1</source>
         <translation>Nueva versión %1</translation>
     </message>
@@ -6179,58 +6184,58 @@ Micrófono: %2</translation>
 <context>
     <name>styxmtr::app::Radio</name>
     <message>
-        <location filename="../radio.cpp" line="392" />
+        <location filename="../radio.cpp" line="394" />
         <source>Der Schlüssel ließ sich nicht speichern (%1).</source>
         <translation>No se pudo guardar la clave (%1).</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="397" />
+        <location filename="../radio.cpp" line="399" />
         <source>Der Schlüssel gehört zu einem anderen Rufzeichen.</source>
         <translation>La clave pertenece a otro indicativo.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="398" />
+        <location filename="../radio.cpp" line="400" />
         <source>Der Schlüssel gilt hier nicht.</source>
         <translation>La clave no es válida aquí.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="965" />
+        <location filename="../radio.cpp" line="967" />
         <source>Erst mit dem Dienst verbinden, dann schalten.</source>
         <translation>Primero conecte con el servicio, luego conmute.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="971" />
+        <location filename="../radio.cpp" line="973" />
         <source>GPO %1 hat am Dienst nicht geschaltet. Steckt das USB-Relais am Rechner des Dienstes?</source>
         <translation>GPO %1 no ha conmutado en el servicio. ¿Está conectado el relé USB al ordenador del servicio?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1131" />
+        <location filename="../radio.cpp" line="1133" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No se ha elegido ningún relé USB.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1134" />
+        <location filename="../radio.cpp" line="1136" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>La conexión con el Pluto se está estableciendo. Vuelva a comprobarlo en un momento.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1139" />
+        <location filename="../radio.cpp" line="1141" />
         <source>Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.</source>
         <translation>En red el servicio solo prueba módulos con «Activo» marcado.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1142" />
+        <location filename="../radio.cpp" line="1144" />
         <source>Erst mit dem Dienst verbinden, dann prüfen.</source>
         <translation>Primero conecte con el servicio, luego pruebe.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1016" />
-        <location filename="../radio.cpp" line="1153" />
+        <location filename="../radio.cpp" line="1018" />
+        <location filename="../radio.cpp" line="1155" />
         <source>Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?</source>
         <translation>El servicio no tiene ningún relé USB. ¿Es un servicio de StyXmtr?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1164" />
+        <location filename="../radio.cpp" line="1166" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>Todos los relés de este módulo ya están en uso (CONNECT o un GPO activado).</translation>
     </message>

@@ -6,6 +6,7 @@ ALT-Modem"), as proof that the description is enough to build both ends.
 It needs Python 3.9 or later and numpy, nothing from StyXmtr.
 
     python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav [--rate 48000]
+    python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --reserve 10
     python alt_modem_reference.py decode recording.wav [--out folder]
     python alt_modem_reference.py request recording.wav DL2XYZ request.wav
     python alt_modem_reference.py encode photo.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
@@ -15,8 +16,9 @@ It needs Python 3.9 or later and numpy, nothing from StyXmtr.
 
 encode writes a whole transmission as 16-bit mono WAV: file, callsign, stage
 from 0 (BPSK 1/2) to 5 (16APSK 3/4). Fed into an SSB transmitter in USB, it is
-an ALT-Modem transmission on the dial frequency. The program itself never
-transmits.
+an ALT-Modem transmission on the dial frequency. --reserve adds spare blocks,
+here one for every ten long blocks; each makes up for any one that gets lost.
+The program itself never transmits.
 
 decode reads the audio of an SSB receiver in USB (WAV, any rate from 8 kHz,
 first channel) and prints every block with a valid CRC: when it starts, mode,
@@ -34,8 +36,8 @@ pack and unpack are for the picture format of section 17.11, a preview and
 strips in AV1. Only these two need Pillow 11.3 or later, for its AV1 codec.
 unpack also takes a file that ends early and shows what is there so far.
 
-selftest checks the test values of the manual and reads a noisy transmission
-at every stage.
+selftest checks the test values of the manual, reads a noisy transmission at
+every stage and one with two blocks lost.
 """
 
 from __future__ import annotations
@@ -67,6 +69,8 @@ DRIVE = 0.891  # peak of the envelope, -1 dBFS
 SEED_MODE, SEED_PILOTS, SEED_PLACE, SEED_SCRAMBLE, SEED_PREAMBLE = 2, 3, 4, 5, 4024
 
 FORMAT = 0x10
+SPARE_FORMAT = 0x11
+SPARE_SUM = 256  # pieces and spare blocks of a transfer, at most
 REQUEST_FORMAT = 0x01
 REQUEST_NAME = "req.alt"
 OVERHEAD = 26  # payload bytes that are not the piece
@@ -381,27 +385,91 @@ def make_transfer(name: str, content: bytes) -> bytes:
     return bytes([len(name)]) + name.encode("ascii") + content
 
 
-def make_payload(mode: Mode, transfer: bytes, position: int, length: int, call: str) -> bytes:
-    body = bytes([FORMAT]) + zlib.crc32(transfer).to_bytes(4, "big") + len(transfer).to_bytes(3, "big") \
-        + position.to_bytes(3, "big") + length.to_bytes(2, "big") + pack_callsign(call) \
-        + transfer[position:position + length]
+# The field GF(256) as powers of 2, for the spare blocks of 17.3.
+GF_POWER = [1]
+while len(GF_POWER) < 255:
+    GF_POWER.append(GF_POWER[-1] << 1 ^ (0x11D if GF_POWER[-1] & 128 else 0))
+GF_LOG = {value: exponent for exponent, value in enumerate(GF_POWER)}
+
+
+def gf_inverse(a: int) -> int:
+    return GF_POWER[-GF_LOG[a] % 255]
+
+
+def gf_scale(factor: int, values: np.ndarray) -> np.ndarray:
+    """Every byte times factor."""
+    if factor == 0:
+        return np.zeros_like(values)
+    table = [0] + [GF_POWER[(GF_LOG[factor] + GF_LOG[v]) % 255] for v in range(1, 256)]
+    return np.array(table, np.uint8)[values]
+
+
+def spare_factor(number: int, piece: int) -> int:
+    return gf_inverse(255 - number ^ piece)
+
+
+def cut(transfer: bytes, size: int) -> np.ndarray:
+    """The transfer in rows of size bytes, the last one filled up with zeros."""
+    count = -(-len(transfer) // size)
+    return np.frombuffer(bytes(transfer).ljust(count * size, b"\0"), np.uint8).reshape(count, size)
+
+
+def spare_bytes(transfer: bytes, size: int, number: int) -> bytes:
+    out = np.zeros(size, np.uint8)
+    for i, piece in enumerate(cut(transfer, size)):
+        out ^= gf_scale(spare_factor(number, i), piece)
+    return out.tobytes()
+
+
+def fill_lost(transfer: bytes, size: int, lost: list[int], spares: dict[int, bytes]) -> bytes:
+    """The whole transfer from one without the pieces in lost and as many spare blocks."""
+    pieces = cut(transfer, size).copy()
+    pieces[lost] = 0
+    rows = []  # one equation per spare block: factors of the lost pieces, then their sum
+    for number, content in list(spares.items())[:len(lost)]:
+        known = np.frombuffer(spare_bytes(pieces.tobytes(), size, number), np.uint8)
+        factors = [spare_factor(number, i) for i in lost]
+        rows.append(np.concatenate([np.array(factors, np.uint8), known ^ np.frombuffer(content, np.uint8)]))
+    for i in range(len(lost)):
+        rows[i] = gf_scale(gf_inverse(int(rows[i][i])), rows[i])
+        for j in range(len(lost)):
+            if j != i:
+                rows[j] = rows[j] ^ gf_scale(int(rows[j][i]), rows[i])
+    for i, row in zip(lost, rows):
+        pieces[i] = row[len(lost):]
+    return pieces.tobytes()[:len(transfer)]
+
+
+def spare_count(total: int, stage: int, percent: int) -> int:
+    pieces = -(-total // MODES[2 * stage].piece)
+    return max(0, min((pieces * percent + 50) // 100, SPARE_SUM - pieces))
+
+
+def make_payload(mode: Mode, transfer: bytes, position: int, length: int, call: str, spare: bool = False) -> bytes:
+    """A piece of the transfer, or spare block number position."""
+    content = spare_bytes(transfer, length, position) if spare else transfer[position:position + length]
+    body = bytes([SPARE_FORMAT if spare else FORMAT]) + zlib.crc32(transfer).to_bytes(4, "big") \
+        + len(transfer).to_bytes(3, "big") + position.to_bytes(3, "big") + length.to_bytes(2, "big") \
+        + pack_callsign(call) + content
     body = body.ljust(mode.payload - 4, b"\0")
     return body + zlib.crc32(body).to_bytes(4, "big")
 
 
 def parse_payload(mode: Mode, payload: bytes) -> dict | None:
     """The fields of a payload, or None if the CRC or any number in it is wrong."""
-    if payload[0] != FORMAT or zlib.crc32(payload[:-4]) != int.from_bytes(payload[-4:], "big"):
+    if payload[0] not in (FORMAT, SPARE_FORMAT) or zlib.crc32(payload[:-4]) != int.from_bytes(payload[-4:], "big"):
         return None
     total = int.from_bytes(payload[5:8], "big")
     position = int.from_bytes(payload[8:11], "big")
     length = int.from_bytes(payload[11:13], "big")
     call = unpack_callsign(payload[13:22])
-    if not 2 <= total <= MAX_TRANSFER or not 1 <= length <= mode.piece \
-            or position + length > total:
+    spare = payload[0] == SPARE_FORMAT
+    if not 2 <= total <= MAX_TRANSFER or not 1 <= length <= mode.piece:
+        return None
+    if -(-total // length) + position >= SPARE_SUM if spare else position + length > total:
         return None
     return {"id": int.from_bytes(payload[1:5], "big"), "total": total, "position": position,
-            "length": length, "callsign": call, "piece": payload[22:22 + length]}
+            "length": length, "callsign": call, "spare": spare, "piece": payload[22:22 + length]}
 
 
 def sent_bits(mode: Mode, payload: bytes) -> np.ndarray:
@@ -520,8 +588,13 @@ def modulate(symbols: np.ndarray, rate: int) -> np.ndarray:
     return np.concatenate(list(audio_chunks(symbols, rate)))
 
 
-def transmission_symbols(transfer: bytes, call: str, plan: list[tuple[Mode, int, int]]) -> np.ndarray:
-    return np.concatenate([block_symbols(m, make_payload(m, transfer, p, n, call)) for m, p, n in plan])
+def transmission_symbols(transfer: bytes, call: str, plan: list[tuple[Mode, int, int]],
+                         spares: int = 0) -> np.ndarray:
+    """The blocks of the plan, and spare blocks like its first one."""
+    blocks = [block_symbols(m, make_payload(m, transfer, p, n, call)) for m, p, n in plan]
+    first = plan[0][0]
+    blocks += [block_symbols(first, make_payload(first, transfer, r, first.piece, call, True)) for r in range(spares)]
+    return np.concatenate(blocks)
 
 
 # --- the decoder: from audio to baseband ------------------------------------
@@ -529,6 +602,8 @@ def transmission_symbols(transfer: bytes, call: str, plan: list[tuple[Mode, int,
 PER_SYMBOL = 4
 WORK_RATE = PER_SYMBOL * SYMBOL_RATE
 FINE = 8  # samples per symbol while a block is measured
+# A preamble is looked for in these bands side by side, in each up to SEARCH_HZ off.
+BANDS = [0, 128, -128, 256, -256]
 
 
 def matched_response(freqs: np.ndarray) -> np.ndarray:
@@ -545,17 +620,18 @@ def cut_spectrum(spectrum: np.ndarray, m: int) -> np.ndarray:
     return out * (m / n)
 
 
-def to_baseband(audio: np.ndarray, rate: int) -> tuple[np.ndarray, np.ndarray]:
-    """1550 Hz to 0 Hz at 8.4 kHz: once flat (+-1.4 kHz), once through the matched filter."""
+def to_baseband(audio: np.ndarray, rate: int) -> tuple[np.ndarray, list[np.ndarray]]:
+    """1550 Hz to 0 Hz at 8.4 kHz: once flat (+-1.7 kHz), and for every band through the
+    matched filter, with the middle of the band at 0 Hz."""
     step_s, margin_s = 20, 1
     seconds = math.ceil(len(audio) / rate)
     flat = np.zeros(seconds * WORK_RATE, np.complex64)
-    matched = np.zeros_like(flat)
+    matched = [np.zeros_like(flat) for _ in BANDS]
     size = (step_s + 2 * margin_s) * rate
     mixer = np.exp(-2j * math.pi / rate * (np.arange(size, dtype=np.int64) * CENTRE % rate))
     freqs = np.fft.fftfreq(size // rate * WORK_RATE, 1 / WORK_RATE)
-    band = np.cos(math.pi / 2 * np.clip((np.abs(freqs) - 1400) / 400, 0, 1))
-    shape = matched_response(freqs)
+    band = np.cos(math.pi / 2 * np.clip((np.abs(freqs) - 1700) / 400, 0, 1))
+    shapes = [matched_response(freqs - hz) for hz in BANDS]
     for second in range(0, seconds, step_s):
         begin = (second - margin_s) * rate
         part = np.zeros(size)
@@ -565,7 +641,9 @@ def to_baseband(audio: np.ndarray, rate: int) -> tuple[np.ndarray, np.ndarray]:
         lo, hi = second * WORK_RATE, min(second + step_s, seconds) * WORK_RATE
         inner = slice(margin_s * WORK_RATE, margin_s * WORK_RATE + hi - lo)
         flat[lo:hi] = np.fft.ifft(spectrum)[inner]
-        matched[lo:hi] = np.fft.ifft(spectrum * shape)[inner]
+        for one, hz, shape in zip(matched, BANDS, shapes):
+            one[lo:hi] = np.fft.ifft(spectrum * shape)[inner] \
+                * np.exp(-2j * math.pi / WORK_RATE * (np.arange(lo, hi, dtype=np.int64) * hz % WORK_RATE))
     return flat, matched
 
 
@@ -575,8 +653,8 @@ SEARCH_HZ = np.arange(-64, 65, 8)
 SEARCH_SHARE = 0.18  # noise alone stays well below
 
 
-def find_preambles(matched: np.ndarray) -> list[tuple[int, float]]:
-    """(sample, rough offset in Hz) wherever enough of the energy fits the preamble."""
+def match_preamble(matched: np.ndarray) -> list[tuple[float, int, float]]:
+    """(share, sample, rough offset in Hz) wherever enough of the energy fits the preamble."""
     group = 8
     reach = (PREAMBLE - 1) * PER_SYMBOL
     centres = (np.arange(PREAMBLE // group) * group + (group - 1) / 2) / SYMBOL_RATE
@@ -598,7 +676,12 @@ def find_preambles(matched: np.ndarray) -> list[tuple[int, float]]:
         share = power[best, np.arange(count)] / (PREAMBLE * energy + floor)
         hits += [(float(share[i]), start + int(i), float(SEARCH_HZ[best[i]]))
                  for i in np.flatnonzero(share > SEARCH_SHARE)]
-    # Keep the best place of each cluster.
+    return hits
+
+
+def find_preambles(bands: list[np.ndarray]) -> list[tuple[int, float]]:
+    """(sample, rough offset in Hz): the best place of each cluster."""
+    hits = [(share, at, hz + middle) for band, middle in zip(bands, BANDS) for share, at, hz in match_preamble(band)]
     kept: dict[int, tuple[int, float]] = {}
     width = 10 * PER_SYMBOL
     for _, at, hz in sorted(hits, reverse=True):
@@ -644,7 +727,7 @@ def read_mode(flat: np.ndarray, at: int, offset: float) -> tuple[int, float, flo
         m, f = np.unravel_index(np.argmax(share), share.shape)
         if share[m, f] > best[0]:
             best = (float(share[m, f]), int(m), at + shift * PER_SYMBOL, offset + float(hz[f]))
-    return best[1:] if best[0] > 0.15 else None
+    return best[1:] if best[0] > 0.17 else None
 
 
 def measure_block(x: np.ndarray, zero: float, mode: Mode) -> tuple[float, float, float, float]:
@@ -776,6 +859,7 @@ class Assembler:
     def __init__(self) -> None:
         self.open: dict[tuple[int, int], tuple[bytearray, bytearray]] = {}
         self.done: set[tuple[int, int]] = set()
+        self.spares: dict[tuple[int, int], dict[int, bytes]] = {}  # of one length
 
     def add(self, block: dict) -> tuple[str, bytes] | None:
         """Name and content once the transfer is complete and its id is right."""
@@ -785,18 +869,40 @@ class Assembler:
         data, have = self.open.pop(key, None) or (bytearray(key[1]), bytearray(key[1]))
         self.open[key] = (data, have)  # now the newest
         while len(self.open) > KEEP_TRANSFERS:
-            del self.open[next(iter(self.open))]
-        begin, end = block["position"], block["position"] + block["length"]
-        data[begin:end] = block["piece"]
-        have[begin:end] = b"\1" * block["length"]
+            oldest = next(iter(self.open))
+            del self.open[oldest]
+            self.spares.pop(oldest, None)
+        size = block["length"]
+        if block["spare"]:
+            spares = self.spares.setdefault(key, {})
+            if any(len(s) != size for s in spares.values()):
+                spares.clear()
+            spares[block["position"]] = block["piece"]
+        else:
+            begin, end = block["position"], block["position"] + size
+            data[begin:end] = block["piece"]
+            have[begin:end] = b"\1" * size
+        self.fill(key, data, have)
         if 0 in have:
             return None
         del self.open[key]
+        self.spares.pop(key, None)
         if zlib.crc32(data) != key[0] or data[0] > MAX_NAME or 1 + data[0] >= len(data):
             return None
         self.done.add(key)
         name = data[1:1 + data[0]].decode("ascii", "replace")
         return name, bytes(data[1 + data[0]:])
+
+    def fill(self, key: tuple[int, int], data: bytearray, have: bytearray) -> None:
+        """Complete the transfer if there are as many spare blocks as pieces with a gap."""
+        spares = self.spares.get(key)
+        if not spares:
+            return
+        size = len(next(iter(spares.values())))
+        lost = [i for i in range(-(-len(data) // size)) if 0 in have[i * size:(i + 1) * size]]
+        if 0 < len(lost) <= len(spares):
+            data[:] = fill_lost(bytes(data), size, lost, spares)
+            have[:] = b"\1" * len(have)
 
     def missing(self) -> list[tuple[int, int, list[tuple[int, int]]]]:
         """(id, length, missing parts) of every incomplete transfer."""
@@ -1014,22 +1120,23 @@ def run_encode(args: argparse.Namespace) -> int:
     with open(args.file, "rb") as f:
         transfer = make_transfer(os.path.basename(args.file), f.read())
     parts = parse_parts(args.parts, len(transfer)) if args.parts else [(0, len(transfer))]
-    return write_transmission(args, transfer, call, args.stage, parts)
+    spares = 0 if args.parts else spare_count(len(transfer), args.stage, args.reserve)
+    return write_transmission(args, transfer, call, args.stage, parts, spares)
 
 
 def write_transmission(args: argparse.Namespace, transfer: bytes, call: str, stage: int,
-                       parts: list[tuple[int, int]]) -> int:
+                       parts: list[tuple[int, int]], spares: int = 0) -> int:
     if not 8000 <= args.rate <= 192000:
         raise ValueError("the sample rate must be 8000 to 192000 Hz")
     plan = plan_parts(parts, stage)
-    seconds = sum(m.symbols for m, _, _ in plan) / SYMBOL_RATE
+    seconds = (sum(m.symbols for m, _, _ in plan) + spares * plan[0][0].symbols) / SYMBOL_RATE
     if seconds * args.rate * 2 > 4.2e9:
         raise ValueError(f"the transmission lasts {seconds / 3600:.1f} h, too long for a WAV file at this rate")
-    symbols = transmission_symbols(transfer, call, plan)
+    symbols = transmission_symbols(transfer, call, plan, spares)
     count = write_wav(args.wav, (DRIVE * a for a in audio_chunks(symbols, args.rate)), args.rate,
                       round(LEAD_S * args.rate), round(TAIL_S * args.rate))
     print(f"{call}, id {zlib.crc32(transfer):08X}, {len(transfer)} bytes, stage {stage} "
-          f"({STAGES[stage][0]}), {len(plan)} blocks, {count / args.rate:.1f} s -> {args.wav}")
+          f"({STAGES[stage][0]}), {len(plan)} blocks + {spares} spare, {count / args.rate:.1f} s -> {args.wav}")
     return 0
 
 
@@ -1060,8 +1167,10 @@ def run_decode(args: argparse.Namespace) -> int:
     blocks = complete = 0
     for b in decode_blocks(audio, rate):
         blocks += 1
+        what = f"spare block {b['position']}" if b["spare"] else \
+            f"bytes {b['position']}..{b['position'] + b['length'] - 1}"
         print(f"{b['start_s']:9.3f} s  {b['mode'].label:<16}  {b['callsign']:<12}  id {b['id']:08X}  "
-              f"bytes {b['position']}..{b['position'] + b['length'] - 1} of {b['total']} ({b['length']})  "
+              f"{what} of {b['total']} ({b['length']})  "
               f"{b['offset_hz']:+6.1f} Hz", flush=True)
         done = assembler.add(b)
         if done is None:
@@ -1166,6 +1275,16 @@ def selftest() -> int:
     request = make_request(0x9A0B1C2D, 21000, [(1404, 4211 - 1404 + 1), (20500, 500)])
     check("request", request.hex().upper(), "019A0B1C2D00520800057C000AF80050140001F4")
     check("request read", parse_request(request), (0x9A0B1C2D, 21000, [(1404, 2808), (20500, 500)]))
+    check("spare factors", [spare_factor(0, i) for i in range(3)], [253, 126, 255])
+    check("spare bytes", [spare_bytes(transfer, 6, r).hex().upper() for r in (0, 1)], ["24D0B8D42EE6", "23561660B5A7"])
+    check("spare payload", make_payload(MODES[1], transfer, 1, 6, "DL1EGL", True).hex().upper(),
+          "1109B602CF00000F000001000610C7051CC00000000023561660B5A7" + 170 * "00" + "EE6FC954")
+    check("spare count", [spare_count(n, 1, p) for n, p in ((4 * 986, 10), (5 * 986, 10), (12000, 20), (250 * 986, 10),
+                                                            (256 * 986, 20))], [0, 1, 3, 6, 0])
+    longer = bytes(range(256)) * 4
+    spares = {r: spare_bytes(longer, 100, r) for r in (1, 2, 4)}
+    check("spare solved", fill_lost(longer[:300] + bytes(200) + longer[500:1000] + bytes(24), 100, [3, 4, 10], spares)
+          == longer, True)
     check("parts", parse_parts("1404..4211,20500..20999", 21000), [(1404, 2808), (20500, 500)])
     check("plan of parts", [(m.number, p, n) for m, p, n in plan_parts([(1404, 2808), (20500, 500)], 1)],
           [(2, 1404, 986), (2, 2390, 986), (2, 3376, 836), (2, 20500, 500)])
@@ -1193,7 +1312,7 @@ def selftest() -> int:
         content = rng.bytes(MODES[2 * stage].piece + 100)
         transfer = make_transfer("noise.bin", content)
         plan = plan_blocks(len(transfer), stage)
-        snr, hz, drift = table_snr + 3.0, [37.5, -52.0, 61.0][stage % 3], [0.5, -1.0][stage % 2]
+        snr, hz, drift = table_snr + 3.0, [37.5, -292.0, 190.0][stage % 3], [0.5, -1.0][stage % 2]
         signal = modulate(transmission_symbols(transfer, "DK0XYZ/P", plan), 16001)
         assembler = Assembler()
         files, blocks = [], []
@@ -1205,6 +1324,19 @@ def selftest() -> int:
         if blocks:
             check("    start and offset", (bool(abs(blocks[0]["start_s"] - LEAD_S - HALF_SPAN / SYMBOL_RATE) < 0.001),
                                            bool(abs(blocks[0]["offset_hz"] - hz) < 1.0)), (True, True))
+    # The name and another block get lost, two spare blocks bring them back.
+    content = rng.bytes(9 * MODES[10].piece)
+    transfer = make_transfer("spare.bin", content)
+    plan = plan_blocks(len(transfer), 5)
+    spares = spare_count(len(transfer), 5, 20)
+    block = MODES[10].symbols * 16000 // SYMBOL_RATE
+    signal = modulate(transmission_symbols(transfer, "DL1EGL", plan, spares), 16000)
+    for lost in (0, 4):
+        signal[lost * block + block // 10:(lost + 1) * block] = 0
+    assembler = Assembler()
+    files = [assembler.add(b) for b in decode_blocks(on_air(signal, 16000, 20.0, 0.0, 0.0, rng), 16000)]
+    check("two blocks lost, two spare", (spares, len(files), [f for f in files if f] == [("spare.bin", content)]),
+          (2, len(plan), True))
     print("all good" if ok else "NOT all good")
     return 0 if ok else 1
 
@@ -1219,6 +1351,8 @@ def main() -> int:
     enc.add_argument("wav")
     enc.add_argument("--rate", type=int, default=48000)
     enc.add_argument("--parts", help="only these bytes of the transfer, such as 1404..4211,20500..20999")
+    enc.add_argument("--reserve", type=int, choices=range(101), default=0, metavar="0..100",
+                     help="spare blocks at the end, in percent of the long blocks")
     dec = sub.add_parser("decode", help="read transmissions from a WAV")
     dec.add_argument("wav")
     dec.add_argument("--out", help="folder for the complete files")

@@ -541,7 +541,7 @@ Digital SSTV (KONZEPT_StyXmtr_HAMDRM.md in the LogRunner folder of the author). 
 
 ALT stands for Adaptive LDPC Transfer, StyXmtr's own mode between two StyXmtr (requested by the author, 27 Dec 2026: a button and panel of its own, the layout taken over from HamDRM as far as it suits). Button in panel row 2 and title `ALT-Modem` in every language, icon `alt_modem`. Everything is as in 4.8 (FileModemPanel.qml: sizes, columns, lists, frames, messages, ticks, lines of state, window), except (AltModemPanel.qml):
 
-- „Senden mit“ has three choices, label 44, box 100 wide, so that they end with the 150 of the column: `Mode` (`BPSK 1/2`, `QPSK 1/2`, `QPSK 3/4`, `8PSK 2/3`, `16APSK 2/3`, `16APSK 3/4`, names not translated), `Size` and `Quality` as in 4.8. From the factory QPSK 1/2, 640 px, Normal.
+- „Senden mit“ has four choices, label 44, box 100 wide, so that they end with the 150 of the column: `Mode` (`BPSK 1/2`, `QPSK 1/2`, `QPSK 3/4`, `8PSK 2/3`, `16APSK 2/3`, `16APSK 3/4`, names not translated), `Reserve` (`off`, `10 %`, `20 %`, since 1 Jan 2027: spare blocks that stand in for lost ones), `Size` and `Quality` as in 4.8. From the factory QPSK 1/2, 10 %, 640 px, Normal.
 - Recommendation: „Empfohlen: 8PSK 2/3“, „Für 16APSK 2/3 fehlen 1,9 dB.“, 2 dB in reserve: QPSK 1/2 from 2.3 dB, QPSK 3/4 from 5.4, 8PSK 2/3 from 8.0, 16APSK 2/3 from 10.3, 16APSK 3/4 from 12.0, „Signal schwach …“ below −0.8.
 - Parts count in kB instead of segments: „6,2 von 10,0 kB“, „DL1EGL fordert 1,5 von 20,4 kB an: foto.png, 0:12 min“. The strip has up to 32 boxes, each for an equal share of the file.
 - In the frame: state, callsign, name, count, mode, S/N, offset. No bandwidth, it is always the same.

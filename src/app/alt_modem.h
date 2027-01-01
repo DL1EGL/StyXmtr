@@ -1,7 +1,7 @@
 // The ALT-Modem (Adaptive LDPC Transfer) in the program: pictures, small files and
 // messages with the own data mode of dsp/datalink.h, from one StyXmtr to another.
 // Everything a file modem does stands in app/file_modem.h; here is what belongs to this
-// one: the choice of the stage, requests by bytes (dsp/datalink_request.h) and what suits
+// one: the choice of the stage and of the spare blocks, requests by bytes (dsp/datalink_request.h) and what suits
 // the measured S/N.
 //
 // Missing parts go out one stage sturdier than the first time, as that one was too fast
@@ -41,7 +41,7 @@ protected:
     std::unique_ptr<Ear> makeEar(std::function<void(const AirFile&)> onFile) const override;
     bool isRequest(const std::string& name) const override;
     std::optional<Request> readRequest(const AirFile& file) const override;
-    bool allowed(const QString& key, const QVariant& value) const override; // stage (0 to 5)
+    bool allowed(const QString& key, const QVariant& value) const override; // stage (0 to 5), reserve (percent)
     Way wayFor(std::size_t bytes) const override;
     Way wayToRepeat(const Way& way) const override;
     std::string airName(const QString& path, const sstvimage::Prepared& file) const override;

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 01.01.2027: ALT-Modem mit Auswahl Reserve, breiterer Fangbereich
+
+- **Was**: Vierte Auswahl `Reserve` unter „Senden mit“ (`off`, `10 %`, `20 %`, ab Werk 10 %), zwischen `Mode` und `Size`, gleiche Maße wie die anderen. Die Streifen der Hilfslinien in der Feinansicht sind beim ALT-Modem ±320 Hz breit statt ±70 Hz. Keine neuen Tokens oder Komponenten.
+- **Warum**: Freigabe des Nutzers. Reserveblöcke ersetzen verlorene Blöcke ohne Nachfordern, und der Empfänger fängt jetzt so weit neben der Frequenz.
+
 ## 31.12.2026: REQ Auto fragt früher zum zweiten Mal
 
 - **Was**: Bleibt eine Anforderung ohne Antwort, wartet StyXmtr nur noch 15 s statt 60 s, dazu die übliche Wartezeit. Die 15 s zählen nach jedem Signal einer anderen Station neu. ALT-Modem und HamDRM, Aussehen unverändert.

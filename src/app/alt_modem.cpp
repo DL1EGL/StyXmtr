@@ -36,13 +36,14 @@ FileModem::Parts partsOf(const std::vector<dl::Range>& ranges) {
     return out;
 }
 
-FileModem::Way wayWith(dl::Stage stage) {
-    return {[stage](const FileModem::AirFile& file, const FileModem::Parts& only) {
-                dl::Transmission t = dl::transmission(stage, {file.name, file.callsign, file.data}, rangesOf(only));
+FileModem::Way wayWith(dl::Stage stage, int sparePercent = 0) {
+    return {[stage, sparePercent](const FileModem::AirFile& file, const FileModem::Parts& only) {
+                dl::Transmission t =
+                    dl::transmission(stage, {file.name, file.callsign, file.data}, rangesOf(only), sparePercent);
                 return FileModem::Made{std::move(t.audio), t.seconds, t.id, t.bytes, 1};
             },
-            [stage](const std::string& name, std::size_t bytes, const FileModem::Parts& only) {
-                return dl::txSeconds(stage, name, bytes, rangesOf(only));
+            [stage, sparePercent](const std::string& name, std::size_t bytes, const FileModem::Parts& only) {
+                return dl::txSeconds(stage, name, bytes, rangesOf(only), sparePercent);
             },
             int(stage)};
 }
@@ -136,6 +137,7 @@ AltModem::AltModem(QObject* parent)
                  1},
                 parent) {
     begin({{QStringLiteral("stage"), int(dl::Stage::Qpsk1_2)},
+           {QStringLiteral("reserve"), 10},
            {QStringLiteral("size"), 640},
            {QStringLiteral("quality"), QStringLiteral("normal")}});
 }
@@ -170,12 +172,25 @@ std::optional<FileModem::Request> AltModem::readRequest(const AirFile& file) con
 
 bool AltModem::allowed(const QString& key, const QVariant& value) const {
     bool number = false;
-    const int stage = value.toInt(&number);
-    return key == QLatin1String("stage") && number && stage >= 0 && stage < dl::kStages;
+    const int n = value.toInt(&number);
+    if (key == QLatin1String("reserve")) {
+        return number && (n == 0 || n == 10 || n == 20);
+    }
+    return key == QLatin1String("stage") && number && n >= 0 && n < dl::kStages;
 }
 
-FileModem::Way AltModem::wayFor(std::size_t) const {
-    return wayWith(dl::Stage(txFormat().value(QStringLiteral("stage")).toInt()));
+FileModem::Way AltModem::wayFor(std::size_t bytes) const {
+    const auto stage = dl::Stage(txFormat().value(QStringLiteral("stage")).toInt());
+    const int percent = txFormat().value(QStringLiteral("reserve")).toInt();
+    Way way = wayWith(stage, percent);
+    const std::string name(30, 'x'); // about as long as most
+    if (const int spare = dl::spareBlocks(stage, 1 + name.size() + bytes, percent); spare > 0) {
+        // Half a block more: a code word with less than half missing may still come through.
+        const double with = way.seconds(name, bytes, {});
+        const double block = (with - dl::txSeconds(stage, name, bytes)) / spare;
+        way.spare = (spare + 0.5) * block / with;
+    }
+    return way;
 }
 
 FileModem::Way AltModem::wayToRepeat(const Way& way) const {

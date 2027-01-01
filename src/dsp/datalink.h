@@ -5,7 +5,8 @@
 //
 // A file travels in blocks. Each says by itself to which file it belongs, where in it
 // its bytes go and who sends it, so blocks may come in any order, twice, or later at
-// another stage. No Qt.
+// another stage. Spare blocks at the end may follow: each stands in for any one that got
+// lost. No Qt.
 #pragma once
 
 #include <cstddef>
@@ -55,12 +56,18 @@ inline constexpr double kTxLeadS = 0.4;  // silence while the rig keys
 inline constexpr double kTxTailS = 0.2;
 inline constexpr std::size_t kMaxFileBytes = 4U << 20U;
 
-// How long it takes, without making the audio.
-double txSeconds(Stage stage, const std::string& name, std::size_t bytes, const std::vector<Range>& only = {});
+// The spare blocks for a transfer, that is, as many blocks may get lost: `percent` of its
+// long blocks, rounded. None below half a block, and none from 256 blocks on.
+int spareBlocks(Stage stage, std::size_t transferBytes, int percent);
 
-// `only`: send just these bytes of the transfer again, empty = everything. Throws
-// std::invalid_argument for an empty file, one that is too large, or a range outside.
-Transmission transmission(Stage stage, const TxFile& file, const std::vector<Range>& only = {});
+// How long it takes, without making the audio.
+double txSeconds(Stage stage, const std::string& name, std::size_t bytes, const std::vector<Range>& only = {},
+                 int sparePercent = 0);
+
+// `only`: send just these bytes of the transfer again, without spare blocks; empty =
+// everything. Throws std::invalid_argument for an empty file, one that is too large, or a
+// range outside.
+Transmission transmission(Stage stage, const TxFile& file, const std::vector<Range>& only = {}, int sparePercent = 0);
 
 struct File {
     std::uint32_t id = 0;

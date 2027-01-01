@@ -1285,7 +1285,7 @@ StyXmtr n'affiche que les lignes utiles sur le moment :
 | RADE V1 | 720 à 2230 Hz | ±50 Hz |
 | RADE V2 | 1040 à 1950 Hz | ±30 Hz, avec *AFC* ±85 Hz |
 | HamDRM | 350 à 2830 Hz | ±140 Hz |
-| ALT-Modem | 290 à 2810 Hz | ±70 Hz |
+| ALT-Modem | 290 à 2810 Hz | ±320 Hz |
 
 La vue fine ne montre que ce que le filtre laisse passer. Avec FIL 0, que StyXmtr
 règle au passage en USB-D ou LSB-D, tout y tient. Avec un filtre plus étroit, la
@@ -2055,7 +2055,7 @@ station.
 Le procédé est ouvert. Le chapitre 17 décrit exactement comment le signal est
 construit, pour que d'autres programmes puissent aussi l'émettre et le lire.
 
-![La section ALT-Modem. Elle est disposée comme HamDRM, avec seulement trois choix à gauche.](images/fr/alt_modem.png)
+![La section ALT-Modem. Elle est disposée comme HamDRM, avec seulement quatre choix à gauche.](images/fr/alt_modem.png)
 
 La section est disposée comme HamDRM (section 7.8) et s'utilise de la même façon :
 **Receive**, la liste à émettre, **Folder**, **Large**, **Repeat**, la lecture de sa propre
@@ -2063,7 +2063,17 @@ La section est disposée comme HamDRM (section 7.8) et s'utilise de la même fa�
 USB-D, NR et Auto notch coupés, et jamais plus fort que la balise. Seuls ces points
 changent :
 
-* **Mode** remplace Mode, QAM, Width et RS. Le récepteur reconnaît lui-même le niveau.
+* **Mode** remplace Mode, QAM et Width. Le récepteur reconnaît lui-même le niveau.
+* **Reserve** ajoute des blocs supplémentaires à la fin de l'émission. Un bloc est un
+  morceau de l'image ; il dure de 2 à 9 secondes selon le niveau. Chaque bloc de réserve
+  remplace n'importe quel bloc perdu en route, par exemple à cause d'une brève
+  perturbation. Une image arrive ainsi souvent complète sans que personne ait à redemander
+  quoi que ce soit. D'origine, c'est 10 %, soit un bloc pour une image de 12 ; avec 20 %,
+  il y en a deux. *off* supprime la réserve. Les messages, les renvois et, à 10 %, les
+  images de moins de cinq blocs partent sans réserve.
+* L'autre station peut se trouver jusqu'à 320 Hz à côté de votre fréquence, contre 140 Hz
+  avec HamDRM. Votre filtre de réception doit bien sûr laisser passer le signal. C'est le
+  cas de FIL 0 en USB-D.
 * La réception compte en ko au lieu de segments. La barre divise le fichier en parts égales.
 * Pendant l'émission, une barre rouge à droite de la liste montre ce qui reste à envoyer.
   Elle est pleine au début et vide à la fin. À côté, vous lisez la quantité de données,
@@ -2097,9 +2107,9 @@ changent :
 | 16APSK 2/3 | dès 10,3 dB | 0:20 min |
 | 16APSK 3/4 | dès 12 dB | 0:20 min |
 
-Les durées sont des moyennes. Selon le motif, il faut deux fois moins de temps ou
+Les durées sont sans réserve ; les 10 % d'origine ajoutent le plus souvent un bloc à une telle image. Ce sont des moyennes. Selon le motif, il faut deux fois moins de temps ou
 presque le double. Les valeurs de S/N comprennent 2 dB de réserve. Sous −0,8 dB, même BPSK 1/2 n'est plus sûr, et
-seule une puissance plus élevée aide. À l'origine sont réglés QPSK 1/2, 640 pixels et *Normal*. Si vous
+seule une puissance plus élevée aide. À l'origine sont réglés QPSK 1/2, 10 % de réserve, 640 pixels et *Normal*. Si vous
 lisez votre propre émission via QO-100, StyXmtr propose ensuite le bon niveau, et
 **Apply** le règle.
 
@@ -3857,7 +3867,7 @@ La charge utile d'un bloc :
 
 | Octets | Contenu |
 |---|---|
-| 1 | format, toujours 0x10. Rejeter les autres valeurs |
+| 1 | format : 0x10 pour un morceau, 0x11 pour un bloc de réserve (voir plus bas). Rejeter les autres valeurs |
 | 4 | identifiant du transfert |
 | 3 | longueur de tout le transfert en octets |
 | 3 | position de ce morceau |
@@ -3895,6 +3905,27 @@ bits qui restent à la fin, parce que k n'est pas un multiple de 8, valent 0.
 Le choix des blocs est libre. StyXmtr émet des blocs longs au niveau choisi. Le reste
 part en blocs courts, un mode plus haut dans le tableau (après QPSK 3/4, donc, QPSK
 1/2 ; BPSK 1/2 ne change pas), si ensemble ils ont moins de symboles qu'un bloc long.
+
+Les **blocs de réserve** sont facultatifs. Chacun remplace n'importe quel bloc perdu.
+Imaginez une somme de contrôle qui permet de recalculer un morceau manquant : avec deux
+blocs de réserve, ce sont deux morceaux, peu importe lesquels. Un émetteur peut les
+omettre, et un récepteur simple peut les ignorer. Ils sont construits comme ci-dessus, à
+ces différences près : le format est 0x11. À la place de la position figure le numéro r du
+bloc de réserve, à partir de 0. La longueur est S, et à la place du morceau suivent S
+octets calculés à partir de tout le transfert (code de Cauchy) :
+
+```
+K = ceil(total / S),   piece i = bytes i*S .. i*S + S-1 of the transfer, then zeros
+spare block r = 0, 1, ...:
+    byte j = sum over i = 0 .. K-1 of  (piece i)[j] * inverse((255 - r) XOR i)
+GF(256), polynomial 0x11D:  a + b = a XOR b,   2 * a = a << 1, XOR 0x11D if above 255
+K + number of spare blocks <= 256
+```
+
+S est libre tant qu'il tient dans le bloc. StyXmtr prend le plus grand morceau du niveau
+d'après le tableau et ajoute les blocs de réserve à la fin, comme blocs longs du même
+niveau. Avec 10 ou 20 %, il émet cette part de K, arrondie. À partir de K = 256, et quand
+il renvoie des parties, il n'en émet aucun.
 
 ### 17.4 Embrouillage et protection contre les erreurs
 
@@ -4122,7 +4153,9 @@ facile à reproduire :
 2. Chercher le préambule : comparer à chaque endroit avec les 96 symboles connus. Pour
    qu'un écart de fréquence ne gêne pas, StyXmtr additionne les symboles par 8, puis
    essaie des écarts jusqu'à ±64 Hz par pas de 8 Hz. Ce qui compte est la part de
-   l'énergie qui correspond au préambule.
+   l'énergie qui correspond au préambule. Pour qu'un écart plus grand ne gêne pas non
+   plus, il cherche dans cinq bandes côte à côte, décalées de 0, ±128 et ±256 Hz. Chacune
+   demande son propre filtre, car si l'écart est trop grand, le filtre entame le signal.
 3. Lire le numéro de mode : essayer les douze séquences. Avec le préambule, elles
    donnent aussi l'écart à 1 Hz près. La longueur du bloc est maintenant connue.
 4. Quand le bloc est complet, déterminer l'horloge, la fréquence exacte et sa dérive à
@@ -4137,15 +4170,19 @@ facile à reproduire :
    estimer la phase et de décoder encore une fois. StyXmtr le fait jusqu'à quatre
    fois.
 8. Annuler l'embrouillage, vérifier CRC-32 et format, écrire le morceau à sa position.
+9. S'il y a au moins autant de blocs de réserve de même S que de morceaux (de S octets
+   chacun) où il manque quelque chose, ceux-ci se calculent : retirer de chaque bloc de
+   réserve les morceaux connus, puis résoudre le système d'équations linéaires dans
+   GF(256). Il a toujours exactement une solution.
 
 Quand tous les octets d'un transfert sont là, leur CRC-32 doit donner l'identifiant.
 Sinon, rejetez-le. Plusieurs transferts peuvent alterner, StyXmtr garde les huit
 derniers. Ne vous fiez à aucun nombre du bloc avant de l'avoir vérifié : la longueur
-du morceau doit tenir dans le bloc, la position plus la longueur dans le transfert, et
-celui-ci ne doit pas dépasser 4 Mio plus le nom. Le nom de fichier peut être dangereux
+du morceau doit tenir dans le bloc, la position plus la longueur dans le transfert
+(pour un bloc de réserve : K + r au plus 255), et celui-ci ne doit pas dépasser 4 Mio plus le nom. Le nom de fichier peut être dangereux
 lui aussi, par exemple s'il contient un chemin.
 
-Pour StyXmtr, les deux stations ensemble peuvent être au plus à environ 65 Hz de la
+Pour StyXmtr, les deux stations ensemble peuvent être au plus à environ 320 Hz de la
 fréquence, et celle-ci peut dériver jusqu'à 1,5 Hz par seconde. Le tableau suivant
 donne le rapport S/N nécessaire dans 3 kHz de bande. À ces valeurs, 1500 blocs sur
 1500 sont arrivés en simulation, avec un bruit blanc, jusqu'à ±30 Hz d'écart, ±0,5
@@ -4180,7 +4217,9 @@ pas les unes sur les autres :
 * **Demander :** après la fin de l'émission, attendre 4 s plus un temps aléatoire de
   3 s au plus. Si une émission commence entre-temps, attendre de nouveau après elle.
   Deux demandes au plus partent par transfert. Si la première n'a rien apporté de
-  nouveau, la seconde suit au plus tôt 60 s après la fin de la première.
+  nouveau, la seconde suit au plus tôt 15 s après la fin de la première, plus la
+  même attente qu'avant celle-ci. Les 15 s repartent de zéro après chaque signal d'une
+  autre station.
 * **Renvoyer :** attendre qu'aucun signal de l'ALT-Modem n'ait été entendu pendant
   9 s. C'est plus long que l'attente avant une demande. Ainsi, toutes les stations
   peuvent demander, et un seul renvoi avec toutes les parties voulues suffit à
@@ -4227,6 +4266,12 @@ file "hallo.txt" with the 5 bytes "Hallo", DL1EGL, one block with mode number 1:
   audio at 16000 Hz            28830 samples, sum of squares 3939.143
     samples 4000..4005         -0.527524 -0.435602 -0.187894 0.141498 0.439789 0.586853
 
+spare blocks for the same transfer, S = 6 (K = 3), callsign and mode as above:
+  inverse of 255, 254, 253     253 126 255
+  r = 0                        24D0B8D42EE6
+  r = 1                        23561660B5A7
+  payload for r = 1            1109B602CF00000F000001000610C7051CC000000000
+                               23561660B5A7, 170 x 00, EE6FC954
 request for id 9A0B1C2D, 21000 bytes, missing 1404..4211 and 20500..20999:
                                019A0B1C2D00520800057C000AF80050140001F4
 ```
@@ -4243,6 +4288,7 @@ partie de StyXmtr. Nous l'avons vérifié avec StyXmtr dans les deux sens.
 
 ```
 python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --rate 48000
+python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --reserve 10
 python alt_modem_reference.py decode enregistrement.wav --out dossier
 python alt_modem_reference.py request enregistrement.wav DL2XYZ request.wav
 python alt_modem_reference.py encode photo.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
@@ -4254,7 +4300,8 @@ python alt_modem_reference.py selftest
 `encode` écrit une transmission dans un fichier WAV : fichier, indicatif, niveau de 0
 (BPSK 1/2) à 5 (16APSK 3/4). Injectée dans un émetteur SSB en USB, c'est une
 transmission de l'ALT-Modem sur la fréquence réglée. Sans `--rate`, elle compte 48000
-échantillons par seconde.
+échantillons par seconde. `--reserve` ajoute des blocs de réserve, en pour cent des blocs
+longs.
 
 `decode` lit le signal BF d'un récepteur SSB en USB dans un fichier WAV mono. Il
 affiche chaque bloc avec niveau, indicatif et position, et enregistre avec `--out` les
@@ -4271,7 +4318,7 @@ les mêmes que la première fois, sinon l'identifiant change. Le programme ne r�
 pas de lui-même.
 
 `selftest` vérifie les valeurs de 17.9 et lit une transmission bruitée à chaque
-niveau.
+niveau, puis une autre à laquelle il manque deux blocs.
 
 `pack` et `unpack` convertissent des images vers le format de 17.11 et inversement.
 `unpack` accepte aussi un fichier qui s'arrête au milieu et montre ce que l'on voit

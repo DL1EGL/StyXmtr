@@ -19,6 +19,6 @@ inline constexpr double kCatchRade2AidHz = 85.0;
 // Modes A and B with 2.5 kHz. The lower edge is the same with 2.3 kHz, the upper one
 // lies up to 350 Hz lower. Mode E reaches further.
 inline constexpr CatchRange kCatchHamdrm{350.0, 2'830.0, 140.0};
-inline constexpr CatchRange kCatchDatalink{290.0, 2'810.0, 70.0};
+inline constexpr CatchRange kCatchDatalink{290.0, 2'810.0, 320.0};
 
 } // namespace styxmtr::dsp

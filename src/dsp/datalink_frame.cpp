@@ -1,5 +1,6 @@
 #include "dsp/datalink_frame.h"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 #include <numeric>
@@ -98,6 +99,46 @@ std::uint32_t take(const std::vector<std::uint8_t>& in, std::size_t at, int byte
         value = (value << 8U) | in[at + std::size_t(i)];
     }
     return value;
+}
+
+// GF(256) with the polynomial 0x11D, 2 generates it.
+struct Field {
+    std::array<std::uint8_t, 510> power{};
+    std::array<std::uint8_t, 256> log{};
+    Field() {
+        unsigned v = 1;
+        for (unsigned i = 0; i < 255; ++i) {
+            power[i] = power[i + 255] = std::uint8_t(v);
+            log[v] = std::uint8_t(i);
+            v = (v << 1U) ^ (v & 0x80U ? 0x11DU : 0U);
+        }
+    }
+    std::uint8_t times(std::uint8_t a, std::uint8_t b) const {
+        return a == 0 || b == 0 ? std::uint8_t(0) : power[std::size_t(log[a]) + log[b]];
+    }
+    std::uint8_t inverse(std::uint8_t a) const { return power[255U - log[a]]; }
+    // to[i] += factor * from[i]
+    void add(std::uint8_t* to, const std::uint8_t* from, std::size_t count, std::uint8_t factor) const {
+        if (factor == 0) {
+            return;
+        }
+        std::array<std::uint8_t, 256> product{};
+        for (unsigned v = 0; v < product.size(); ++v) {
+            product[v] = times(std::uint8_t(v), factor);
+        }
+        for (std::size_t i = 0; i < count; ++i) {
+            to[i] ^= product[from[i]];
+        }
+    }
+};
+
+const Field& field() {
+    static const Field f;
+    return f;
+}
+
+std::uint8_t spareFactor(int number, int symbol) {
+    return field().inverse(std::uint8_t((255 - number) ^ symbol));
 }
 
 } // namespace
@@ -223,7 +264,7 @@ double pulse(double t) {
 
 std::vector<std::uint8_t> writePiece(const BlockFormat& format, const Piece& piece) {
     std::vector<std::uint8_t> out;
-    put(out, kFormat, 1);
+    put(out, piece.spare ? kSpareFormat : kFormat, 1);
     put(out, piece.id, 4);
     put(out, std::uint32_t(piece.total), 3);
     put(out, std::uint32_t(piece.from), 3);
@@ -242,7 +283,8 @@ std::vector<std::uint8_t> writePiece(const BlockFormat& format, const Piece& pie
 }
 
 bool readPiece(const std::vector<std::uint8_t>& payload, Piece& piece) {
-    if (payload.size() < std::size_t(kBlockHeader + kBlockCrc) || payload[0] != kFormat) {
+    if (payload.size() < std::size_t(kBlockHeader + kBlockCrc) ||
+        (payload[0] != kFormat && payload[0] != kSpareFormat)) {
         return false;
     }
     const std::size_t end = payload.size() - std::size_t(kBlockCrc);
@@ -253,8 +295,12 @@ bool readPiece(const std::vector<std::uint8_t>& payload, Piece& piece) {
     piece.total = int(take(payload, 5, 3));
     piece.from = int(take(payload, 8, 3));
     const int bytes = int(take(payload, 11, 2));
-    if (bytes < 1 || bytes > int(end) - kBlockHeader || piece.from + bytes > piece.total ||
+    piece.spare = payload[0] == kSpareFormat;
+    if (bytes < 1 || bytes > int(end) - kBlockHeader || piece.total < 1 ||
         std::size_t(piece.total) > kMaxFileBytes + 256) {
+        return false;
+    }
+    if (piece.spare ? symbolCount(piece.total, bytes) + piece.from >= kSpareSum : piece.from + bytes > piece.total) {
         return false;
     }
     piece.callsign.clear();
@@ -270,6 +316,59 @@ bool readPiece(const std::vector<std::uint8_t>& payload, Piece& piece) {
     const auto first = payload.begin() + kBlockHeader;
     piece.bytes.assign(first, first + bytes);
     return true;
+}
+
+std::vector<std::uint8_t> spareBytes(const std::vector<std::uint8_t>& transfer, int bytes, int number) {
+    std::vector<std::uint8_t> out(std::size_t(bytes), 0);
+    for (std::size_t at = 0, i = 0; at < transfer.size(); at += out.size(), ++i) {
+        field().add(out.data(), &transfer[at], std::min(out.size(), transfer.size() - at), spareFactor(number, int(i)));
+    }
+    return out;
+}
+
+void fillFromSpares(std::vector<std::uint8_t>& transfer, const std::vector<int>& lost,
+                    const std::vector<const Spare*>& spares) {
+    const std::size_t n = lost.size();
+    const std::size_t bytes = spares.front()->bytes.size();
+    // Each spare block without what is known is a sum of the lost symbols alone.
+    std::vector<std::vector<std::uint8_t>> sums;
+    std::vector<std::vector<std::uint8_t>> factors;
+    for (std::size_t row = 0; row < n; ++row) {
+        const Spare& spare = *spares[row];
+        sums.push_back(spare.bytes);
+        for (std::size_t at = 0, i = 0; at < transfer.size(); at += bytes, ++i) {
+            if (!std::binary_search(lost.begin(), lost.end(), int(i))) {
+                field().add(sums[row].data(), &transfer[at], std::min(bytes, transfer.size() - at),
+                            spareFactor(spare.number, int(i)));
+            }
+        }
+        factors.emplace_back();
+        for (const int symbol : lost) {
+            factors[row].push_back(spareFactor(spare.number, symbol));
+        }
+    }
+    // Gauss-Jordan. Every square part of such a matrix can be solved, so none of the
+    // numbers to divide by is 0, in whatever order.
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::uint8_t scale = field().inverse(factors[i][i]);
+        for (std::uint8_t& v : factors[i]) {
+            v = field().times(v, scale);
+        }
+        for (std::uint8_t& v : sums[i]) {
+            v = field().times(v, scale);
+        }
+        for (std::size_t row = 0; row < n; ++row) {
+            if (row != i) {
+                const std::uint8_t factor = factors[row][i];
+                field().add(factors[row].data(), factors[i].data(), n, factor);
+                field().add(sums[row].data(), sums[i].data(), bytes, factor);
+            }
+        }
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::size_t at = std::size_t(lost[i]) * bytes;
+        std::copy_n(sums[i].begin(), std::min(bytes, transfer.size() - at), transfer.begin() + std::ptrdiff_t(at));
+    }
 }
 
 } // namespace styxmtr::dsp::datalink

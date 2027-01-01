@@ -3,8 +3,9 @@
 // simulated radio path.
 //
 //   styxmtr-datalink-file <recording> [--out <folder>]
-//   styxmtr-datalink-file --send <file> <new.wav> <callsign> <stage 0-5>
-//   styxmtr-datalink-file --measure <stage 0-5> <bytes> <S/N dB> <tries> [linewidth Hz]
+//   styxmtr-datalink-file --send <file> <new.wav> <callsign> <stage 0-5> [reserve in percent]
+//   styxmtr-datalink-file --measure <stage 0-5> <bytes> <S/N dB> <tries> [linewidth Hz] [offset Hz]
+//   styxmtr-datalink-file --noise <minutes>     counts what the receiver takes for a signal
 //
 // With --out it writes the files into the folder; an existing file is never overwritten,
 // the new one gets a number. Exit code 0 if at least one file is complete, otherwise 1.
@@ -64,7 +65,7 @@ int send(const QStringList& args) {
         return 2;
     }
     try {
-        const dl::Transmission t = dl::transmission(dl::Stage(stage), file);
+        const dl::Transmission t = dl::transmission(dl::Stage(stage), file, {}, args.size() > 6 ? args[6].toInt() : 0);
         std::vector<std::int16_t> pcm;
         pcm.reserve(t.audio.size());
         for (const float v : t.audio) {
@@ -92,6 +93,7 @@ int measure(const QStringList& args) {
     const double snr = args[4].toDouble();
     const int tries = args[5].toInt();
     const double linewidth = args.size() > 6 ? args[6].toDouble() : 0.0;
+    const double offset = args.size() > 7 ? args[7].toDouble() : 0.0;
     if (stage < 0 || bytes < 1 || bytes > 1'000'000 || tries < 1) {
         std::fprintf(stderr, "wrong numbers\n");
         return 2;
@@ -114,7 +116,7 @@ int measure(const QStringList& args) {
             const dl::Transmission t = dl::transmission(dl::Stage(stage), file);
             datalinkchannel::Path path;
             path.snrDb = snr;
-            path.offsetHz = between(-30.0, 30.0);
+            path.offsetHz = offset + between(-30.0, 30.0);
             path.driftHzS = between(-0.5, 0.5);
             path.clockPpm = between(-20.0, 20.0);
             path.linewidthHz = linewidth;
@@ -148,24 +150,56 @@ int measure(const QStringList& args) {
     return good > 0 ? 0 : 1;
 }
 
+int noise(int minutes) {
+    std::atomic<int> next{0};
+    std::atomic<unsigned long long> wrong{0};
+    const auto work = [&] {
+        for (int i = next++; i < minutes; i = next++) {
+            datalinkchannel::Noise source(std::uint32_t(i) + 1);
+            dsp::FVec audio(std::size_t(60 * dl::kTxRateHz));
+            for (float& v : audio) {
+                v = float(0.1 * source());
+            }
+            audio.resize(audio.size() + std::size_t(10 * dl::kTxRateHz), 0.0F); // the longest block
+            dl::Receiver receiver(dl::kTxRateHz);
+            receiver.feed(audio.data(), audio.size());
+            wrong += receiver.status().blocksBad + receiver.status().blocksOk;
+        }
+    };
+    std::vector<std::thread> threads;
+    for (unsigned i = 0; i < std::max(1U, std::thread::hardware_concurrency() / 2); ++i) {
+        threads.emplace_back(work);
+    }
+    for (std::thread& t : threads) {
+        t.join();
+    }
+    std::printf("%d minutes of noise, %llu signals that were none\n", minutes, wrong.load());
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
     const QStringList args = app.arguments();
-    if (args.size() == 6 && args[1] == QLatin1String("--send")) {
+    if ((args.size() == 6 || args.size() == 7) && args[1] == QLatin1String("--send")) {
         return send(args);
     }
-    if ((args.size() == 6 || args.size() == 7) && args[1] == QLatin1String("--measure")) {
+    if (args.size() >= 6 && args.size() <= 8 && args[1] == QLatin1String("--measure")) {
         return measure(args);
+    }
+    if (args.size() == 3 && args[1] == QLatin1String("--noise")) {
+        return noise(args[2].toInt());
     }
     const bool toFolder = args.size() == 4 && args[2] == QLatin1String("--out");
     if (args.size() != 2 && !toFolder) {
-        std::fprintf(stderr,
-                     "usage: styxmtr-datalink-file <recording> [--out <folder>]\n"
-                     "       styxmtr-datalink-file --send <file> <new.wav> <callsign> <stage 0-5>\n"
-                     "       styxmtr-datalink-file --measure <stage 0-5> <bytes> <S/N dB> <tries> [linewidth Hz]\n"
-                     "stages:");
+        std::fprintf(
+            stderr,
+            "usage: styxmtr-datalink-file <recording> [--out <folder>]\n"
+            "       styxmtr-datalink-file --send <file> <new.wav> <callsign> <stage 0-5> [reserve in percent]\n"
+            "       styxmtr-datalink-file --measure <stage 0-5> <bytes> <S/N dB> <tries> [linewidth Hz] [offset Hz]\n"
+            "       styxmtr-datalink-file --noise <minutes>\n"
+            "stages:");
         for (int i = 0; i < dl::kStages; ++i) {
             std::fprintf(stderr, " %d %s%s", i, dl::stageName(dl::Stage(i)), i + 1 < dl::kStages ? "," : "\n");
         }

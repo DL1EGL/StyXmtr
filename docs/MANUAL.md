@@ -1222,7 +1222,7 @@ StyXmtr only shows the lines that fit what you are doing:
 | RADE V1 | 720 to 2230 Hz | ±50 Hz |
 | RADE V2 | 1040 to 1950 Hz | ±30 Hz, with *AFC* ±85 Hz |
 | HamDRM | 350 to 2830 Hz | ±140 Hz |
-| ALT-Modem | 290 to 2810 Hz | ±70 Hz |
+| ALT-Modem | 290 to 2810 Hz | ±320 Hz |
 
 The fine view only shows as much as the filter lets through. With FIL 0, which
 StyXmtr sets when you switch to USB-D or LSB-D, everything fits in. With a
@@ -1951,7 +1951,7 @@ neither has been tested with a second station yet.
 The method is open. Chapter 17 describes exactly how the signal is built, so that
 other programs can send and read it too.
 
-![The ALT-Modem section. It is laid out like HamDRM, with only three choices on the left.](images/en/alt_modem.png)
+![The ALT-Modem section. It is laid out like HamDRM, with only four choices on the left.](images/en/alt_modem.png)
 
 The section is laid out like HamDRM (section 7.8) and works the same way:
 **Receive**, the list to send, **Folder**, **Large**, **Repeat**, monitoring your own
@@ -1959,7 +1959,16 @@ transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ac
 USB or USB-D, NR and auto notch off, and never louder than the beacon.
 Only this is different:
 
-* **Mode** replaces Mode, QAM, Width and RS. The receiver recognises the stage by itself.
+* **Mode** replaces Mode, QAM and Width. The receiver recognises the stage by itself.
+* **Reserve** appends extra blocks to the transmission. A block is a piece of the
+  picture, 2 to 9 seconds long depending on the stage. Each spare block replaces any one
+  block that got lost on the way, for example in a short burst of interference. So a
+  picture often arrives complete without anybody having to ask for more. As delivered it
+  is 10 %, which is one block for a picture of 12, and two with 20 %. *off* switches the
+  reserve off. Messages, parts sent again and, at 10 %, pictures of fewer than five
+  blocks go out without a reserve.
+* The other station may be up to 320 Hz off your frequency, with HamDRM only 140 Hz.
+  Your receive filter has to let the signal through, of course. FIL 0 in USB-D does.
 * Reception counts in kB instead of segments. The bar divides the file into
   equal pieces.
 * While you transmit, a red bar at the right of the list to send shows how much is left.
@@ -1991,9 +2000,9 @@ Only this is different:
 | 16APSK 2/3 | from 10.3 dB | 0:20 min |
 | 16APSK 3/4 | from 12 dB | 0:20 min |
 
-The durations are averages. Depending on the scene it takes half as long, or almost
+The durations are without a reserve; the 10 % set as delivered usually adds one block to such a picture. They are averages. Depending on the scene it takes half as long, or almost
 twice as long. The S/N values include 2 dB in reserve. Below −0.8 dB not even BPSK 1/2 is safe, and only
-more power helps. As delivered, QPSK 1/2, 640 pixels and *Normal* are set. If you monitor your
+more power helps. As delivered, QPSK 1/2, 10 % reserve, 640 pixels and *Normal* are set. If you monitor your
 own transmission over QO-100, StyXmtr then suggests the right stage, and **Apply**
 sets it.
 
@@ -3649,7 +3658,7 @@ The payload of a block:
 
 | Bytes | Content |
 |---|---|
-| 1 | format, always 0x10. Discard other values |
+| 1 | format: 0x10 for a piece, 0x11 for a spare block (see below). Discard other values |
 | 4 | id of the transfer |
 | 3 | length of the whole transfer in bytes |
 | 3 | position of this piece |
@@ -3687,6 +3696,26 @@ Which blocks you choose is up to you. StyXmtr sends long blocks at the chosen st
 The rest goes out in short blocks, one mode further up in the table (after QPSK 3/4
 that is QPSK 1/2, BPSK 1/2 stays as it is), if together they have fewer symbols than
 one long block.
+
+**Spare blocks** are optional. Each one replaces any block that got lost. Think of a
+checksum from which a missing piece can be worked out: with two spare blocks it is two
+pieces, no matter which. A transmitter may leave them out, and a simple receiver may
+skip them. They are built as above, with these differences: the format is 0x11. Instead
+of the position stands the number r of the spare block, from 0. The length is S, and
+instead of the piece follow S bytes worked out from the whole transfer (Cauchy code):
+
+```
+K = ceil(total / S),   piece i = bytes i*S .. i*S + S-1 of the transfer, then zeros
+spare block r = 0, 1, ...:
+    byte j = sum over i = 0 .. K-1 of  (piece i)[j] * inverse((255 - r) XOR i)
+GF(256), polynomial 0x11D:  a + b = a XOR b,   2 * a = a << 1, XOR 0x11D if above 255
+K + number of spare blocks <= 256
+```
+
+S is up to you as long as it fits into the block. StyXmtr takes the largest piece of the
+stage from the table and appends the spare blocks as long blocks of the same stage. With
+10 or 20 % it sends that share of K, rounded. From K = 256 on, and when it sends parts
+again, it sends none.
 
 ### 17.4 Scrambling and error protection
 
@@ -3909,7 +3938,9 @@ rebuild:
 2. Look for the preamble: compare with the 96 known symbols at every place. So that a
    frequency offset does no harm, StyXmtr adds up 8 symbols at a time and then tries
    offsets up to ±64 Hz in steps of 8 Hz. What counts is the share of the energy that
-   fits the preamble.
+   fits the preamble. So that a larger offset does no harm either, it looks in five
+   bands side by side, shifted by 0, ±128 and ±256 Hz. Each needs a filter of its own,
+   because with too large an offset the filter cuts into the signal.
 3. Read the mode number: try all twelve sequences. Together with the preamble they
    also give the offset to within 1 Hz. Now the length of the block is known.
 4. Once the block is complete, find the clock, the exact frequency and its drift from
@@ -3922,15 +3953,20 @@ rebuild:
 7. If that does not work out, the provisional bits help: with them the phase can be
    estimated better, then decode once more. StyXmtr does this up to four times.
 8. Undo the scrambling, check CRC-32 and format, and write the piece to its position.
+9. If there are at least as many spare blocks with the same S as pieces (of S bytes each)
+   with something missing, those can be worked out: take the known pieces out of every
+   spare block, then solve the linear equations in GF(256). There is always exactly one
+   solution.
 
 Once all bytes of a transfer are there, their CRC-32 must give the id. Otherwise
 discard them. Several transfers may take turns, StyXmtr keeps the last eight. Do not
 trust any number from the block before you have checked it: the length of the piece
-must fit into the block, position plus length into the transfer, and that must not be
+must fit into the block, position plus length into the transfer (for a spare block:
+K + r at most 255), and that must not be
 larger than 4 MiB plus the name. The file name can be dangerous too, for example with
 a path in it.
 
-For StyXmtr the two stations together may be at most about 65 Hz off frequency, and
+For StyXmtr the two stations together may be at most about 320 Hz off frequency, and
 the frequency may wander by up to 1.5 Hz per second. The next table gives the S/N
 needed in 3 kHz bandwidth. At these values 1500 of 1500 blocks arrived in the
 simulation, with white noise, up to ±30 Hz offset, ±0.5 Hz/s drift and ±20 ppm clock
@@ -3965,7 +4001,8 @@ over each other:
 * **Requesting:** After the end of the transmission, wait 4 s plus a random time of
   up to 3 s. If a transmission starts meanwhile, wait again after it. At most two
   requests go out per transfer. If the first brought nothing new, the second follows
-  60 s after its end at the earliest.
+  15 s after its end at the earliest, plus the same wait as before the first. The 15 s
+  count anew after every signal of another station.
 * **Resending:** Wait until no ALT-Modem signal has been heard for 9 s. That is
   longer than the wait before a request. This way all stations can ask, and one
   transmission with all the parts wanted serves them all. StyXmtr resends
@@ -4012,6 +4049,12 @@ file "hallo.txt" with the 5 bytes "Hallo", DL1EGL, one block with mode number 1:
   audio at 16000 Hz            28830 samples, sum of squares 3939.143
     samples 4000..4005         -0.527524 -0.435602 -0.187894 0.141498 0.439789 0.586853
 
+spare blocks for the same transfer, S = 6 (K = 3), callsign and mode as above:
+  inverse of 255, 254, 253     253 126 255
+  r = 0                        24D0B8D42EE6
+  r = 1                        23561660B5A7
+  payload for r = 1            1109B602CF00000F000001000610C7051CC000000000
+                               23561660B5A7, 170 x 00, EE6FC954
 request for id 9A0B1C2D, 21000 bytes, missing 1404..4211 and 20500..20999:
                                019A0B1C2D00520800057C000AF80050140001F4
 ```
@@ -4027,6 +4070,7 @@ have checked it against StyXmtr in both directions.
 
 ```
 python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --rate 48000
+python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --reserve 10
 python alt_modem_reference.py decode recording.wav --out folder
 python alt_modem_reference.py request recording.wav DL2XYZ request.wav
 python alt_modem_reference.py encode photo.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
@@ -4037,7 +4081,8 @@ python alt_modem_reference.py selftest
 
 `encode` writes a transmission as a WAV file: file, callsign, stage from 0 (BPSK 1/2)
 to 5 (16APSK 3/4). Fed into an SSB transmitter in USB, it is an ALT-Modem transmission
-on the dial frequency. Without `--rate` it has 48000 samples per second.
+on the dial frequency. Without `--rate` it has 48000 samples per second. `--reserve`
+appends spare blocks, in percent of the long blocks.
 
 `decode` reads the audio of an SSB receiver in USB from a mono WAV file. It names
 every block with stage, callsign and position, and with `--out` stores the complete
@@ -4051,7 +4096,8 @@ is the answer: it sends only these bytes of the transfer again. The positions ar
 the output of `decode`. File and file name must be the same as the first time,
 otherwise the id changes. The program does not answer by itself.
 
-`selftest` checks the values from 17.9 and reads a noisy transmission at every stage.
+`selftest` checks the values from 17.9 and reads a noisy transmission at every stage,
+plus one with two blocks missing.
 
 `pack` and `unpack` convert pictures to the format from 17.11 and back. `unpack` also
 takes a file that ends halfway and shows what can be seen up to there. Only these two

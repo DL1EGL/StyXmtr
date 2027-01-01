@@ -85,6 +85,7 @@ private Q_SLOTS:
     void piecesSurviveAndDamageShows();
     void everyStageArrives_data();
     void everyStageArrives();
+    void everyStageArrivesOffFrequency();
     void guideLinesKeepTheirPromise();
     void soundCardRates_data();
     void soundCardRates();
@@ -92,6 +93,9 @@ private Q_SLOTS:
     void transmitChainKeepsIt();
     void lengthIsKnownBeforehand();
     void missingPartsAtAnotherStage();
+    void spareBytesSolveEverything();
+    void spareBlocksFillGaps();
+    void spareBlocksHelpTheMissingParts();
     void sameFileOnceMore();
     void startGrowsUpToTheGap();
     void partsBehindAGapAreThere();
@@ -257,6 +261,14 @@ void TstDatalink::valuesOfTheManual() {
 
     QCOMPARE(hex(writeRequest({0x9A0B1C2DU, 21'000, {{1'404, 2'808}, {20'500, 500}}})),
              std::string("019A0B1C2D00520800057C000AF80050140001F4"));
+
+    // Spare blocks, with symbols of 6 bytes: two whole ones and one with half of it.
+    QCOMPARE(hex(spareBytes(transfer, 6, 0)), std::string("24D0B8D42EE6"));
+    QCOMPARE(hex(spareBytes(transfer, 6, 1)), std::string("23561660B5A7"));
+    const std::vector<std::uint8_t> spare = writePiece(
+        format, {t.id, t.bytes, 1, file.callsign, spareBytes(transfer, 6, 1), true});
+    QCOMPARE(hex(spare),
+             "1109B602CF00000F000001000610C7051CC00000000023561660B5A7" + std::string(340, '0') + "EE6FC954");
 }
 
 void TstDatalink::piecesSurviveAndDamageShows() {
@@ -279,6 +291,14 @@ void TstDatalink::piecesSurviveAndDamageShows() {
     // Numbers that make no sense, with a check sum that is right.
     for (const Piece& wrong : {Piece{1, 50, 0, "", content(100)}, Piece{1, 200, 150, "", content(100)},
                                Piece{1, 0xFFFFFF, 0, "", content(100)}, Piece{1, 100, 0, "", {}}}) {
+        QVERIFY(!readPiece(writePiece(format, wrong), got));
+    }
+    // A spare block: 156 symbols of 100 bytes leave room for the numbers 0 to 99.
+    QVERIFY(readPiece(writePiece(format, {1, 15'600, 99, "DL1EGL", content(100), true}), got));
+    QVERIFY(got.spare && got.from == 99 && got.bytes == content(100));
+    for (const Piece& wrong :
+         {Piece{1, 15'600, 100, "", content(100), true}, Piece{1, 25'600, 0, "", content(100), true},
+          Piece{1, 0, 0, "", content(100), true}, Piece{1, 100, 0, "", {}, true}}) {
         QVERIFY(!readPiece(writePiece(format, wrong), got));
     }
     QVERIFY(!readPiece({}, got));
@@ -321,6 +341,23 @@ void TstDatalink::everyStageArrives() {
              qPrintable(QString::number(h.status.offsetHz)));
     QVERIFY(h.status.fileDone);
     QVERIFY(!h.status.receiving);
+}
+
+// Far beside the frequency, also between two of the bands the receiver looks in.
+void TstDatalink::everyStageArrivesOffFrequency() {
+    for (const double offset : {-310.0, -192.0, -64.0, 130.0, 192.0, 315.0}) {
+        for (int stage = 0; stage < kStages; ++stage) {
+            const TxFile file = picture(900);
+            Path path;
+            path.snrDb = std::array{-2.0, 1.0, 4.3, 7.0, 9.2, 11.0}[std::size_t(stage)];
+            path.offsetHz = offset;
+            const Heard h = hear(pass(transmission(Stage(stage), file).audio, kTxRateHz, path));
+            const QByteArray where = QStringLiteral("stage %1, %2 Hz").arg(stage).arg(offset).toUtf8();
+            QVERIFY2(h.files.size() == 1 && h.files[0].data == file.data, where.constData());
+            QVERIFY2(std::abs(h.status.offsetHz - offset) < 1.0, where.constData());
+            QCOMPARE(int(h.status.blocksBad), 0);
+        }
+    }
 }
 
 // The guide lines of the fine tuning view (catch_range.h) promise no more than the receiver
@@ -552,6 +589,107 @@ void TstDatalink::requestsAreRead() {
     cut = bytes;
     cut[0] = 2;
     QVERIFY(!readRequest(cut));
+}
+
+void TstDatalink::spareBytesSolveEverything() {
+    std::mt19937 random(9);
+    // The last one fills all there is room for.
+    for (const auto& [symbols, spares] : {std::pair(1, 1), std::pair(3, 2), std::pair(13, 13), std::pair(208, 48)}) {
+        const int bytes = 31;
+        const std::vector<std::uint8_t> whole = content(symbols * bytes - 7, std::uint32_t(symbols));
+        std::vector<Spare> all;
+        for (int i = 0; i < spares; ++i) {
+            all.push_back({i, spareBytes(whole, bytes, i)});
+        }
+        for (int run = 0; run < 20; ++run) {
+            std::shuffle(all.begin(), all.end(), random);
+            std::set<int> gone;
+            while (int(gone.size()) < std::min(symbols, 1 + run % spares)) {
+                gone.insert(run == 0 ? symbols - 1 : int(random() % unsigned(symbols)));
+            }
+            std::vector<std::uint8_t> transfer = whole;
+            for (const int symbol : gone) {
+                for (int i = symbol * bytes; i < std::min(int(whole.size()), (symbol + 1) * bytes); ++i) {
+                    transfer[std::size_t(i)] = 0x55;
+                }
+            }
+            std::vector<const Spare*> used;
+            for (const Spare& s : all) {
+                used.push_back(&s);
+            }
+            fillFromSpares(transfer, {gone.begin(), gone.end()}, used);
+            QVERIFY(transfer == whole);
+        }
+    }
+}
+
+// Blocks of 2.2 s: the two spare ones stand in for any two, whichever got lost.
+void TstDatalink::spareBlocksFillGaps() {
+    const TxFile file = picture(12'000); // nine blocks, and the rest in one short one
+    const Stage stage = Stage::Apsk16_2_3;
+    const Transmission plain = transmission(stage, file);
+    const Transmission t = transmission(stage, file, {}, 20);
+    QCOMPARE(spareBlocks(stage, std::size_t(t.bytes), 20), 2);
+    QCOMPARE(t.blocks, plain.blocks + 2);
+    QCOMPARE(t.id, plain.id);
+    QVERIFY(std::abs(t.seconds - txSeconds(stage, file.name, file.data.size(), {}, 20)) < 0.001);
+    const int block = BlockFormat{stage, false}.symbols() * kTxRateHz / kSymbolRate;
+    const int tail = BlockFormat{Stage::Psk8_2_3, true}.symbols() * kTxRateHz / kSymbolRate;
+    const auto without = [&](std::initializer_list<int> lost) {
+        FVec audio = t.audio;
+        for (const int i : lost) { // the one before the spare blocks is short
+            const int at = i < t.blocks - 2 ? i * block : (i - 1) * block + tail;
+            const auto from = audio.begin() + std::ptrdiff_t(kTxLeadS * kTxRateHz) + at;
+            std::fill(from + block / 10, from + block, 0.0F);
+        }
+        return audio;
+    };
+    for (const std::initializer_list<int> lost :
+         {std::initializer_list<int>{}, {0}, {4}, {8}, {0, 1}, {3, 7}, {5, 10}}) {
+        Receiver receiver(kTxRateHz);
+        std::vector<File> files;
+        receiver.onFile([&](const File& f) { files.push_back(f); });
+        hear(receiver, without(lost));
+        QCOMPARE(files.size(), std::size_t(1));
+        QVERIFY(files[0].data == file.data);
+        QCOMPARE(files[0].name, file.name);
+        QCOMPARE(files[0].callsign, file.callsign);
+        QVERIFY(receiver.status().fileDone && receiver.status().missing.empty());
+    }
+    // One more than they make up for: exactly these three are missing.
+    const Heard h = hear(without({1, 2, 6}));
+    QVERIFY(h.files.empty());
+    const int bytes = BlockFormat{stage, false}.pieceBytes();
+    QCOMPARE(h.status.missing, (std::vector<Range>{{bytes, 2 * bytes}, {6 * bytes, bytes}}));
+
+    // Small ones and very large ones go out without, and so do parts.
+    QCOMPARE(spareBlocks(stage, 500, 20), 0);
+    QCOMPARE(spareBlocks(stage, std::size_t(4 * bytes), 10), 0);
+    QCOMPARE(spareBlocks(stage, std::size_t(5 * bytes), 10), 1);
+    QCOMPARE(spareBlocks(stage, std::size_t(250 * bytes), 10), 6);
+    QCOMPARE(spareBlocks(stage, std::size_t(256 * bytes), 20), 0);
+    QCOMPARE(transmission(stage, file, {{0, 9'000}}, 20).blocks, transmission(stage, file, {{0, 9'000}}).blocks);
+}
+
+// What was sent again counts as well: then the spare blocks of the first time are enough.
+void TstDatalink::spareBlocksHelpTheMissingParts() {
+    const TxFile file = picture(12'000);
+    const Stage stage = Stage::Apsk16_2_3;
+    const int bytes = BlockFormat{stage, false}.pieceBytes();
+    const Transmission t = transmission(stage, file, {}, 20);
+    Receiver receiver(kTxRateHz);
+    std::vector<File> files;
+    receiver.onFile([&](const File& f) { files.push_back(f); });
+    const auto lead = std::size_t(kTxLeadS * kTxRateHz);
+    const std::size_t block = std::size_t(BlockFormat{stage, false}.symbols()) * kTxRateHz / kSymbolRate;
+    // Only what comes after the fourth block, then silence.
+    hear(receiver, FVec(t.audio.begin() + std::ptrdiff_t(lead + 4 * block), t.audio.end()));
+    QVERIFY(files.empty());
+    QCOMPARE(receiver.status().bytes, t.bytes);
+    QCOMPARE(receiver.status().missing, (std::vector<Range>{{0, 4 * bytes}}));
+    hear(receiver, transmission(Stage::Qpsk1_2, file, {{bytes, 2 * bytes}}).audio);
+    QCOMPARE(files.size(), std::size_t(1));
+    QVERIFY(files[0].data == file.data);
 }
 
 void TstDatalink::sameFileOnceMore() {

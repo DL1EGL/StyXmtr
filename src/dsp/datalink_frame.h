@@ -28,6 +28,13 @@
 //     4  CRC-32 over everything before it
 //
 // The transfer: one byte with the length of the name, the name in ASCII, the file.
+//
+// A spare block (format 0x11) stands in for any one block that got lost. Instead of the
+// position it has its number r = 0, 1 ..., and S bytes made from the whole transfer:
+// cut into K symbols of S bytes, the last one filled up with zeros, it is the sum of all
+// symbols i, each times 1 / ((255 - r) xor i) in GF(256), polynomial 0x11D. Any K of the
+// symbols and spare blocks give the rest (Cauchy). K and the number of spare blocks are
+// at most 256 together.
 #pragma once
 
 #include <array>
@@ -50,6 +57,8 @@ inline constexpr int kHead = kPreamble + kModeSymbols;
 inline constexpr int kDataRun = 90;
 inline constexpr int kPilotRun = 10;
 inline constexpr std::uint8_t kFormat = 0x10;
+inline constexpr std::uint8_t kSpareFormat = 0x11;
+inline constexpr int kSpareSum = 256; // symbols and spare blocks of a transfer, at most
 inline constexpr int kBlockHeader = 22;
 inline constexpr int kBlockCrc = 4;
 inline constexpr std::size_t kCallMax = 12;
@@ -92,12 +101,28 @@ inline constexpr int kPulseHalf = 12; // symbols to either side
 struct Piece {
     std::uint32_t id = 0;
     int total = 0;
-    int from = 0;
+    int from = 0; // of a spare block: its number
     std::string callsign;
     std::vector<std::uint8_t> bytes;
+    bool spare = false;
 };
 std::vector<std::uint8_t> writePiece(const BlockFormat& format, const Piece& piece);
 // False if the check sum or a number is wrong.
 bool readPiece(const std::vector<std::uint8_t>& payload, Piece& piece);
+
+// How many symbols of `bytes` a transfer has.
+constexpr int symbolCount(int total, int bytes) {
+    return (total + bytes - 1) / bytes;
+}
+// The bytes of spare block `number`.
+std::vector<std::uint8_t> spareBytes(const std::vector<std::uint8_t>& transfer, int bytes, int number);
+struct Spare {
+    int number = 0;
+    std::vector<std::uint8_t> bytes;
+};
+// Puts the symbols `lost` (ascending) into the transfer, from as many spare blocks of the
+// same length; all other symbols must be there.
+void fillFromSpares(std::vector<std::uint8_t>& transfer, const std::vector<int>& lost,
+                    const std::vector<const Spare*>& spares);
 
 } // namespace styxmtr::dsp::datalink

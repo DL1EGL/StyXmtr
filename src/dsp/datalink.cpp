@@ -1,6 +1,7 @@
 // The receiver of the own data mode. The way of the signal:
 //
-//   audio -> 0 Hz, matched filter, 4 samples per symbol (Front)
+//   audio -> 0 Hz, 4 samples per symbol (Front)
+//   -> matched filter for several frequencies side by side (Bands)
 //   -> preamble found (search) -> frequency and mode (examine)
 //   -> wait for the end of the block -> clock, frequency, drift, phase, bits (decode)
 //   -> piece of a file (store)
@@ -28,11 +29,16 @@ constexpr int kBaseRate = kSymbolRate * kSps;
 // Preamble: how much of the energy in its window has its shape. Noise reaches 0.15 once
 // or twice a minute and then fails at the mode; at -3.5 dB the signal has 0.39.
 constexpr double kPreambleShare = 0.15;
-constexpr double kHeadShare = 0.14;
+constexpr double kHeadShare = 0.17;
 constexpr int kSegment = 8; // symbols added up before the frequency matters
 constexpr int kSegments = kPreamble / kSegment;
 constexpr int kOffsetSteps = 8; // to either side
 constexpr double kOffsetStepHz = 8.0;
+// The filter and the sums of a segment stand only a small offset, so the same search runs
+// in bands side by side: together +-320 Hz.
+constexpr int kBandsAside = 2; // to either side
+constexpr int kBands = 2 * kBandsAside + 1;
+constexpr int kBandStepHz = 128; // 2 * kOffsetSteps * kOffsetStepHz
 // Two preambles cannot be closer than this (samples).
 constexpr std::ptrdiff_t kPeakSpan = std::ptrdiff_t(kPreamble) * kSps / 2;
 
@@ -56,7 +62,23 @@ cf turn(double angle) {
     return {float(std::cos(angle)), float(std::sin(angle))};
 }
 
-// Audio to 0 Hz and through the matched filter, which does the change of rate as well.
+float dot(const float* a, const float* b, std::size_t n) {
+    std::array<float, 4> sums{}; // four at once, which the compiler turns into one instruction
+    std::size_t i = 0;
+    for (; i + 4 <= n; i += 4) {
+        for (std::size_t k = 0; k < 4; ++k) {
+            sums[k] += a[i + k] * b[i + k];
+        }
+    }
+    float rest = 0.0F;
+    for (; i < n; ++i) {
+        rest += a[i] * b[i];
+    }
+    return sums[0] + sums[1] + sums[2] + sums[3] + rest;
+}
+
+// Audio to 0 Hz and to kBaseRate. Its filter only keeps away what would fold into the
+// signal; the matched filter follows in Bands.
 class Front {
 public:
     explicit Front(double rateHz) : rate_(std::lround(rateHz)) {
@@ -69,12 +91,27 @@ public:
         if (up_ > 640) {
             throw std::invalid_argument("datalink: unsupported audio rate");
         }
-        const double perSymbol = double(rate_) / kSymbolRate;
-        taps_ = std::size_t(std::ceil(2.0 * kPulseHalf * perSymbol));
+        const long round = rate_ / std::gcd(rate_, long(kCentreHz)); // from here on it repeats
+        for (long i = 0; i < round; ++i) {
+            mixer_.push_back(turn(-2.0 * kPi * double(i * long(kCentreHz) % rate_) / double(rate_)));
+        }
+        // Flat up to 1.6 kHz, closed from 6.8 kHz on: a windowed sinc of 2 ms does both.
+        constexpr double kHalfS = 0.001;
+        constexpr double kCutHz = 4'200.0;
+        taps_ = std::size_t(std::ceil(2.0 * kHalfS * double(rate_)));
         for (long phase = 0; phase < up_; ++phase) {
+            FVec row;
+            float sum = 0.0F;
             for (std::size_t k = 0; k < taps_; ++k) {
-                const double t = (double(k) - double(phase) / double(up_)) / perSymbol - kPulseHalf;
-                kernel_.push_back(float(pulse(t) / perSymbol));
+                const double t = (double(k) - double(phase) / double(up_)) / double(rate_) - kHalfS;
+                const double x = 2.0 * kPi * kCutHz * t;
+                const double w = kPi * std::clamp(t / kHalfS, -1.0, 1.0);
+                const double window = 0.42 + 0.5 * std::cos(w) + 0.08 * std::cos(2.0 * w);
+                row.push_back(float((std::abs(x) < 1e-9 ? 1.0 : std::sin(x) / x) * window));
+                sum += row.back();
+            }
+            for (const float v : row) {
+                kernel_.push_back(v / sum);
             }
         }
         reset();
@@ -88,24 +125,17 @@ public:
         sample_ = 0;
     }
 
-    void operator()(const float* x, std::size_t n, CVec& out) {
+    // Appends to `re` and `im`.
+    void operator()(const float* x, std::size_t n, FVec& re, FVec& im) {
         for (std::size_t i = 0; i < n; ++i) {
-            const double angle = -2.0 * kPi * double(sample_ * long(kCentreHz) % rate_) / double(rate_);
-            sample_ = (sample_ + 1) % rate_;
-            real_.push_back(x[i] * float(std::cos(angle)));
-            imag_.push_back(x[i] * float(std::sin(angle)));
+            real_.push_back(x[i] * mixer_[sample_].real());
+            imag_.push_back(x[i] * mixer_[sample_].imag());
+            sample_ = sample_ + 1 < mixer_.size() ? sample_ + 1 : 0;
         }
         while (at_ + taps_ <= real_.size()) {
             const float* row = &kernel_[std::size_t(phase_) * taps_];
-            const float* re = &real_[at_];
-            const float* im = &imag_[at_];
-            float sumRe = 0.0F;
-            float sumIm = 0.0F;
-            for (std::size_t k = 0; k < taps_; ++k) {
-                sumRe += row[k] * re[k];
-                sumIm += row[k] * im[k];
-            }
-            out.emplace_back(sumRe, sumIm);
+            re.push_back(dot(row, &real_[at_], taps_));
+            im.push_back(dot(row, &imag_[at_], taps_));
             phase_ += down_;
             at_ += std::size_t(phase_ / up_);
             phase_ %= up_;
@@ -121,12 +151,76 @@ private:
     long up_ = 1;
     long down_ = 1;
     long phase_ = 0;
-    long sample_ = 0;
+    std::size_t sample_ = 0;
+    CVec mixer_;
     std::size_t taps_ = 0;
     std::size_t at_ = 0;
     FVec kernel_;
     FVec real_;
     FVec imag_;
+};
+
+// What came through the matched filter, once for every band, each turned to 0 Hz.
+using Samples = std::array<CVec, kBands>;
+
+double bandHz(int band) {
+    return double((band - kBandsAside) * kBandStepHz);
+}
+
+class Bands {
+public:
+    Bands() {
+        for (int aside = 0; aside <= kBandsAside; ++aside) {
+            for (int k = 0; k < kTaps; ++k) {
+                const double t = double(k) / kSps - kPulseHalf;
+                const double angle = 2.0 * kPi * aside * kBandStepHz * t / kSymbolRate;
+                cosine_.push_back(float(pulse(t) / kSps * std::cos(angle)));
+                sine_.push_back(float(pulse(t) / kSps * std::sin(angle)));
+            }
+        }
+        reset();
+    }
+
+    void reset() {
+        real_.assign(kTaps - 1, 0.0F);
+        imag_.assign(kTaps - 1, 0.0F);
+        sample_ = 0;
+    }
+
+    FVec& real() { return real_; }
+    FVec& imag() { return imag_; }
+
+    void operator()(Samples& out) {
+        std::size_t at = 0;
+        for (; at + kTaps <= real_.size(); ++at) {
+            const float* re = &real_[at];
+            const float* im = &imag_[at];
+            out[kBandsAside].emplace_back(dot(cosine_.data(), re, kTaps), dot(cosine_.data(), im, kTaps));
+            // The two bands at the same distance share their sums.
+            for (int aside = 1; aside <= kBandsAside; ++aside) {
+                const float* c = &cosine_[std::size_t(aside * kTaps)];
+                const float* s = &sine_[std::size_t(aside * kTaps)];
+                const float cr = dot(c, re, kTaps);
+                const float ci = dot(c, im, kTaps);
+                const float sr = dot(s, re, kTaps);
+                const float si = dot(s, im, kTaps);
+                const cf back = turn(-2.0 * kPi * double(sample_ * aside * kBandStepHz % kBaseRate) / kBaseRate);
+                out[std::size_t(kBandsAside + aside)].push_back(times({cr + si, ci - sr}, back));
+                out[std::size_t(kBandsAside - aside)].push_back(times({cr - si, ci + sr}, std::conj(back)));
+            }
+            sample_ = (sample_ + 1) % kBaseRate;
+        }
+        real_.erase(real_.begin(), real_.begin() + std::ptrdiff_t(at));
+        imag_.erase(imag_.begin(), imag_.begin() + std::ptrdiff_t(at));
+    }
+
+private:
+    static constexpr int kTaps = 2 * kPulseHalf * kSps + 1;
+    FVec cosine_;
+    FVec sine_;
+    FVec real_;
+    FVec imag_;
+    int sample_ = 0;
 };
 
 // Values between the samples, windowed sinc.
@@ -176,15 +270,16 @@ const Between& between() {
 // A block whose head has been read.
 struct Block {
     BlockFormat format;
+    int band = kBandsAside;
     double start = 0.0; // sample of the first symbol
-    double offsetHz = 0.0;
+    double offsetHz = 0.0; // within the band
     double end() const { return start + double(format.symbols()) * kSps; }
 };
 
 struct Decoded {
     std::vector<std::uint8_t> payload;
     double snrDb = 0.0;
-    double offsetHz = 0.0;
+    double offsetHz = 0.0; // from the centre
 };
 
 // The known symbols of a block; 0 where the data is.
@@ -445,7 +540,8 @@ std::optional<Decoded> decode(const CVec& x, const Block& block) {
             Decoded out;
             out.payload = payloadOf(block.format, found);
             out.snrDb = 10.0 * std::log10(signal / std::max(power / n - signal, signal * 1e-5) * kSymbolRate / 3'000.0);
-            out.offsetHz = block.offsetHz + tuning.offsetHz + 0.5 * tuning.driftHzS * n / kSymbolRate;
+            out.offsetHz = bandHz(block.band) + block.offsetHz + tuning.offsetHz +
+                           0.5 * tuning.driftHzS * n / kSymbolRate;
             return out;
         }
         for (std::size_t i = 0; i < llr.size(); ++i) {
@@ -469,7 +565,42 @@ struct Transfer {
     std::vector<Range> have; // ascending, never touching
     int total = 0;
     bool done = false;
+    std::vector<Spare> spares; // of one length
 
+    bool has(int from, int to) const {
+        return std::any_of(have.begin(), have.end(),
+                           [&](const Range& h) { return h.from <= from && to <= h.from + h.bytes; });
+    }
+    void keep(const Piece& piece) {
+        if (!spares.empty() && spares.front().bytes.size() != piece.bytes.size()) {
+            spares.clear(); // sent again at another stage
+        }
+        if (std::none_of(spares.begin(), spares.end(), [&](const Spare& s) { return s.number == piece.from; })) {
+            spares.push_back({piece.from, piece.bytes});
+        }
+    }
+    // As soon as there are as many spare blocks as symbols with a gap.
+    void fill() {
+        if (spares.empty()) {
+            return;
+        }
+        const int size = int(spares.front().bytes.size());
+        std::vector<int> lost;
+        for (int i = 0; i < symbolCount(total, size) && lost.size() <= spares.size(); ++i) {
+            if (!has(i * size, std::min((i + 1) * size, total))) {
+                lost.push_back(i);
+            }
+        }
+        if (lost.empty() || lost.size() > spares.size()) {
+            return;
+        }
+        std::vector<const Spare*> used;
+        for (const Spare& s : spares) {
+            used.push_back(&s);
+        }
+        fillFromSpares(bytes, lost, used);
+        add({0, total});
+    }
     void add(Range r) {
         std::vector<Range> merged;
         for (const Range& h : have) {
@@ -520,8 +651,8 @@ struct Receiver::Impl {
     }
 
     // The preamble at one sample: its share of the energy and the frequency.
-    std::pair<double, double> match(std::ptrdiff_t start) const {
-        const cf* x = &samples[std::size_t(start)];
+    std::pair<double, double> match(const CVec& band, std::ptrdiff_t start) const {
+        const cf* x = &band[std::size_t(start)];
         std::array<cf, kSegments> sums{};
         float power = 0.0F;
         float most = 0.0F;
@@ -530,7 +661,7 @@ struct Receiver::Impl {
                 sums[s] += times(x[i * kSps], std::conj(preamble()[i]));
                 power += energy(x[i * kSps]);
             }
-            most += std::abs(sums[s]);
+            most += std::sqrt(energy(sums[s]));
         }
         const float full = power * kPreamble;
         if (!(full > 1e-20F) || most * most < float(kPreambleShare) * full) {
@@ -552,7 +683,7 @@ struct Receiver::Impl {
     }
 
     // Reads the mode and the exact frequency from the 160 symbols of the head.
-    std::optional<Block> examine(std::ptrdiff_t start, double offsetHz) const {
+    std::optional<Block> examine(int band, std::ptrdiff_t start, double offsetHz) const {
         Block best;
         double share = 0.0;
         std::array<std::array<cf, kModeSymbols>, kModeNumbers> modes{};
@@ -563,7 +694,7 @@ struct Receiver::Impl {
             std::array<cf, kHead> y{};
             float power = 0.0F;
             for (std::size_t i = 0; i < y.size(); ++i) {
-                y[i] = between()(samples, double(start) + shift + double(i) * kSps);
+                y[i] = between()(samples[std::size_t(band)], double(start) + shift + double(i) * kSps);
                 power += energy(y[i]);
             }
             for (double f = offsetHz - 8.0; f < offsetHz + 8.1; f += 1.0) {
@@ -583,7 +714,7 @@ struct Receiver::Impl {
                     const double s = double(energy(all) / (power * kHead));
                     if (s > share) {
                         share = s;
-                        best = {blockFormat(m), double(start) + shift, f};
+                        best = {blockFormat(m), band, double(start) + shift, f};
                     }
                 }
             }
@@ -594,10 +725,10 @@ struct Receiver::Impl {
     void search() {
         constexpr std::ptrdiff_t kWindow = std::ptrdiff_t(kPreamble - 1) * kSps + 1;
         constexpr std::ptrdiff_t kHeadWindow = std::ptrdiff_t(kHead) * kSps + Between::kTaps;
-        const auto end = std::ptrdiff_t(samples.size());
+        const auto end = std::ptrdiff_t(samples[0].size());
         for (;; ++searched) {
             if (peakShare > 0.0 && searched - peak > kPeakSpan && peak + kHeadWindow <= end) {
-                if (const std::optional<Block> block = examine(peak, peakOffset)) {
+                if (const std::optional<Block> block = examine(peakBand, peak, peakOffset)) {
                     blocks.push_back(*block);
                     status.stage = block->format.stage;
                 }
@@ -606,11 +737,14 @@ struct Receiver::Impl {
             if (searched + kWindow > end || (peakShare > 0.0 && searched - peak > kPeakSpan)) {
                 return;
             }
-            const auto [share, offset] = match(searched);
-            if (share > kPreambleShare && share > peakShare) {
-                peak = searched;
-                peakShare = share;
-                peakOffset = offset;
+            for (int band = 0; band < kBands; ++band) {
+                const auto [share, offset] = match(samples[std::size_t(band)], searched);
+                if (share > kPreambleShare && share > peakShare) {
+                    peak = searched;
+                    peakBand = band;
+                    peakShare = share;
+                    peakOffset = offset;
+                }
             }
         }
     }
@@ -618,12 +752,12 @@ struct Receiver::Impl {
     void work() {
         for (std::size_t i = 0; i < blocks.size();) {
             const Block block = blocks[i];
-            if (block.end() + 3 * Between::kTaps > double(samples.size())) {
+            if (block.end() + 3 * Between::kTaps > double(samples[0].size())) {
                 ++i;
                 continue;
             }
             blocks.erase(blocks.begin() + std::ptrdiff_t(i));
-            const std::optional<Decoded> decoded = decode(samples, block);
+            const std::optional<Decoded> decoded = decode(samples[std::size_t(block.band)], block);
             Piece piece;
             if (!decoded || !readPiece(decoded->payload, piece)) {
                 ++status.blocksBad;
@@ -645,7 +779,7 @@ struct Receiver::Impl {
     void store(const Piece& piece) {
         auto it = std::find_if(transfers.begin(), transfers.end(), [&](const Transfer& t) { return t.id == piece.id; });
         // The start of a file that is complete already: it is being sent once more.
-        if (it != transfers.end() && (it->total != piece.total || (it->done && piece.from == 0))) {
+        if (it != transfers.end() && (it->total != piece.total || (it->done && !piece.spare && piece.from == 0))) {
             transfers.erase(it);
             it = transfers.end();
         }
@@ -661,8 +795,13 @@ struct Receiver::Impl {
         transfer.callsign = piece.callsign;
         std::optional<File> file;
         if (!transfer.done) {
-            std::copy(piece.bytes.begin(), piece.bytes.end(), transfer.bytes.begin() + piece.from);
-            transfer.add({piece.from, int(piece.bytes.size())});
+            if (piece.spare) {
+                transfer.keep(piece);
+            } else {
+                std::copy(piece.bytes.begin(), piece.bytes.end(), transfer.bytes.begin() + piece.from);
+                transfer.add({piece.from, int(piece.bytes.size())});
+            }
+            transfer.fill();
             const std::optional<std::string> name = transfer.name();
             if (transfer.missing().empty()) {
                 if (!name || zipread::crc32(transfer.bytes) != transfer.id) {
@@ -674,6 +813,7 @@ struct Receiver::Impl {
                             transfer.callsign,
                             {transfer.bytes.begin() + 1 + transfer.bytes[0], transfer.bytes.end()}};
                 transfer.bytes.resize(1 + std::size_t(transfer.bytes[0])); // the name is enough
+                transfer.spares.clear();
             }
         }
         transfers.push_back(std::move(transfer)); // the newest at the end
@@ -686,7 +826,8 @@ struct Receiver::Impl {
     }
 
     void feed(const float* x, std::size_t n) {
-        front(x, n, samples);
+        front(x, n, bands.real(), bands.imag());
+        bands(samples);
         search();
         work();
         // Drop what no block and no search needs any more.
@@ -696,7 +837,9 @@ struct Receiver::Impl {
         }
         keep -= std::ptrdiff_t(4) * Between::kTaps;
         if (keep > kBaseRate / 4) {
-            samples.erase(samples.begin(), samples.begin() + keep);
+            for (CVec& band : samples) {
+                band.erase(band.begin(), band.begin() + keep);
+            }
             searched -= keep;
             peak -= keep;
             for (Block& block : blocks) {
@@ -706,10 +849,12 @@ struct Receiver::Impl {
     }
 
     Front front;
+    Bands bands;
     CVec offsets; // turning of every segment for every frequency of the search
-    CVec samples;
+    Samples samples;
     std::ptrdiff_t searched = 0; // the next sample to look for a preamble at
     std::ptrdiff_t peak = 0;
+    int peakBand = 0;
     double peakShare = 0.0; // 0 = none pending
     double peakOffset = 0.0;
     std::vector<Block> blocks;
@@ -730,7 +875,8 @@ void Receiver::feed(const float* samples, std::size_t count) {
 
 void Receiver::reset() {
     impl_->front.reset();
-    impl_->samples.clear();
+    impl_->bands.reset();
+    impl_->samples = {};
     impl_->searched = 0;
     impl_->peak = 0;
     impl_->peakShare = 0.0;

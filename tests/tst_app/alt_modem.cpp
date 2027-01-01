@@ -90,6 +90,10 @@ void TstApp::altModemFillsGapsOnRequest() {
     QCOMPARE(a.modem.txFormat().value(QStringLiteral("stage")).toInt(), 1);
     a.modem.setTxFormat(QStringLiteral("stage"), 3);
     QCOMPARE(app::AltModem().txFormat().value(QStringLiteral("stage")).toInt(), 3); // remembered
+    QCOMPARE(a.modem.txFormat().value(QStringLiteral("reserve")).toInt(), 10);
+    a.modem.setTxFormat(QStringLiteral("reserve"), 15); // does not exist
+    QCOMPARE(a.modem.txFormat().value(QStringLiteral("reserve")).toInt(), 10);
+    a.modem.setTxFormat(QStringLiteral("reserve"), 0); // the hole has to stay
     a.modem.addSendFiles({photo(a.dir, "Straße.png")});
     QTRY_VERIFY(!a.modem.sendInfo().value(QStringLiteral("preparing")).toBool());
     QCOMPARE(a.modem.sendInfo().value(QStringLiteral("problem")).toString(), QString());
@@ -231,7 +235,10 @@ void TstApp::messagesGoOutWithEnterOnAFreeFrequency() {
 void TstApp::fileModemsAnswerThemselves_data() {
     QTest::addColumn<bool>("alt");
     QTest::addColumn<QVariantMap>("format");
-    QTest::newRow("ALT-Modem") << true << QVariantMap{{QStringLiteral("stage"), 3}};
+    QTest::newRow("ALT-Modem") << true << QVariantMap{{QStringLiteral("stage"), 3}, {QStringLiteral("reserve"), 0}};
+    QTest::newRow("ALT-Modem 10 %") << true << QVariantMap{{QStringLiteral("stage"), 3}};
+    QTest::newRow("ALT-Modem 20 %") << true
+                                    << QVariantMap{{QStringLiteral("stage"), 5}, {QStringLiteral("reserve"), 20}};
     QTest::newRow("HamDRM RS1") << false << QVariantMap{{QStringLiteral("rs"), 1}, {QStringLiteral("qam"), 4}};
     QTest::newRow("HamDRM RS4") << false << QVariantMap{{QStringLiteral("rs"), 4}, {QStringLiteral("qam"), 16}};
 }
@@ -541,6 +548,7 @@ void TstApp::altModemPanel() {
     const auto text = [&](const char* name) { return item(name)->property("text").toString(); };
     for (const char* name :
          {"altPanel",    "altStage",       "altSize",        "altQuality",     "altAdd",     "altRemove",
+          "altReserve",
           "altSendList", "altSend",        "altRepeat",      "altAutoResend",  "altMonitor", "altFolder",
           "altSelfTest",
           "altLarge",    "altPicture",     "altSegments",    "altReceive",     "altRequest", "altAutoRequest",
@@ -554,7 +562,7 @@ void TstApp::altModemPanel() {
     const auto* box = item("altStage")->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
     QCOMPARE(box->property("displayText").toString(), QStringLiteral("QPSK 1/2"));
     QCOMPARE(box->property("count").toInt(), 6);
-    for (const char* name : {"altStage", "altSize", "altQuality"}) {
+    for (const char* name : {"altStage", "altReserve", "altSize", "altQuality"}) {
         QVERIFY2(left(name) + item(name)->width() <= left("altSendList") - 12.0, name);
     }
     QMetaObject::invokeMethod(item("altStage"), "chosen", Q_ARG(QVariant, 4));

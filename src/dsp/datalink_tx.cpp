@@ -69,6 +69,11 @@ std::vector<Range> wanted(const std::vector<Range>& only, std::size_t total) {
     return only;
 }
 
+// Nobody waits for spare blocks when a few bytes go out again.
+int spareCount(Stage stage, std::size_t total, const std::vector<Range>& only, int sparePercent) {
+    return only.empty() ? spareBlocks(stage, total, sparePercent) : 0;
+}
+
 // Symbols to complex samples around 0 Hz at the transmit rate, then up to the centre.
 CVec modulate(const CVec& symbols) {
     constexpr int kUp = 160; // 16000 / 2100 = 160 / 21
@@ -116,15 +121,26 @@ double netRate(Stage stage) {
     return 8.0 * full.pieceBytes() * kSymbolRate / full.symbols();
 }
 
-double txSeconds(Stage stage, const std::string& name, std::size_t bytes, const std::vector<Range>& only) {
-    int symbols = 2 * kPulseHalf;
-    for (const Part& part : plan(stage, wanted(only, 1 + sentName(name).size() + bytes))) {
+int spareBlocks(Stage stage, std::size_t transferBytes, int percent) {
+    const std::size_t piece = std::size_t(BlockFormat{stage, false}.pieceBytes());
+    const std::size_t symbols = (transferBytes + piece - 1) / piece;
+    if (symbols >= std::size_t(kSpareSum)) {
+        return 0;
+    }
+    return std::min((int(symbols) * percent + 50) / 100, kSpareSum - int(symbols));
+}
+
+double txSeconds(Stage stage, const std::string& name, std::size_t bytes, const std::vector<Range>& only,
+                 int sparePercent) {
+    const std::size_t total = 1 + sentName(name).size() + bytes;
+    int symbols = 2 * kPulseHalf + spareCount(stage, total, only, sparePercent) * BlockFormat{stage, false}.symbols();
+    for (const Part& part : plan(stage, wanted(only, total))) {
         symbols += part.format.symbols();
     }
     return kTxLeadS + kTxTailS + double(symbols) / kSymbolRate;
 }
 
-Transmission transmission(Stage stage, const TxFile& file, const std::vector<Range>& only) {
+Transmission transmission(Stage stage, const TxFile& file, const std::vector<Range>& only, int sparePercent) {
     if (file.data.empty() || file.data.size() > kMaxFileBytes) {
         throw std::invalid_argument("datalink: file empty or too large");
     }
@@ -137,12 +153,18 @@ Transmission transmission(Stage stage, const TxFile& file, const std::vector<Ran
     t.bytes = int(transfer.size());
     t.id = zipread::crc32(transfer);
     CVec symbols;
-    for (const Part& part : plan(stage, wanted(only, transfer.size()))) {
-        const auto first = transfer.begin() + part.range.from;
-        const Piece piece{t.id, t.bytes, part.range.from, file.callsign, {first, first + part.range.bytes}};
-        const CVec block = blockSymbols(part.format, writePiece(part.format, piece));
+    const auto add = [&](const BlockFormat& format, const Piece& piece) {
+        const CVec block = blockSymbols(format, writePiece(format, piece));
         symbols.insert(symbols.end(), block.begin(), block.end());
         ++t.blocks;
+    };
+    for (const Part& part : plan(stage, wanted(only, transfer.size()))) {
+        const auto first = transfer.begin() + part.range.from;
+        add(part.format, {t.id, t.bytes, part.range.from, file.callsign, {first, first + part.range.bytes}});
+    }
+    const BlockFormat full{stage, false};
+    for (int i = 0; i < spareCount(stage, transfer.size(), only, sparePercent); ++i) {
+        add(full, {t.id, t.bytes, i, file.callsign, spareBytes(transfer, full.pieceBytes(), i), true});
     }
     const CVec signal = modulate(symbols);
     double peak = 0.0;

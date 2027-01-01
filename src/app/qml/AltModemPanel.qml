@@ -31,6 +31,16 @@ FileModemPanel {
                 hint: qsTr("Oben am sichersten, unten am schnellsten. Nötiges S/N: BPSK 1/2 −3 dB, QPSK 1/2 0 dB, QPSK 3/4 3 dB, 8PSK 2/3 6 dB, 16APSK 2/3 8 dB, 16APSK 3/4 10 dB. Beim Empfang erkennt StyXmtr den Mode selbst.")
             }
             FileModemChoice {
+                objectName: "altReserve"
+                modem: root.modem
+                key: "reserve"
+                label: "Reserve"
+                labelWidth: 44
+                boxWidth: 100
+                options: [[0, "off"], [10, "10 %"], [20, "20 %"]]
+                hint: qsTr("Hängt zusätzliche Blöcke an. Jeder ersetzt einen beliebigen Block, der unterwegs verloren ging. So kommt ein Bild oft ohne Nachfordern vollständig an. Dafür dauert die Sendung um diesen Anteil länger. Nachrichten und sehr kleine Dateien gehen ohne Reserve hinaus.")
+            }
+            FileModemChoice {
                 objectName: "altSize"
                 modem: root.modem
                 labelWidth: 44
