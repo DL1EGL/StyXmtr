@@ -2819,6 +2819,38 @@ Cada um introduz o seu próprio indicativo e ninguém o verifica. Além disso, u
 entrada só significa que o recetor está sintonizado ali. Se há alguém sentado ao
 equipamento, o Reporter não sabe.
 
+#### O letreiro de estado para a sua própria página web
+
+Tem uma página web sua? Então pode pôr nela um pequeno letreiro que mostra se
+está à escuta e onde. Com um ponto verde, diz por exemplo «Listening on 10 489
+666 USB» (à escuta nessa frequência); com um cinzento, «Not listening right
+now» (agora não está à escuta). O letreiro só existe em inglês. Para que mostre
+alguma coisa, **Comunicar a frequência de receção** tem de estar ligado.
+
+Nas linhas seguintes, ponha o seu indicativo em vez de DL1EGL, sem acrescentos
+como /P. Este letreiro atualiza-se sozinho a cada 30 segundos:
+
+```html
+<iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
+  width="340" height="64" style="border:0"></iframe>
+```
+
+Se a sua página não aceitar um iframe, use a imagem. Só muda quando o visitante
+volta a carregar a página:
+
+```html
+<a href="https://logrunner.dl1egl.de/StyXmtr-Reporter/"><img
+  src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg"
+  width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
+```
+
+Se desligar a comunicação, o letreiro passa a «Not listening right now» da
+próxima vez que for carregado. Se as comunicações simplesmente deixarem de
+chegar, por exemplo por falta de internet, demora no máximo 11 minutos. Na
+lista, o seu indicativo pode então continuar até 60 minutos. O letreiro só
+mostra o que já é público. Por isso, qualquer outra pessoa também o pode pôr
+com o seu indicativo.
+
 ## 10. Definições
 
 *Settings*, à esquerda na barra de estado junto a *Connect*, abre uma janela

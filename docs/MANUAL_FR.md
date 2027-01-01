@@ -2970,6 +2970,39 @@ Chacun saisit lui-même son indicatif, et personne ne le vérifie. De plus, une
 entrée signifie seulement que le récepteur est réglé là. Le Reporter ne sait
 pas si quelqu'un est assis devant l'appareil.
 
+#### Le panneau d'état pour votre propre site web
+
+Vous avez votre propre site web ? Vous pouvez y placer un petit panneau qui
+montre si vous écoutez, et où. Avec un point vert, il affiche par exemple
+« Listening on 10 489 666 USB » (à l'écoute sur cette fréquence), avec un point
+gris « Not listening right now » (pas à l'écoute). Le panneau n'existe qu'en
+anglais. Pour qu'il affiche quelque chose, **Signaler la fréquence de
+réception** doit être activé.
+
+Dans les lignes suivantes, mettez votre indicatif à la place de DL1EGL, sans
+ajout comme /P. Ce panneau s'actualise de lui-même toutes les 30 secondes :
+
+```html
+<iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
+  width="340" height="64" style="border:0"></iframe>
+```
+
+Si votre site n'accepte pas d'iframe, utilisez l'image. Elle ne change que
+lorsque le visiteur recharge la page :
+
+```html
+<a href="https://logrunner.dl1egl.de/StyXmtr-Reporter/"><img
+  src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg"
+  width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
+```
+
+Si vous désactivez le signalement, le panneau passe à « Not listening right
+now » à son prochain chargement. Si les signalements cessent simplement
+d'arriver, par exemple faute d'internet, il lui faut 11 minutes au plus. Votre
+indicatif peut alors rester encore jusqu'à 60 minutes dans la liste. Le panneau
+ne montre que ce qui est déjà public. C'est pourquoi n'importe qui d'autre peut
+aussi l'intégrer avec votre indicatif.
+
 ## 10. Paramètres
 
 *Settings*, à gauche de la barre d'état à côté de *Connect*, ouvre une fenêtre à part.

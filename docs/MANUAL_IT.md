@@ -2867,6 +2867,38 @@ Ognuno inserisce da sé il proprio nominativo e nessuno lo controlla. Inoltre un
 voce significa soltanto che il ricevitore è sintonizzato lì. Se qualcuno sia
 davvero davanti all'apparato, il Reporter non lo sa.
 
+#### Il cartello di stato per il proprio sito web
+
+Ha un sito web Suo? Allora può inserirvi un piccolo cartello che mostra se e
+dove è in ascolto. Con un punto verde vi si legge per esempio «Listening on 10
+489 666 USB» (in ascolto su quella frequenza), con uno grigio «Not listening
+right now» (ora non in ascolto). Il cartello esiste solo in inglese. Perché
+mostri qualcosa, **Segnala la frequenza di ricezione** deve essere attivo.
+
+Nelle righe seguenti metta il Suo nominativo al posto di DL1EGL, senza aggiunte
+come /P. Questo cartello si aggiorna da solo ogni 30 secondi:
+
+```html
+<iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
+  width="340" height="64" style="border:0"></iframe>
+```
+
+Se il Suo sito non accetta un iframe, usi l'immagine. Cambia solo quando il
+visitatore ricarica la pagina:
+
+```html
+<a href="https://logrunner.dl1egl.de/StyXmtr-Reporter/"><img
+  src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg"
+  width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
+```
+
+Se disattiva le segnalazioni, il cartello passa a «Not listening right now» al
+caricamento successivo. Se le segnalazioni semplicemente non arrivano più, per
+esempio perché manca internet, ci vogliono al massimo 11 minuti. Nella lista il
+Suo nominativo può allora restare ancora fino a 60 minuti. Il cartello mostra
+solo ciò che è già pubblico. Per questo chiunque altro può inserirlo con il Suo
+nominativo.
+
 ## 10. Impostazioni
 
 *Settings*, a sinistra nella barra di stato accanto a *Connect*, apre una finestra propria.

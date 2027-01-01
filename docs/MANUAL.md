@@ -2814,6 +2814,37 @@ Everyone enters their own callsign, and nobody checks it. And an entry only
 means that the receiver is tuned there. Whether anyone is sitting at the radio,
 the reporter does not know.
 
+#### The status sign for your own website
+
+Do you have a website of your own? Then you can put a small sign on it that
+shows whether and where you are listening. With a green dot it says, for
+example, "Listening on 10 489 666 USB", with a grey one "Not listening right
+now". The sign is in English only. For it to show anything, **Report receive
+frequency** has to be switched on.
+
+In the lines below, put your own callsign in place of DL1EGL, without additions
+such as /P. This sign refreshes itself every 30 seconds:
+
+```html
+<iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
+  width="340" height="64" style="border:0"></iframe>
+```
+
+If your website does not accept an iframe, use the picture. It only changes
+when the visitor reloads the page:
+
+```html
+<a href="https://logrunner.dl1egl.de/StyXmtr-Reporter/"><img
+  src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg"
+  width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
+```
+
+When you switch reporting off, the sign changes to "Not listening right now"
+the next time it loads. If the reports simply stop, for example because there
+is no internet connection, it takes 11 minutes at most. Your callsign can then
+still stay in the list for up to 60 minutes. The sign only shows what is public
+anyway. That is why anyone else can embed it with your callsign, too.
+
 ## 10. Settings
 
 *Settings* at the left of the status bar, right next to *Connect*, opens a window of its own. The

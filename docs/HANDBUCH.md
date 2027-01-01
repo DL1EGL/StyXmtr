@@ -2901,6 +2901,37 @@ Die Rufzeichen trägt jeder selbst ein, geprüft werden sie nicht. Und ein
 Eintrag heißt nur, dass der Empfänger dort steht. Ob gerade jemand am Gerät
 sitzt, weiß der Reporter nicht.
 
+#### Das Statusschild für die eigene Webseite
+
+Sie haben eine eigene Webseite? Dann können Sie dort ein kleines Schild
+einbauen, das zeigt, ob und wo Sie gerade hören. Mit grünem Punkt steht darauf
+zum Beispiel „Listening on 10 489 666 USB“, mit grauem „Not listening right
+now“. Das Schild gibt es nur auf Englisch. Damit es etwas anzeigt, muss
+**Empfangsfrequenz melden** eingeschaltet sein.
+
+Setzen Sie in den folgenden Zeilen Ihr Rufzeichen statt DL1EGL ein, ohne
+Zusätze wie /P. Dieses Schild aktualisiert sich alle 30 Sekunden von selbst:
+
+```html
+<iframe src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL"
+  width="340" height="64" style="border:0"></iframe>
+```
+
+Nimmt Ihre Webseite kein iframe an, benutzen Sie die Grafik. Sie ändert sich
+erst, wenn der Besucher die Seite neu lädt:
+
+```html
+<a href="https://logrunner.dl1egl.de/StyXmtr-Reporter/"><img
+  src="https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg"
+  width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
+```
+
+Schalten Sie das Melden aus, wechselt das Schild beim nächsten Laden auf „Not
+listening right now“. Bleiben die Meldungen einfach aus, etwa weil das Internet
+fehlt, dauert es höchstens 11 Minuten. In der Liste kann Ihr Rufzeichen dann
+noch bis zu 60 Minuten stehen. Das Schild zeigt nur, was ohnehin öffentlich
+ist. Deshalb kann es auch jeder andere mit Ihrem Rufzeichen einbauen.
+
 ## 10. Einstellungen
 
 *Settings* links in der Statuszeile, gleich neben *Connect*, öffnet ein eigenes Fenster.
