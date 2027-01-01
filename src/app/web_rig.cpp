@@ -1,7 +1,5 @@
 #include "app/web_rig.h"
 
-#include <QTimer>
-
 #include <algorithm>
 #include <cmath>
 #include <deque>
