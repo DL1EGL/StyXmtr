@@ -27,8 +27,9 @@
 // ticks below, which are off after every start. With "repeat" the round then begins again
 // until stopSending(); without it an entry loses its tick once it has gone out.
 //
-// Requests: if segments of a picture are missing, requestMissing() asks the sender for
-// them. If another station asks for segments of a picture sent
+// Requests: if segments are missing, requestMissing() asks the sender for them, one
+// picture after the other if several of a series have gaps: the first at once, the others
+// each after the answer to the one before or when none came. If another station asks for segments of a picture sent
 // from here, that is shown, and resend() sends them, for all who asked together. Both
 // only on the operator's click, or without it with "autoRequest" and "autoResend".
 // Between two pictures
@@ -58,7 +59,6 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
-#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -85,7 +85,8 @@ class FileModem : public QObject {
     // yet), done, segments (one character per segment, "1" = received), droppedS,
     // rejected (name of the last file that was neither a picture nor allowed), file (what
     // arrives is a file by its name), error (saving failed),
-    // missing (segments that can be asked for, 0 = none), own (this is the own
+    // missing (segments of this file that can be asked for, 0 = none), open (number of
+    // files with gaps that requestMissing() asks for, this one among them), own (this is the own
     // transmission coming back, see monitor), autoS (seconds until the missing segments
     // are asked for without a click, 0 = nothing pending), autoResendS (the same until
     // requested segments are sent again)
@@ -157,6 +158,8 @@ public:
     static constexpr int kMaxAutoRequests = 2;       // for one picture, then the operator decides
     static constexpr int kMaxAutoResends = 3;        // for one picture, likewise
     static constexpr double kFreeSnrDb = 3.0; // as strong as the noise; an empty channel shows 0
+    // Older gaps are not asked for any more: the sender is hardly still waiting.
+    static constexpr double kAskWithinS = 3'600.0;
     static constexpr double kAutoToleranceHz = 100.0; // still the frequency of the picture
     static constexpr std::size_t kMaxSent = 8; // pictures that can still be asked for
 
@@ -215,7 +218,7 @@ public:
         int step = 0; // for the modem itself, see wayToRepeat()
         double spare = 0.0; // share of the transmission that may be lost without a gap
     };
-    // What is missing of the file received last.
+    // What is missing of a file.
     struct Gap {
         std::int64_t id = 0;
         int unitBytes = 0;
@@ -247,7 +250,8 @@ public:
         std::vector<std::uint8_t> segments; // for the strip, 1 = received
         std::vector<std::uint8_t> start;    // the file up to the last byte received
         Parts holes;                        // bytes of `start` that are missing
-        Gap gap;
+        Gap gap;                            // of this file
+        std::vector<Gap> older;             // of others, the latest heard first
         bool request = false; // the signal is a request; the file is the one before it
     };
     // A receiver. Belongs to the thread that makes it.
@@ -365,9 +369,9 @@ public Q_SLOTS:
     // Sends the ticked pictures one after the other, and again if `repeat` is on.
     void send();
     void stopSending();
-    // Asks for the missing segments of the picture received last.
+    // Asks for the missing segments of all files with gaps, one after the other.
     void requestMissing();
-    // Drops a pending request; for this picture none follows without a click.
+    // Drops what is still to be asked for; for these files nothing follows without a click.
     void cancelAutoRequest();
     // Sends the segments of requests()[0].
     void resend();
@@ -442,7 +446,9 @@ private:
     // What the receiver's thread hands to the event loop.
     struct Report {
         Heard heard;
-        Gap gap; // of the receiver of the others, also while the own transmission is heard
+        // Of the receiver of the others, also while the own transmission is heard.
+        Gap gap;
+        std::vector<Gap> older;
         QImage start; // the picture so far, null if there is nothing new
         bool newFile = false;
         bool own = false; // from the receiver of the own transmission
@@ -469,8 +475,22 @@ private:
         int autoResends = 0;      // segments sent again without a click so far
     };
 
+    // A file with gaps and how far asking for it has come.
+    struct Open {
+        Gap gap;
+        double frequencyHz = 0.0; // where it was heard
+        std::int64_t heardMs = 0; // steady clock, when something of it came last
+        std::int64_t askedMs = 0; // likewise, 0 = never
+        int autoCount = 0;        // asked without a click
+        bool due = false;         // the operator has asked for all, this one is still to come
+    };
+
     void work();
     void take(const Report& report);
+    void updateOpen(const Report& report);
+    bool canAsk(const Open& open, const Station& station) const;
+    Open* nextToAsk(bool onlyPending);
+    bool request(Open& open); // false: not now
     void leaveOwn(bool receiving);
     void updateAutoRequest(const Report& report);
     void updateAutoResend(const Report& report);
@@ -581,12 +601,11 @@ private:
     AutoTiming autoTiming_;
     std::int64_t autoAtMs_ = 0;        // steady clock, when to ask; 0 = nothing pending
     std::int64_t autoNotBeforeMs_ = 0; // the answer to the last request may still come
-    std::array<std::int64_t, 3> autoPicture_{};  // which picture autoCount_ is about
+    std::vector<Open> open_;           // gap_ first if it has any, then the latest heard first
+    std::int64_t askedId_ = -1;        // the file of the last request
+    int askedMissing_ = 0;             // and what was missing of it then
     std::int64_t busyMs_ = 0;  // steady clock, when something was heard last; 0 = not listened yet
     double listenedHz_ = 0.0;
-    int autoCount_ = 0;
-    int autoMissing_ = 0;      // missing when last asked
-    double autoHz_ = 0.0;              // where the picture was heard
     bool autoResend_ = false;
     std::int64_t autoResendAtMs_ = 0;  // steady clock, when to send again; 0 = nothing pending
     std::int64_t resendId_ = 0;        // of the picture being repeated

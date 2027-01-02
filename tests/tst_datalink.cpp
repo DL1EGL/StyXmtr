@@ -103,6 +103,7 @@ private Q_SLOTS:
     void partsBehindAGapAreThere();
     void requestsAreRead();
     void twoFilesInTurn();
+    void gapsOfSeveralFiles();
     void lateEntryAndGap();
     void noiseAndSpeechGiveNothing();
     void resetKeepsTheParts();
@@ -744,6 +745,36 @@ void TstDatalink::twoFilesInTurn() {
     QCOMPARE(h.files.size(), std::size_t(2));
     QCOMPARE(h.files[0].id, b.id);
     QCOMPARE(h.files[1].id, a.id);
+}
+
+// Files with gaps stay until they are complete, also behind many complete ones.
+void TstDatalink::gapsOfSeveralFiles() {
+    Receiver receiver(kTxRateHz);
+    std::vector<std::uint32_t> done;
+    receiver.onFile([&](const File& f) { done.push_back(f.id); });
+    std::vector<Transmission> sent;
+    for (std::uint32_t i = 0; i < 2; ++i) {
+        sent.push_back(transmission(Stage::Psk8_2_3, picture(3'000, i + 1)));
+        FVec audio = sent.back().audio;
+        const auto middle = audio.begin() + std::ptrdiff_t(audio.size() / 2);
+        std::fill(middle, middle + 24'000, 0.0F);
+        hear(receiver, audio);
+    }
+    for (std::uint32_t i = 2; i < 10; ++i) {
+        hear(receiver, transmission(Stage::Psk8_2_3, picture(200, i + 1)).audio);
+    }
+    QCOMPARE(done.size(), std::size_t(8));
+    QVERIFY(receiver.status().fileDone);
+    std::vector<Unfinished> open = receiver.unfinished();
+    QCOMPARE(open.size(), std::size_t(2));
+    QCOMPARE(open[0].id, sent[1].id); // the latest first
+    QCOMPARE(open[1].id, sent[0].id);
+    QVERIFY(!open[1].missing.empty() && open[1].bytes == sent[0].bytes && !open[1].name.empty());
+    hear(receiver, transmission(Stage::Qpsk3_4, picture(3'000, 1), open[1].missing).audio);
+    QCOMPARE(done.back(), sent[0].id);
+    open = receiver.unfinished();
+    QCOMPARE(open.size(), std::size_t(1));
+    QCOMPARE(open[0].id, sent[1].id);
 }
 
 void TstDatalink::lateEntryAndGap() {

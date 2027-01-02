@@ -83,6 +83,15 @@ struct Partial {
     std::vector<Range> missing; // of the file, ascending
 };
 
+// A transfer with gaps.
+struct Unfinished {
+    std::uint32_t id = 0;
+    std::string name; // empty without its first block
+    int bytes = 0;
+    std::vector<Range> missing; // never empty, ascending
+    Stage stage = Stage::Bpsk1_2; // of its last block
+};
+
 struct Status {
     bool receiving = false; // a block is coming in
     // Of the current or the last block; 0 as long as there was none.
@@ -119,6 +128,8 @@ public:
     // The current file as far as it is there; empty without its first block and once it
     // is complete.
     Partial partial() const;
+    // All transfers with gaps among the last ones, the latest heard first.
+    std::vector<Unfinished> unfinished() const;
     // Called from feed() for every completed file.
     void onFile(std::function<void(const File&)> callback);
 

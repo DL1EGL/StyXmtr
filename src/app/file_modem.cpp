@@ -110,6 +110,7 @@ public:
         now.holes.clear();
         if (now.gap.missing.empty()) {
             now.gap = last_.gap;
+            std::erase_if(now.older, [&](const FileModem::Gap& g) { return g.id == now.gap.id; });
         }
         now.request = true;
         return now;
@@ -383,16 +384,18 @@ void FileModem::setTransmitting(bool on) {
             const std::lock_guard lock(mutex_);
             testing_ = selfTest_ && here;
             const bool picture = testing_ && job_ == Job::Picture;
-            testBegin_ = picture                            ? Begin::Anew
-                         : testing_ && job_ == Job::Message ? Begin::IfNone
-                                                            : Begin::No;
+            // The pictures of one series belong together, like those of another station.
+            const bool anew = picture && sending_.value(QStringLiteral("index")).toInt() <= 1;
+            testBegin_ = anew                                            ? Begin::Anew
+                         : picture || (testing_ && job_ == Job::Message) ? Begin::IfNone
+                                                                         : Begin::No;
             txHeardS_ = 0.0;
             // More than Reed-Solomon makes up for, and behind the header at the beginning.
             const double hole = picture ? std::max(kTestHoleS, (spare_ + 0.08) * lengthS_) : 0.0;
             holeFromS_ = 0.6 * lengthS_ - hole / 2.0;
             holeToS_ = holeFromS_ + hole;
-            if (picture) {
-                autoPicture_ = {}; // the same picture once more counts anew
+            if (anew) {
+                open_.clear(); // the same picture once more counts anew
             }
         }
     }
@@ -441,6 +444,9 @@ void FileModem::stop() {
     finishMeasuring();
     autoAtMs_ = 0;
     autoResendAtMs_ = 0;
+    for (Open& open : open_) {
+        open.due = false;
+    }
     state_[QStringLiteral("autoS")] = 0;
     state_[QStringLiteral("autoResendS")] = 0;
     if (running_.exchange(false)) {
@@ -577,7 +583,9 @@ void FileModem::work() {
             if (report.test && !toTester) {
                 report.heard = tester->heard();
             }
-            report.gap = !report.own ? report.heard.gap : tester ? tester->heard().gap : receiver->heard().gap;
+            Heard others = !report.own ? report.heard : tester ? tester->heard() : receiver->heard();
+            report.gap = std::move(others.gap);
+            report.older = std::move(others.older);
             Shown& shown = report.test ? shownTest : report.own ? shownOwn : shownOther;
             Heard sofar; // stays here, the picture made from it goes on
             sofar.start = std::exchange(report.heard.start, {});
@@ -688,36 +696,88 @@ void FileModem::take(const Report& report) {
     Q_EMIT stateChanged();
 }
 
-// Called with every report, four times a second. Asks for the missing segments once the
-// transmission is over, the frequency still the same and the station free.
+// What is known about asking goes over to the gaps of this report.
+void FileModem::updateOpen(const Report& report) {
+    std::vector<Gap> gaps = report.older;
+    if (!report.gap.missing.empty()) {
+        gaps.insert(gaps.begin(), report.gap);
+    }
+    std::vector<Open> before = std::exchange(open_, {});
+    const double here = sender_.station ? sender_.station().frequencyHz : 0.0;
+    for (Gap& gap : gaps) {
+        const auto known = std::find_if(before.begin(), before.end(), [&](const Open& o) {
+            return o.gap.id == gap.id && o.gap.unitBytes == gap.unitBytes && o.gap.units == gap.units;
+        });
+        Open open;
+        if (known != before.end()) {
+            open = std::move(*known);
+        } else {
+            autoNotBeforeMs_ = 0; // somebody sends something else, so no answer comes any more
+        }
+        if (countOf(open.gap.missing) != countOf(gap.missing)) {
+            open.frequencyHz = here;
+            open.heardMs = nowMs();
+        }
+        open.gap = std::move(gap);
+        open_.push_back(std::move(open));
+    }
+    const Station s = sender_.station ? sender_.station() : Station();
+    state_[QStringLiteral("open")] = int(std::count_if(open_.begin(), open_.end(), [&](const Open& o) {
+        return canAsk(o, s) || (!gap_.missing.empty() && o.gap.id == gap_.id);
+    }));
+}
+
+// Still on the frequency of the file, and its sender probably still there.
+bool FileModem::canAsk(const Open& open, const Station& station) const {
+    return std::abs(station.frequencyHz - open.frequencyHz) <= kAutoToleranceHz &&
+           nowMs() - open.heardMs <= std::int64_t(kAskWithinS * 1'000.0);
+}
+
+// In turn: first what was never asked for, then what was asked for longest ago. Only what
+// goes out without another click, or everything.
+FileModem::Open* FileModem::nextToAsk(bool onlyPending) {
+    const Station s = sender_.station ? sender_.station() : Station();
+    Open* next = nullptr;
+    for (Open& open : open_) {
+        const bool pending = open.due || (autoRequest_ && open.autoCount < kMaxAutoRequests);
+        if (canAsk(open, s) && (pending || !onlyPending) && (!next || open.askedMs < next->askedMs)) {
+            next = &open;
+        }
+    }
+    return next;
+}
+
+// Called with every report, four times a second. Asks for missing segments once the
+// transmission is over, the frequency still the same and the station free: of every file
+// with "autoRequest", after requestMissing() of those it left for later.
 void FileModem::updateAutoRequest(const Report& report) {
     const auto pending = [this](std::int64_t at) {
         autoAtMs_ = at;
         state_[QStringLiteral("autoS")] = at == 0 ? 0 : int(std::max<std::int64_t>(1, (at - nowMs() + 999) / 1'000));
     };
+    updateOpen(report);
     const Station s = sender_.station ? sender_.station() : Station();
     const bool receiving = report.heard.signal == Heard::Signal::Receiving;
-    if (receiving && !report.own) {
-        autoHz_ = s.frequencyHz;
-        if (autoNotBeforeMs_ > nowMs()) { // others ask as well: the answer comes after them
-            autoNotBeforeMs_ = nowMs() + std::int64_t(autoTiming_.answerS * 1'000.0);
-        }
+    if (receiving && !report.own && autoNotBeforeMs_ > nowMs()) {
+        // Others ask as well: the answer comes after them.
+        autoNotBeforeMs_ = nowMs() + std::int64_t(autoTiming_.answerS * 1'000.0);
     }
-    const std::array<std::int64_t, 3> picture{gap_.id, gap_.unitBytes, gap_.units};
-    if (!gap_.missing.empty() && picture != autoPicture_) {
-        autoPicture_ = picture;
-        autoCount_ = 0;
-        autoNotBeforeMs_ = 0;
+    const QString why = problem();
+    for (Open& open : open_) {
+        // Not at some later time, when nobody expects it any more.
+        open.due = open.due && running_ && canAsk(open, s) && (why.isEmpty() || why == QLatin1String("busy"));
     }
     const QString phase = sending_.value(QStringLiteral("phase")).toString();
-    if (!autoRequest_ || !running_ || report.own || receiving || transmitting_ || gap_.missing.empty() ||
-        autoCount_ >= kMaxAutoRequests || std::abs(s.frequencyHz - autoHz_) > kAutoToleranceHz ||
-        !problem().isEmpty() || (!phase.isEmpty() && phase != QLatin1String("waiting"))) {
+    if (!running_ || report.own || receiving || transmitting_ || !why.isEmpty() ||
+        (!phase.isEmpty() && phase != QLatin1String("waiting")) || nextToAsk(true) == nullptr) {
         pending(0);
         return;
     }
     const std::int64_t now = nowMs();
-    if (countOf(gap_.missing) == autoMissing_ && now < autoNotBeforeMs_) {
+    const bool unanswered = std::any_of(open_.begin(), open_.end(), [this](const Open& o) {
+        return o.gap.id == askedId_ && countOf(o.gap.missing) == askedMissing_;
+    });
+    if (unanswered && now < autoNotBeforeMs_) {
         pending(0); // nothing new came since the last request
         return;
     }
@@ -729,9 +789,10 @@ void FileModem::updateAutoRequest(const Report& report) {
     pending(autoAtMs_);
     if (now >= autoAtMs_) {
         pending(0);
-        ++autoCount_;
-        log::info(traits_.log, "Fehlende Segmente automatisch angefordert, " + std::to_string(autoCount_) + ". Mal");
-        requestMissing();
+        Open& open = *nextToAsk(true);
+        open.autoCount += open.due ? 0 : 1;
+        log::info(traits_.log, "Fehlende Segmente ohne Klick angefordert: " + open.gap.name);
+        request(open);
     }
 }
 
@@ -748,7 +809,10 @@ void FileModem::setAutoRequest(bool on) {
     }
     autoRequest_ = on;
     autoAtMs_ = 0;
-    autoCount_ = 0;
+    for (Open& open : open_) {
+        open.autoCount = 0;
+        open.due = false;
+    }
     state_[QStringLiteral("autoS")] = 0;
     Q_EMIT autoRequestChanged();
     Q_EMIT stateChanged();
@@ -756,7 +820,10 @@ void FileModem::setAutoRequest(bool on) {
 
 void FileModem::cancelAutoRequest() {
     autoAtMs_ = 0;
-    autoCount_ = kMaxAutoRequests;
+    for (Open& open : open_) {
+        open.autoCount = kMaxAutoRequests;
+        open.due = false;
+    }
     state_[QStringLiteral("autoS")] = 0;
     Q_EMIT stateChanged();
 }
@@ -1397,18 +1464,36 @@ bool FileModem::beginExtra() {
 }
 
 void FileModem::requestMissing() {
-    const Gap gap = gap_;
-    if (gap.missing.empty() || !beginExtra()) {
+    Open* first = nextToAsk(false);
+    if (first == nullptr && !gap_.missing.empty() && !open_.empty()) {
+        first = &open_.front(); // on another frequency by now: the operator decides
+    }
+    if (first == nullptr || !request(*first)) {
         return;
     }
+    const Station s = sender_.station ? sender_.station() : Station();
+    for (Open& open : open_) {
+        open.due = &open != first && canAsk(open, s);
+    }
+}
+
+bool FileModem::request(Open& open) {
+    const Gap gap = open.gap;
+    if (!beginExtra()) {
+        return false;
+    }
+    open.due = false;
+    open.askedMs = nowMs();
     autoAtMs_ = 0; // asked by hand: no second one right behind it
-    autoMissing_ = countOf(gap.missing);
+    askedId_ = gap.id;
+    askedMissing_ = countOf(gap.missing);
     autoNotBeforeMs_ = nowMs() + std::int64_t(autoTiming_.answerS * 1'000.0);
     AirFile file = gap.request();
     file.callsign = sender_.station().callsign.toStdString();
     file.number = requestNumber_;
     requestNumber_ = (requestNumber_ + 1) % 3;
     transmit(Job::Request, gap.way, file, QString::fromStdString(gap.name));
+    return true;
 }
 
 void FileModem::resend() {
@@ -1621,6 +1706,8 @@ void FileModem::next(bool complete) {
     if (!complete) {
         if (job_ == Job::Resend) {
             cancelAutoResend(); // broken off: the operator decides
+        } else if (job_ == Job::Request) {
+            cancelAutoRequest();
         }
         finishSending(QStringLiteral("aborted"));
         return;

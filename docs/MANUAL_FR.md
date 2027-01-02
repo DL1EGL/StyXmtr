@@ -2004,6 +2004,18 @@ la durée en dessous. Si plusieurs stations demandent, StyXmtr réunit les deman
 un seul renvoi les sert toutes. Sans la case
 **REQ Ack Auto**, StyXmtr ne renvoie jamais rien de lui-même.
 
+**Plusieurs images avec des trous.** Si une station envoie plusieurs images à la suite,
+attendez la fin de la série, puis cliquez une fois sur **REQ Missing**. StyXmtr demande
+l'une après l'autre toutes les images incomplètes, chacune une fois, en commençant par
+la dernière entendue. Cela marche aussi quand la dernière image est complète. Le nombre
+d'images encore incomplètes s'affiche à côté du bouton. Avant chaque nouvelle demande,
+StyXmtr attend le renvoi et affiche le compte à rebours ; **Stop** l'annule. Sans
+réponse, il passe à l'image suivante après environ 20 secondes. Si vous changez de
+fréquence ou de mode, ou si vous fermez la section, StyXmtr cesse de demander. Avec
+**REQ Auto**, tout cela se fait sans clic. StyXmtr garde en mémoire les huit derniers
+transferts tant que Receive reste actif, et ne demande que les images de la dernière
+heure sur la même fréquence.
+
 **REQ Auto.** Avec cette case, StyXmtr demande les segments
 manquants sans clic. Après la fin de l'émission, il attend 5 à 8 secondes et
 affiche le compte à rebours ; **Stop** l'annule. L'attente varie un peu à chaque
@@ -4376,7 +4388,8 @@ pas les unes sur les autres :
   Deux demandes au plus partent par transfert. Si la première n'a rien apporté de
   nouveau, la seconde suit au plus tôt 15 s après la fin de la première, plus la
   même attente qu'avant celle-ci. Les 15 s repartent de zéro après chaque signal d'une
-  autre station.
+  autre station. S'il manque des parties de plusieurs transferts, StyXmtr les demande à
+  tour de rôle, chacun avec sa propre demande et avec les mêmes attentes entre elles.
 * **Renvoyer :** attendre qu'aucun signal de l'ALT-Modem n'ait été entendu pendant
   9 s. C'est plus long que l'attente avant une demande. Ainsi, toutes les stations
   peuvent demander, et un seul renvoi avec toutes les parties voulues suffit à

@@ -1963,6 +1963,18 @@ und Dauer. Fragen mehrere Stationen, fasst StyXmtr die Wünsche zusammen, eine
 Nachsendung hilft dann allen. Ohne den Haken **REQ Ack Auto** sendet
 StyXmtr nie etwas von selbst nach.
 
+**Mehrere Bilder mit Lücken.** Schickt eine Station mehrere Bilder hintereinander,
+warten Sie das Ende der Serie ab und klicken Sie dann einmal auf **REQ Missing**.
+StyXmtr fragt alle lückenhaften Bilder nacheinander ab, jedes einmal, das zuletzt
+gehörte zuerst. Das geht auch, wenn das letzte Bild vollständig ist. Wie viele noch
+offen sind, steht neben der Taste. Vor jeder weiteren Anforderung wartet StyXmtr auf
+die Nachsendung und zeigt den Countdown an, **Stop** bricht ab. Kommt keine Antwort,
+geht es nach rund 20 Sekunden mit dem nächsten Bild weiter. Wechseln Sie die Frequenz
+oder die Betriebsart oder schließen Sie den Bereich, fragt StyXmtr nicht weiter.
+Mit **REQ Auto** läuft das Ganze ohne Klick. StyXmtr merkt sich die letzten acht
+Übertragungen, solange Receive an bleibt, und fragt nur nach Bildern der letzten
+Stunde auf derselben Frequenz.
+
 **REQ Auto.** Mit diesem Haken fordert StyXmtr fehlende Segmente
 ohne Klick an. Es wartet nach dem Ende der Sendung 5 bis 8 Sekunden und zeigt den
 Countdown an, **Stop** bricht ab. Die Wartezeit ist jedes Mal etwas anders, damit
@@ -4286,6 +4298,8 @@ durcheinander:
   höchstens zwei Anforderungen hinaus. Kam auf die erste nichts Neues, folgt die
   zweite frühestens 15 s nach deren Ende, dazu kommt dieselbe Wartezeit wie vor der
   ersten. Die 15 s zählen nach jedem Signal einer anderen Station neu.
+  Fehlt etwas aus mehreren Übertragungen, fragt StyXmtr sie reihum ab, jede mit einer
+  eigenen Anforderung und mit denselben Wartezeiten dazwischen.
 * **Nachsenden:** Warten, bis 9 s lang kein Signal des ALT-Modems zu hören war. Das
   ist länger als die Wartezeit beim Anfordern. So können alle Stationen fragen, und
   eine Nachsendung mit allen gewünschten Bereichen reicht für alle. Je Übertragung

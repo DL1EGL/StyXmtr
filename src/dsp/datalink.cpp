@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <numeric>
 #include <optional>
 #include <stdexcept>
@@ -565,7 +566,8 @@ struct Transfer {
     std::vector<Range> have; // ascending, never touching
     int total = 0;
     bool done = false;
-    std::vector<Spare> spares; // of one length
+    Stage stage = Stage::Bpsk1_2; // of the last block
+    std::vector<Spare> spares;    // of one length
 
     bool has(int from, int to) const {
         return std::any_of(have.begin(), have.end(),
@@ -772,11 +774,11 @@ struct Receiver::Impl {
                 return b.start > block.start && b.start < block.end() - kPreamble * kSps;
             });
             i = 0;
-            store(piece);
+            store(piece, block.format.stage);
         }
     }
 
-    void store(const Piece& piece) {
+    void store(const Piece& piece, Stage stage) {
         auto it = std::find_if(transfers.begin(), transfers.end(), [&](const Transfer& t) { return t.id == piece.id; });
         // The start of a file that is complete already: it is being sent once more.
         if (it != transfers.end() && (it->total != piece.total || (it->done && !piece.spare && piece.from == 0))) {
@@ -793,6 +795,7 @@ struct Receiver::Impl {
             transfer.bytes.resize(std::size_t(piece.total));
         }
         transfer.callsign = piece.callsign;
+        transfer.stage = stage;
         std::optional<File> file;
         if (!transfer.done) {
             if (piece.spare) {
@@ -818,7 +821,10 @@ struct Receiver::Impl {
         }
         transfers.push_back(std::move(transfer)); // the newest at the end
         if (transfers.size() > std::size_t(kTransfersMax)) {
-            transfers.erase(transfers.begin());
+            // A complete one is only kept to know it again, one with gaps can still be asked for.
+            const auto last = std::prev(transfers.end());
+            const auto done = std::find_if(transfers.begin(), last, [](const Transfer& t) { return t.done; });
+            transfers.erase(done != last ? done : transfers.begin());
         }
         if (file && callback) {
             callback(*file);
@@ -916,6 +922,16 @@ Partial Receiver::partial() const {
     for (const Range& r : t.missing()) {
         if (r.from < end) {
             out.missing.push_back({r.from - name, r.bytes});
+        }
+    }
+    return out;
+}
+
+std::vector<Unfinished> Receiver::unfinished() const {
+    std::vector<Unfinished> out;
+    for (auto t = impl_->transfers.rbegin(); t != impl_->transfers.rend(); ++t) {
+        if (!t->done) {
+            out.push_back({t->id, t->name().value_or(""), t->total, t->missing(), t->stage});
         }
     }
     return out;

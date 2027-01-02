@@ -108,14 +108,21 @@ public:
         dl::Partial partial = receiver_.partial();
         out.start = std::move(partial.data);
         out.holes = partsOf(partial.missing);
-        // Nobody can repeat a request.
-        if (s.bytes > 0 && !s.fileDone && s.name != dl::kRequestName) {
-            out.gap = {std::int64_t(s.id), 1, s.bytes, partsOf(s.missing), s.name,
-                       [request = dl::Request{s.id, s.bytes, s.missing}] {
-                           return FileModem::AirFile{dl::kRequestName, {}, dl::writeRequest(request), -1};
-                       },
-                       // Short anyway, so never faster than QPSK 1/2.
-                       wayWith(std::min(s.stage, dl::Stage::Qpsk1_2))};
+        for (const dl::Unfinished& u : receiver_.unfinished()) {
+            if (u.name == dl::kRequestName) {
+                continue; // nobody can repeat a request
+            }
+            FileModem::Gap gap{std::int64_t(u.id), 1, u.bytes, partsOf(u.missing), u.name,
+                               [request = dl::Request{u.id, u.bytes, u.missing}] {
+                                   return FileModem::AirFile{dl::kRequestName, {}, dl::writeRequest(request), -1};
+                               },
+                               // Short anyway, so never faster than QPSK 1/2.
+                               wayWith(std::min(u.stage, dl::Stage::Qpsk1_2))};
+            if (gap.id == out.id) {
+                out.gap = std::move(gap);
+            } else {
+                out.older.push_back(std::move(gap));
+            }
         }
         return out;
     }

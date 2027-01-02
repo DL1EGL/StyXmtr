@@ -1942,6 +1942,17 @@ numero e durata sotto. Se chiedono più stazioni, StyXmtr riunisce le richieste
 e un solo rinvio serve a tutte. Senza la casella
 **REQ Ack Auto** StyXmtr non rinvia mai nulla da solo.
 
+**Più immagini con buchi.** Se una stazione manda più immagini di seguito, aspetti la
+fine della serie e poi faccia clic una volta su **REQ Missing**. StyXmtr chiede una dopo
+l'altra tutte le immagini con buchi, ciascuna una volta, cominciando dall'ultima
+sentita. Funziona anche se l'ultima immagine è completa. Accanto al pulsante si vede
+quante ne restano. Prima di ogni nuova richiesta StyXmtr aspetta il rinvio e mostra il
+conto alla rovescia; **Stop** lo annulla. Se non arriva risposta, passa all'immagine
+successiva dopo circa 20 secondi. Se cambia frequenza o modo, oppure chiude la sezione,
+StyXmtr smette di chiedere. Con **REQ Auto** tutto questo avviene senza un clic. StyXmtr
+ricorda gli ultimi otto trasferimenti finché Receive resta acceso, e chiede solo
+immagini dell'ultima ora sulla stessa frequenza.
+
 **REQ Auto.** Con questa casella StyXmtr chiede i segmenti
 mancanti senza un clic. Dopo la fine della trasmissione aspetta da 5 a 8 secondi e
 mostra il conto alla rovescia; **Stop** lo annulla. L'attesa cambia un poco ogni
@@ -4241,7 +4252,8 @@ trasmettono una sopra l'altra:
   Per ogni trasferimento partono al massimo due richieste. Se la prima non ha
   portato nulla di nuovo, la seconda segue non prima di 15 s dopo la fine della
   prima, più la stessa attesa che la precedeva. I 15 s ripartono dopo ogni segnale di
-  un'altra stazione.
+  un'altra stazione. Se mancano parti di più trasferimenti, StyXmtr le chiede a turno,
+  ciascuno con una richiesta propria e con le stesse attese in mezzo.
 * **Ritrasmettere:** attendere finché per 9 s non si è sentito nessun segnale
   dell'ALT-Modem. È più dell'attesa prima di una richiesta. Così tutte le stazioni
   possono chiedere, e una sola ritrasmissione con tutte le parti richieste basta per

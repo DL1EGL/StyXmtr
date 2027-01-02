@@ -419,6 +419,9 @@ private Q_SLOTS:
     void hamdrmExchangesMessages();
     void hamdrmPanelShowsLists();
     void altModemFillsGapsOnRequest();
+    void fileModemsAskForAWholeSeries_data();
+    void fileModemsAskForAWholeSeries();
+    void altModemTestsAWholeSeries();
     void messagesGoOutWithEnterOnAFreeFrequency();
     void fileModemsAnswerThemselves_data();
     void fileModemsAnswerThemselves();

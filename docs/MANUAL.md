@@ -1903,6 +1903,17 @@ duration below it. If several stations ask, StyXmtr combines the requests, so
 that one repetition helps them all. Without the tick
 **REQ Ack Auto** StyXmtr never sends anything again by itself.
 
+**Several pictures with gaps.** If a station sends several pictures in a row, wait for
+the end of the series and then click **REQ Missing** once. StyXmtr asks for all
+pictures with gaps one after the other, each of them once, the one heard last first.
+This also works when the last picture is complete. The number still open is shown next
+to the button. Before every further request StyXmtr waits for the repetition and shows
+the countdown, **Stop** cancels it. If no answer comes, it goes on with the next
+picture after about 20 seconds. If you change the frequency or the mode, or close the
+section, StyXmtr stops asking. With **REQ Auto** all of this happens without a click.
+StyXmtr remembers the last eight transfers as long as Receive stays on, and only asks
+for pictures of the last hour on the same frequency.
+
 **REQ Auto.** With this box ticked StyXmtr asks for missing segments
 without a click. After the end of the transmission it waits 5 to 8 seconds and
 shows the countdown, **Stop** cancels it. The wait differs a little each time, so
@@ -4155,7 +4166,9 @@ over each other:
   up to 3 s. If a transmission starts meanwhile, wait again after it. At most two
   requests go out per transfer. If the first brought nothing new, the second follows
   15 s after its end at the earliest, plus the same wait as before the first. The 15 s
-  count anew after every signal of another station.
+  count anew after every signal of another station. If parts of several transfers are
+  missing, StyXmtr asks for them in turn, each with a request of its own and with the
+  same waits in between.
 * **Resending:** Wait until no ALT-Modem signal has been heard for 9 s. That is
   longer than the wait before a request. This way all stations can ask, and one
   transmission with all the parts wanted serves them all. StyXmtr resends

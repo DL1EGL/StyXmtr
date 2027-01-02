@@ -175,6 +175,166 @@ void TstApp::altModemFillsGapsOnRequest() {
              b.modem.picture().convertToFormat(QImage::Format_RGB32));
 }
 
+// Three pictures, the first two with gaps: after the series they are asked for one after
+// the other, by one click as well as without, though the last one is complete.
+void TstApp::fileModemsAskForAWholeSeries_data() {
+    QTest::addColumn<bool>("alt");
+    QTest::newRow("ALT-Modem") << true;
+    QTest::newRow("HamDRM") << false;
+}
+
+void TstApp::fileModemsAskForAWholeSeries() {
+    QFETCH(const bool, alt);
+    QSettings().remove(QStringLiteral("altmodem"));
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir dir;
+    app::AltModem altModems[2];
+    app::HamDrm hamdrms[2];
+    app::FileModem* modems[2];
+    app::FileModem::Station stations[2];
+    std::vector<std::vector<std::int16_t>> sent[2];
+    for (int i = 0; i < 2; ++i) {
+        modems[i] = alt ? static_cast<app::FileModem*>(&altModems[i]) : &hamdrms[i];
+        stations[i] = {true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL%1AAA").arg(i + 1),
+                       10'489'600'000.0, 900};
+        modems[i]->setFolderSource([&dir, i] { return dir.filePath(QString::number(i)); });
+        modems[i]->setSender({[&stations, i] { return stations[i]; },
+                              [&sent, i](std::vector<std::int16_t> pcm) {
+                                  sent[i].push_back(std::move(pcm));
+                                  return true;
+                              },
+                              [] {}, [] { return 1.0; }, [](const QString&) {}});
+        modems[i]->start();
+    }
+    app::FileModem& a = *modems[0];
+    app::FileModem& b = *modems[1];
+    if (alt) {
+        a.setTxFormat(QStringLiteral("stage"), 3);
+        a.setTxFormat(QStringLiteral("reserve"), 0);
+    } else {
+        a.setTxFormat(QStringLiteral("rs"), 0);
+    }
+    a.addSendFiles({photo(dir, "eins.png"), photo(dir, "zwei.png"), photo(dir, "drei.png")});
+    QTRY_VERIFY_WITH_TIMEOUT(!a.sendInfo().value(QStringLiteral("preparing")).toBool(), 20'000);
+    a.send();
+    for (std::size_t n = 1; n <= 3; ++n) {
+        QTRY_COMPARE_WITH_TIMEOUT(sent[0].size(), n, 20'000);
+        a.played(true);
+    }
+    const auto state = [&](const char* key) { return b.state().value(QLatin1String(key)).toInt(); };
+    const auto asked = [&] { return b.sending().value(QStringLiteral("name")).toString(); };
+    const auto listens = [&](int ms) {
+        QElapsedTimer t;
+        t.start();
+        while (t.elapsed() < ms) {
+            play(b, std::string(48'000, '\0'));
+            QTest::qWait(50);
+        }
+    };
+    const auto series = [&] {
+        for (std::size_t n = 0; n < 3; ++n) {
+            const double length = double(sent[0][n].size()) / 16'000.0;
+            QVERIFY2(length > 6.0, qPrintable(QString::number(length)));
+            play(b, onAir(sent[0][n], n < 2 ? (alt ? length * 0.6 - 1.5 : length - 12.0) : -1.0));
+        }
+    };
+    series();
+    QTRY_COMPARE_WITH_TIMEOUT(b.received().size(), 1, 20'000);
+    QTRY_COMPARE(state("open"), 2);
+    QCOMPARE(state("missing"), 0); // of the picture shown
+    b.setAutoTiming({0.2, 0.0, 1.5, 0.3, 60.0});
+    listens(600);
+    QVERIFY(sent[1].empty()); // nothing by itself
+
+    // One click: the latest at once, the other one once no answer came.
+    b.requestMissing();
+    QTRY_COMPARE(sent[1].size(), std::size_t(1));
+    QVERIFY2(asked().startsWith(QLatin1String("zwei")), qPrintable(asked()));
+    b.played(true);
+    listens(700);
+    QCOMPARE(sent[1].size(), std::size_t(1)); // the answer may still come
+    listens(2'000);
+    QCOMPARE(sent[1].size(), std::size_t(2));
+    QVERIFY2(asked().startsWith(QLatin1String("eins")), qPrintable(asked()));
+    b.played(true);
+    listens(2'500);
+    QCOMPARE(sent[1].size(), std::size_t(2)); // each one once
+    QCOMPARE(state("open"), 2);
+
+    // Stop, another frequency or another mode: the other one is not asked for any more.
+    for (int way = 0; way < 3; ++way) {
+        const std::size_t before = sent[1].size();
+        b.requestMissing();
+        QTRY_COMPARE(sent[1].size(), before + 1);
+        b.played(true);
+        if (way == 0) {
+            b.cancelAutoRequest();
+        } else if (way == 1) {
+            stations[1].frequencyHz += 1'000.0;
+        } else {
+            stations[1].mode = QStringLiteral("USB");
+        }
+        listens(500);
+        stations[1].frequencyHz = 10'489'600'000.0;
+        stations[1].mode = QStringLiteral("USB-D");
+        listens(2'200);
+        QCOMPARE(sent[1].size(), before + 1);
+    }
+
+    // Without a click, with the answers: each picture once, and all are complete.
+    sent[1].clear();
+    b.setAutoRequest(true);
+    for (std::size_t n = 1; n <= 2; ++n) {
+        listens(600);
+        QCOMPARE(sent[1].size(), n);
+        b.played(true);
+        play(a, onAir(sent[1].back()));
+        QTRY_COMPARE(a.requests().size(), 1);
+        a.resend();
+        QTRY_COMPARE_WITH_TIMEOUT(sent[0].size(), 3 + n, 20'000);
+        a.played(true);
+        play(b, onAir(sent[0].back()));
+        QTRY_COMPARE_WITH_TIMEOUT(b.received().size(), qsizetype(1 + n), 20'000);
+        QTRY_COMPARE(state("open"), 2 - int(n));
+    }
+    listens(2'500);
+    QCOMPARE(sent[1].size(), std::size_t(2));
+}
+
+// The same alone over QO-100: every picture of the series gets its hole and is repeated.
+void TstApp::altModemTestsAWholeSeries() {
+    QSettings().remove(QStringLiteral("altmodem"));
+    Node a("DL1AAA");
+    a.modem.setAutoTiming({0.2, 0.0, 60.0, 0.3, 60.0});
+    a.modem.setTxFormat(QStringLiteral("stage"), 3);
+    a.modem.addSendFiles({photo(a.dir, "eins.png"), photo(a.dir, "zwei.png")});
+    a.modem.setSelfTest(true);
+    QTRY_VERIFY_WITH_TIMEOUT(!a.modem.sendInfo().value(QStringLiteral("preparing")).toBool(), 20'000);
+    QStringList kinds;
+    a.modem.send();
+    for (std::size_t n = 1; n <= 6; ++n) {
+        for (int i = 0; i < 200 && a.sent.size() < n; ++i) {
+            play(a.modem, std::string(48'000, '\0'));
+            QTest::qWait(50);
+        }
+        QCOMPARE(a.sent.size(), n);
+        kinds << a.now("kind");
+        a.modem.setTransmitting(true);
+        play(a.modem, onAir(a.sent.back()));
+        a.modem.setTransmitting(false);
+        a.modem.played(true);
+        QTest::qWait(int(app::FileModem::kAfterTxS * 1000) + 100);
+        if (n == 2) {
+            QTRY_COMPARE(a.state("open").toInt(), 2);
+            a.modem.setAutoRequest(true);
+            a.modem.setAutoResend(true);
+        }
+    }
+    QTRY_COMPARE(a.state("open").toInt(), 0);
+    kinds.sort();
+    QCOMPARE(kinds.join(QLatin1Char(' ')), QStringLiteral("picture picture request request resend resend"));
+}
+
 // Enter sends a message only if nothing was heard for a while, the button always.
 void TstApp::messagesGoOutWithEnterOnAFreeFrequency() {
     QSettings().remove(QStringLiteral("altmodem"));

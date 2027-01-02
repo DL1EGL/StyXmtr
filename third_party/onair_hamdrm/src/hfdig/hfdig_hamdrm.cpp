@@ -543,9 +543,10 @@ struct HfdigHamdrm::Impl {
         if ((grp.type != kGroupHeader && grp.type != kGroupBody) || grp.seg >= 8192) return;
         auto it = files.find(grp.tid);
         if (it == files.end()) {
-            if (files.size() >= 8) {   // the oldest goes
-                auto old = files.begin();
-                for (auto j = files.begin(); j != files.end(); ++j) if (j->second.order < old->second.order) old = j;
+            if (files.size() >= 8) {   // the oldest goes; StyXmtr: a complete one first, the others can still be asked for
+                auto old = files.end();
+                const auto rank = [&](const FileRx& x) { return std::pair(!x.done || (haveCur && x.tid == cur), x.order); };
+                for (auto j = files.begin(); j != files.end(); ++j) if (old == files.end() || rank(j->second) < rank(old->second)) old = j;
                 files.erase(old);
             }
             it = files.emplace(grp.tid, FileRx()).first;
@@ -695,11 +696,7 @@ void HfdigHamdrm::partial(std::vector<uint8_t>& segments, std::vector<uint8_t>& 
     }
 }
 // StyXmtr: added, see the header.
-bool HfdigHamdrm::gap(HamdrmGap& out) const {
-    if (!p_->haveCur) return false;
-    const auto it = p_->files.find(p_->cur);
-    if (it == p_->files.end()) return false;
-    const FileRx& f = it->second;
+static bool gapOf(const FileRx& f, HamdrmGap& out) {
     if (f.done || f.total <= 0 || f.segSize <= 0) return false;
     out = HamdrmGap();
     out.transportId = f.tid; out.name = f.hdr.name;
@@ -707,6 +704,20 @@ bool HfdigHamdrm::gap(HamdrmGap& out) const {
     out.mode = f.mode; out.occ = f.occ; out.qam = f.qam; out.prot = f.prot;
     for (int i = 0; i < f.total; i++) if (!f.segs.count(i)) out.missing.push_back(i);
     return !out.missing.empty();
+}
+bool HfdigHamdrm::gap(HamdrmGap& out) const {
+    if (!p_->haveCur) return false;
+    const auto it = p_->files.find(p_->cur);
+    return it != p_->files.end() && gapOf(it->second, out);
+}
+std::vector<HamdrmGap> HfdigHamdrm::gaps() const {
+    std::vector<const FileRx*> all;
+    for (const auto& f : p_->files) if (f.first > 2) all.push_back(&f.second);
+    std::sort(all.begin(), all.end(), [](const FileRx* a, const FileRx* b) { return a->order > b->order; });
+    std::vector<HamdrmGap> out;
+    HamdrmGap one;
+    for (const FileRx* f : all) if (gapOf(*f, one)) out.push_back(one);
+    return out;
 }
 void HfdigHamdrm::setLogCallback(std::function<void(const std::string&)> cb) { p_->log = std::move(cb); }
 void HfdigHamdrm::clearFiles() { p_->files.clear(); p_->haveCur = false; }

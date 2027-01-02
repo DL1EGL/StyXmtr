@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 01.01.2027: REQ Missing und REQ Auto für ganze Serien
+
+- **Was**: In ALT-Modem und HamDRM fragt `REQ Missing` mit einem Klick alle Bilder mit Lücken nacheinander ab, `REQ Auto` ebenso ohne Klick (DESIGN.md 4.8). Die Taste ist auch frei, wenn das angezeigte Bild vollständig ist. Rechts daneben steht „2 mit Lücken“, sobald es um mehr als das angezeigte Bild geht. Zwei Tooltips ergänzt. Keine neuen Tokens oder Komponenten.
+- **Warum**: Vorgabe des Nutzers. Bisher ließ sich nur das zuletzt empfangene Bild anfordern, Lücken in früheren Bildern einer Serie blieben.
+
 ## 01.01.2027: DSP AGC abschaltbar, AGC heißt HW AGC
 
 - **Was**: Im Bereich Receive stehen unter „HF-Verstärkung“ der Button „DSP AGC Auto/Off“ (DESIGN.md K3) und darunter der CtlSlider „DSP-Verstärkung“, -20 bis 60 dB. Bei Auto folgt der Regler der Regelung und ist gesperrt. Ein erster Entwurf in der Seitenleiste über der Rauschsperre wurde nach der Hörprobe dorthin verschoben. Die bisherige AGC heißt in Seitenleiste, Bereich Receive, Statusbereich, MIDI und Konsole „HW AGC“. Beim Web-SDR sind Button und Regler ausgeblendet. Keine neuen Tokens oder Komponenten.

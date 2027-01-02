@@ -91,6 +91,8 @@ public:
     Status status() const;
     Progress progress() const;
     Gap gap() const;
+    // The same of all files among the last ones, the latest heard first; none of them empty.
+    std::vector<Gap> gaps() const;
     // Called from feed() for every completed file.
     void onFile(std::function<void(const File&)> callback);
 

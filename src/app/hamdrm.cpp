@@ -86,26 +86,35 @@ public:
         out.segments = std::move(progress.segments);
         out.start = std::move(progress.start);
 
-        const dsp::hamdrm::Gap gap = receiver_.gap();
-        // In the format of the picture: the sender was heard with it, so it hears it too.
-        const dsp::hamdrm::TxFormat modem{gap.mode, gap.bandwidthKhz, gap.qam, gap.highProtection, 0};
-        out.gap = {gap.transportId,
-                   gap.segmentBytes,
-                   gap.segmentsTotal,
-                   partsOf(gap.missing),
-                   gap.name,
-                   [gap, modem] {
-                       return FileModem::AirFile{
-                           dsp::hamdrm::kRequestName,
-                           {},
-                           dsp::hamdrm::writeRequest({gap.transportId, gap.segmentBytes, gap.missing, gap.name}, modem),
-                           -1};
-                   },
-                   wayWith(modem)};
+        const dsp::hamdrm::Gap current = receiver_.gap();
+        out.gap = gapOf(current);
+        for (const dsp::hamdrm::Gap& gap : receiver_.gaps()) {
+            if (current.missing.empty() || gap.transportId != current.transportId) {
+                out.older.push_back(gapOf(gap));
+            }
+        }
         return out;
     }
 
 private:
+    static FileModem::Gap gapOf(const dsp::hamdrm::Gap& gap) {
+        // In the format of the picture: the sender was heard with it, so it hears it too.
+        const dsp::hamdrm::TxFormat modem{gap.mode, gap.bandwidthKhz, gap.qam, gap.highProtection, 0};
+        return {gap.transportId,
+                gap.segmentBytes,
+                gap.segmentsTotal,
+                partsOf(gap.missing),
+                gap.name,
+                [gap, modem] {
+                    return FileModem::AirFile{
+                        dsp::hamdrm::kRequestName,
+                        {},
+                        dsp::hamdrm::writeRequest({gap.transportId, gap.segmentBytes, gap.missing, gap.name}, modem),
+                        -1};
+                },
+                wayWith(modem)};
+    }
+
     dsp::hamdrm::Receiver receiver_;
 };
 

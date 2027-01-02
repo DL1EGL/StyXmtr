@@ -255,22 +255,40 @@ Progress Receiver::progress() const {
     return p;
 }
 
-Gap Receiver::gap() const {
-    dect2::HamdrmGap from;
+namespace {
+
+Gap gapFrom(const dect2::HamdrmGap& from) {
     Gap gap;
-    if (!impl_->decoder.gap(from) || from.mode < 0 || from.occ < 0 || from.qam < 0) {
+    if (from.mode < 0 || from.occ < 0 || from.qam < 0) {
         return gap;
     }
     gap.transportId = from.transportId;
     gap.segmentBytes = from.segmentBytes;
     gap.segmentsTotal = from.segTotal;
     gap.name = from.name.empty() ? std::string() : safeFileName(from.name);
-    gap.missing = std::move(from.missing);
+    gap.missing = from.missing;
     gap.mode = dect2::hamdrmModeName(from.mode)[0];
     gap.bandwidthKhz = dect2::hamdrmOccupancyKhz(from.occ);
     gap.qam = dect2::hamdrmQam(from.qam);
     gap.highProtection = from.prot == 0;
     return gap;
+}
+
+} // namespace
+
+Gap Receiver::gap() const {
+    dect2::HamdrmGap from;
+    return impl_->decoder.gap(from) ? gapFrom(from) : Gap();
+}
+
+std::vector<Gap> Receiver::gaps() const {
+    std::vector<Gap> out;
+    for (const dect2::HamdrmGap& from : impl_->decoder.gaps()) {
+        if (Gap gap = gapFrom(from); !gap.missing.empty()) {
+            out.push_back(std::move(gap));
+        }
+    }
+    return out;
 }
 
 void Receiver::onFile(std::function<void(const File&)> callback) {

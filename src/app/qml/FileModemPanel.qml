@@ -63,6 +63,8 @@ ColumnLayout {
     function leave() {
         modem.autoResend = false
         modem.selfTest = false
+        if (!modem.autoRequest)
+            modem.cancelAutoRequest() // what a click on REQ Missing left for later
     }
     function cancelCountdown() {
         if ((st.autoResendS || 0) > 0)
@@ -558,7 +560,7 @@ ColumnLayout {
                         : root.tx.error ? root.reason(root.tx.error)
                         : root.sending ? ""
                         : root.info.failed ? qsTr("„%1“ lässt sich nicht senden.").arg(root.info.failed)
-                        : root.info.station && (root.asked || root.st.missing > 0 || messages.text !== "") ? root.reason(root.info.station)
+                        : root.info.station && (root.asked || root.st.open > 0 || messages.text !== "") ? root.reason(root.info.station)
                         : root.info.problem && root.modem.sendFiles.length > 0 ? root.reason(root.info.problem) : ""
                 }
             }
@@ -703,12 +705,22 @@ ColumnLayout {
                         objectName: root.prefix + "Request"
                         visible: !root.receiveOnly
                         implicitWidth: Math.max(90, implicitContentWidth + leftPadding + rightPadding)
-                        enabled: (root.st.missing || 0) > 0 && root.st.signal !== "receiving" && root.idle
+                        enabled: (root.st.open || 0) > 0 && root.st.signal !== "receiving" && root.idle
                         text: "REQ Missing"
                         onClicked: root.modem.requestMissing()
                         ToolTip.visible: hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung.")
+                        ToolTip.text: qsTr("Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung. Haben mehrere Bilder Lücken, fragt StyXmtr sie nacheinander ab, jedes einmal. Stop bricht ab.")
+                    }
+                    // As soon as it is about more than the picture shown.
+                    Label {
+                        objectName: root.prefix + "Open"
+                        Layout.fillWidth: true
+                        visible: !root.receiveOnly && (root.st.open || 0) > (root.st.missing > 0 ? 1 : 0)
+                        elide: Text.ElideRight
+                        color: Theme.dim
+                        font.pixelSize: 12
+                        text: qsTr("%1 mit Lücken").arg(root.st.open || 0)
                     }
                 }
                 CtlCheck {
@@ -721,7 +733,7 @@ ColumnLayout {
                     HoverHandler { id: autoHover }
                     ToolTip.visible: autoHover.hovered
                     ToolTip.delay: 600
-                    ToolTip.text: qsTr("Fordert fehlende Segmente nach dem Ende einer Sendung ohne Klick an, höchstens zweimal je Bild. Stop bricht ab. Nur einschalten, solange jemand an der Station ist. Nach jedem Programmstart aus.")
+                    ToolTip.text: qsTr("Fordert fehlende Segmente nach dem Ende einer Sendung oder Serie ohne Klick an, ein Bild nach dem anderen, höchstens zweimal je Bild. Stop bricht ab. Nur einschalten, solange jemand an der Station ist. Nach jedem Programmstart aus.")
                 }
                 Label {
                     objectName: root.prefix + "Note"
