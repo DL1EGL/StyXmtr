@@ -935,13 +935,13 @@ and the axis below counts back from 0 in milliseconds.
 *HW AGC Fast*. **Filter** and **NR** carry their names in the value too. When it is off, the fixed **RF gain** of 0 to 70 dB applies.
 
 **DSP AGC** is the second control. It works in the computer, behind the filter, and keeps the audio
-equally loud. The button is below the RF gain, with the slider **DSP gain** under it. With
-*DSP AGC Auto* StyXmtr sets the gain itself, and the slider shows the gain in use. A click on the
-button switches to *DSP AGC Off*. Then the fixed gain applies that you set with the slider, from
+equally loud. The list is below the RF gain, with the slider **DSP gain** under it. With
+*DSP AGC Auto* StyXmtr sets the gain itself, and the slider shows the gain in use. If you
+choose *DSP AGC Off*, the fixed gain applies that you set with the slider, from
 -20 to 60 dB. StyXmtr starts with the last value of the control, so the audio does not jump. With
 Off, loud signals stay loud and quiet ones quiet. If the level gets much higher, StyXmtr limits
 the audio and it sounds distorted. Set the gain lower then. In FM, WFM, RADE and RADE V2 there is
-nothing to choose, the button is grey there. The memory receivers always control their level
+nothing to choose, the list is grey there. The memory receivers always control their level
 themselves. StyXmtr remembers the setting for each radio.
 
 **Filter** picks one of four filter widths per mode (FIL 0 to FIL 3). With

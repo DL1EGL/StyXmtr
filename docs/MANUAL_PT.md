@@ -933,12 +933,12 @@ A **HW AGC** é o controlo automático de ganho (CAG) dentro do Pluto. Escolhe *
 *HW AGC Slow* ou *HW AGC Fast*. Também **Filtro** e **NR** levam o nome no valor. Desligada, vale o **Ganho de RF** fixo de 0 a 70 dB.
 
 A **DSP AGC** é o segundo controlo. Trabalha no computador, depois do filtro, e mantém o áudio com o
-mesmo volume. O botão está por baixo do ganho de RF e, por baixo dele, o regulador **Ganho DSP**. Com *DSP AGC Auto*
-o StyXmtr ajusta o ganho sozinho e o regulador mostra o que está a usar. Um clique no botão muda
-para *DSP AGC Off*. Passa então a valer o ganho fixo que definir no regulador, de -20 a 60 dB. O
+mesmo volume. A lista está por baixo do ganho de RF e, por baixo dela, o regulador **Ganho DSP**. Com *DSP AGC Auto*
+o StyXmtr ajusta o ganho sozinho e o regulador mostra o que está a usar. Se escolher
+*DSP AGC Off*, passa a valer o ganho fixo que definir no regulador, de -20 a 60 dB. O
 StyXmtr começa com o último valor do controlo, por isso o áudio não dá saltos. Com Off, os sinais
 fortes continuam fortes e os fracos, fracos. Se chegar muito mais nível, o StyXmtr limita o áudio,
-que soa distorcido. Baixe então o ganho. Em FM, WFM, RADE e RADE V2 não há nada a escolher e o botão
+que soa distorcido. Baixe então o ganho. Em FM, WFM, RADE e RADE V2 não há nada a escolher e a lista
 está a cinzento. Os recetores Memory regulam sempre o nível sozinhos. O StyXmtr memoriza a definição
 para cada rádio.
 

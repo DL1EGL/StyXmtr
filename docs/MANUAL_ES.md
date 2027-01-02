@@ -955,13 +955,13 @@ izquierda y el eje de abajo cuenta hacia atrás desde 0 en milisegundos.
 70 dB.
 
 **DSP AGC** es el segundo control. Trabaja en el ordenador, detrás del filtro, y mantiene el audio
-con el mismo volumen. El botón está debajo de la ganancia RF y, debajo de él, el regulador **Ganancia DSP**.
+con el mismo volumen. La lista está debajo de la ganancia RF y, debajo de ella, el regulador **Ganancia DSP**.
 Con *DSP AGC Auto* StyXmtr ajusta la ganancia por sí mismo y el regulador muestra la que usa en ese
-momento. Un clic en el botón cambia a *DSP AGC Off*. Entonces vale la ganancia fija que usted ponga
+momento. Si elige *DSP AGC Off*, vale la ganancia fija que usted ponga
 con el regulador, de -20 a 60 dB. StyXmtr empieza con el último valor del control, así que el audio
 no da un salto. Con Off, las señales fuertes siguen fuertes y las débiles, débiles. Si llega mucho
 más nivel, StyXmtr limita el audio y suena distorsionado. Baje entonces la ganancia. En FM, WFM,
-RADE y RADE V2 no hay nada que elegir y el botón está en gris. Los receptores Memory siempre
+RADE y RADE V2 no hay nada que elegir y la lista está en gris. Los receptores Memory siempre
 regulan su nivel por sí mismos. StyXmtr recuerda el ajuste para cada radio.
 
 **Filtro** elige uno de cuatro anchos de filtro por modo (FIL 0 a FIL 3). Con

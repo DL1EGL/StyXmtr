@@ -1013,7 +1013,7 @@ void TstApp::mainWindowRadioSelector() {
         };
         QVERIFY(!panelHidden("tune"));
         const QStringList devices = {QStringLiteral("autoNotchButton"), QStringLiteral("agcChoice"),
-                                     QStringLiteral("rxAgcChoice"),     QStringLiteral("dspAgcButton"),
+                                     QStringLiteral("rxAgcChoice"),     QStringLiteral("dspAgcChoice"),
                                      QStringLiteral("dspGain"),         QStringLiteral("autoVfoButton"),
                                      QStringLiteral("autoRitBox"),      QStringLiteral("fpgaMeter"),
                                      QStringLiteral("rfTempMeter"),     QStringLiteral("beaconRow")};

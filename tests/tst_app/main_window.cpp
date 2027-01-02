@@ -714,42 +714,42 @@ void TstApp::mainWindowBandAndModeSideBySide() {
                                   2000);
         QVERIFY(QMetaObject::invokeMethod(nr, "activated", Q_ARG(int, 0)));
         QTRY_COMPARE_WITH_TIMEOUT(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("off"), 2000);
-        // The AGC of StyXmtr in the Receive section: HW AGC, RF gain, its button, its gain.
+        // The AGC of StyXmtr in the Receive section: HW AGC, RF gain, its choice, its gain.
         {
             auto* hardware = findIn<QQuickItem>(window, QStringLiteral("rxAgcChoice"));
-            auto* button = findIn<QQuickItem>(window, QStringLiteral("dspAgcButton"));
+            auto* choice = findIn<QQuickItem>(window, QStringLiteral("dspAgcChoice"));
             auto* gain = findIn<QQuickItem>(window, QStringLiteral("dspGain"));
             auto* controls = findIn<QQuickItem>(window, QStringLiteral("rigControls"));
             auto* section = findIn<QQuickItem>(window, QStringLiteral("rigControlsSection"));
-            QVERIFY(hardware && button && gain && controls && section);
+            QVERIFY(hardware && choice && gain && controls && section);
+            auto* box = choice->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
+            QVERIFY(box != nullptr);
             const QVariant wasOpen = section->property("open");
             const QVariant before = controls->property("current");
             section->setProperty("open", true);
             controls->setProperty("current", QStringLiteral("rx"));
-            QTRY_VERIFY(button->isVisible());
-            QCOMPARE(button->parentItem(), hardware->parentItem());
-            QTRY_COMPARE(button->y() - hardware->y(), 60.0); // two rows of 24 with spacing 6
-            QCOMPARE(gain->y() - button->y(), 30.0);
-            QCOMPARE(button->x(), hardware->x());
-            QCOMPARE(button->width(), hardware->findChild<QQuickItem*>(QStringLiteral("choiceBox"))->width());
-            QVERIFY(button->property("contentItem").value<QQuickItem*>()->implicitWidth() < button->width() - 8.0);
+            QTRY_VERIFY(choice->isVisible());
+            QCOMPARE(choice->parentItem(), hardware->parentItem());
+            QTRY_COMPARE(choice->y() - hardware->y(), 60.0); // two rows of 24 with spacing 6
+            QCOMPARE(gain->y() - choice->y(), 30.0);
+            QCOMPARE(choice->x(), hardware->x());
+            QCOMPARE(box->width(), hardware->findChild<QQuickItem*>(QStringLiteral("choiceBox"))->width());
+            QCOMPARE(box->property("count").toInt(), 2);
             controls->setProperty("current", before);
             section->setProperty("open", wasOpen);
             radio.setMode(QStringLiteral("USB"));
             radio.setRx(QStringLiteral("dsp_agc"), QStringLiteral("auto"));
-            QTRY_COMPARE(button->property("text").toString(), QStringLiteral("DSP AGC Auto"));
-            QVERIFY(button->property("highlighted").toBool());
+            QTRY_COMPARE(box->property("displayText").toString(), QStringLiteral("DSP AGC Auto"));
             QVERIFY(!gain->property("available").toBool());
-            QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
-            QTRY_COMPARE(button->property("text").toString(), QStringLiteral("DSP AGC Off"));
-            QVERIFY(!button->property("highlighted").toBool());
+            QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 1)));
+            QTRY_COMPARE(box->property("displayText").toString(), QStringLiteral("DSP AGC Off"));
             QVERIFY(gain->property("available").toBool());
             QVERIFY(QMetaObject::invokeMethod(gain, "moved", Q_ARG(double, 41.0)));
             QTRY_COMPARE(radio.rx().value(QStringLiteral("dsp_gain")).toInt(), 41);
             QTRY_COMPARE(gain->property("value").toDouble(), 41.0);
             QCOMPARE(QSettings().value(QStringLiteral("rx_settings/dsp_agc")).toString(), QStringLiteral("off"));
             QCOMPARE(QSettings().value(QStringLiteral("rx_settings/dsp_gain")).toInt(), 41);
-            QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+            QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
             QTRY_COMPARE(radio.rx().value(QStringLiteral("dsp_agc")).toString(), QStringLiteral("auto"));
         }
         // Modes deselected under Display are missing from the Mode menu, the current one stays

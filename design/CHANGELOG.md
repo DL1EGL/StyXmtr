@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 02.01.2027: DSP AGC als Auswahl
+
+- **Was**: Im Bereich Receive ist „DSP AGC“ jetzt ein CtlChoice mit „DSP AGC Auto“ und „DSP AGC Off“ wie „HW AGC“ darüber, statt eines Buttons, der umschaltet. Platz, Breite und Regler darunter bleiben. Keine neuen Tokens oder Komponenten.
+- **Warum**: Vorgabe des Nutzers. Beide Regelungen werden so gleich bedient.
+
 ## 01.01.2027: REQ Missing und REQ Auto für ganze Serien
 
 - **Was**: In ALT-Modem und HamDRM fragt `REQ Missing` mit einem Klick alle Bilder mit Lücken nacheinander ab, `REQ Auto` ebenso ohne Klick (DESIGN.md 4.8). Die Taste ist auch frei, wenn das angezeigte Bild vollständig ist. Rechts daneben steht „2 mit Lücken“, sobald es um mehr als das angezeigte Bild geht. Zwei Tooltips ergänzt. Keine neuen Tokens oder Komponenten.

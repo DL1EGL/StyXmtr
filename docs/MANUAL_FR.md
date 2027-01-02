@@ -984,13 +984,13 @@ l'axe du bas compte à rebours depuis 0 en millisecondes.
 70 dB qui s'applique.
 
 **DSP AGC** est la deuxième commande. Elle travaille dans l'ordinateur, derrière le filtre, et garde
-le son au même volume. La touche se trouve sous le gain HF, avec le curseur **Gain DSP** en
+le son au même volume. La liste se trouve sous le gain HF, avec le curseur **Gain DSP** en
 dessous. Avec *DSP AGC Auto*, StyXmtr règle le gain lui-même et le curseur montre le gain utilisé.
-Un clic sur la touche passe à *DSP AGC Off*. C'est alors le gain fixe réglé avec le curseur qui
+Si vous choisissez *DSP AGC Off*, c'est le gain fixe réglé avec le curseur qui
 s'applique, de -20 à 60 dB. StyXmtr commence avec la dernière valeur de la commande, le son ne fait
 donc pas de saut. Avec Off, les signaux forts restent forts et les faibles restent faibles. Si le
 niveau monte beaucoup, StyXmtr limite le son, qui devient distordu. Baissez alors le gain. En FM,
-WFM, RADE et RADE V2, il n'y a rien à choisir et la touche est grisée. Les récepteurs Memory règlent
+WFM, RADE et RADE V2, il n'y a rien à choisir et la liste est grisée. Les récepteurs Memory règlent
 toujours leur niveau eux-mêmes. StyXmtr retient le réglage pour chaque radio.
 
 **Filtre** choisit l'une des quatre largeurs de filtre par mode (FIL 0 à

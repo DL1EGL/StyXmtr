@@ -252,19 +252,16 @@ RowLayout {
                         // The AGC of StyXmtr behind the channel filter (requested by the author,
                         // 1 Jan 2027): while it runs, the slider follows its gain and is
                         // disabled, as are both in the modes without a choice (FM, WFM, RADE).
-                        Button {
-                            id: dspAgcButton
-                            objectName: "dspAgcButton"
-                            readonly property bool on: root.rxValue("dsp_agc", "auto") !== "off"
+                        CtlChoice {
+                            id: dspAgcChoice
+                            objectName: "dspAgcChoice"
+                            uniform: true
                             visible: !root.web
-                            implicitWidth: 150 // as the choice boxes above
-                            Layout.preferredHeight: Theme.controlRow
-                            text: on ? "DSP AGC Auto" : "DSP AGC Off"
-                            enabled: root.usable && root.hasRx("dsp_agc") && !root.rxValue("dsp_agc_fixed", false)
-                            // On: the blue frame of a selected button (K3), not checkable.
-                            checked: on
-                            highlighted: on
-                            onClicked: root.radio.setRx("dsp_agc", on ? "off" : "auto")
+                            prefix: "DSP AGC "
+                            options: [["auto", "Auto"], ["off", "Off"]]
+                            value: root.rxValue("dsp_agc", "auto")
+                            available: root.usable && root.hasRx("dsp_agc") && !root.rxValue("dsp_agc_fixed", false)
+                            onChosen: v => root.radio.setRx("dsp_agc", v)
                             HoverHandler { id: dspAgcHover }
                             ToolTip.visible: dspAgcHover.hovered
                             ToolTip.delay: 600
@@ -279,8 +276,8 @@ RowLayout {
                             from: -20; to: 60; unit: "dB"
                             // rx only changes when something is set, the status comes every second.
                             readonly property var now: (root.radio.status || ({})).dsp_gain
-                            value: dspAgcButton.on && now !== undefined ? now : root.rxValue("dsp_gain", 0)
-                            available: dspAgcButton.enabled && !dspAgcButton.on
+                            value: dspAgcChoice.value !== "off" && now !== undefined ? now : root.rxValue("dsp_gain", 0)
+                            available: dspAgcChoice.available && dspAgcChoice.value === "off"
                             onMoved: v => root.radio.setRx("dsp_gain", Math.round(v))
                         }
                     }

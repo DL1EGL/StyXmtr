@@ -966,13 +966,13 @@ Achse darunter zählt von 0 aus in Millisekunden zurück.
 *HW AGC Fast*. Auch **Filter** und **NR** tragen ihren Namen im Wert. Ist sie aus, gilt die feste **HF-Verstärkung** von 0 bis 70 dB.
 
 **DSP AGC** ist die zweite Regelung. Sie arbeitet im Rechner hinter dem Filter und hält den Ton
-gleich laut. Die Taste steht unter der HF-Verstärkung, darunter der Regler **DSP-Verstärkung**. Bei
-*DSP AGC Auto* regelt StyXmtr selbst, und der Regler zeigt die gerade benutzte Verstärkung. Ein
-Klick auf die Taste schaltet auf *DSP AGC Off*. Dann gilt die feste Verstärkung, die Sie am Regler
+gleich laut. Die Auswahl steht unter der HF-Verstärkung, darunter der Regler **DSP-Verstärkung**. Bei
+*DSP AGC Auto* regelt StyXmtr selbst, und der Regler zeigt die gerade benutzte Verstärkung. Wählen
+Sie *DSP AGC Off*, gilt die feste Verstärkung, die Sie am Regler
 einstellen, von -20 bis 60 dB. StyXmtr fängt dabei mit dem Wert an, den die Regelung zuletzt
 hatte, der Ton springt also nicht. Bei Off bleiben laute Signale laut und leise leise. Kommt viel
 mehr Pegel an, begrenzt StyXmtr den Ton, und er klingt verzerrt. Stellen Sie die Verstärkung dann
-niedriger ein. In FM, WFM, RADE und RADE V2 gibt es nichts zu wählen, die Taste ist dort grau. Die
+niedriger ein. In FM, WFM, RADE und RADE V2 gibt es nichts zu wählen, die Auswahl ist dort grau. Die
 Memory-Receiver regeln immer selbst. StyXmtr merkt sich die Einstellung für jedes Radio.
 
 **Filter** wählt eine von vier Filterbreiten je Betriebsart (FIL 0 bis FIL 3).

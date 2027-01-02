@@ -960,13 +960,13 @@ sinistra e l'asse sotto conta all'indietro da 0 in millisecondi.
 *HW AGC Slow* o *HW AGC Fast*. Anche **Filtro** e **NR** portano il loro nome nel valore. Se è spento, vale il **Guadagno RF** fisso da 0 a 70 dB.
 
 **DSP AGC** è il secondo controllo. Lavora nel computer, dietro il filtro, e mantiene l'audio allo
-stesso volume. Il pulsante sta sotto il guadagno RF e sotto di esso c'è il cursore **Guadagno DSP**. Con
-*DSP AGC Auto* StyXmtr regola il guadagno da sé e il cursore mostra quello in uso. Un clic sul
-pulsante passa a *DSP AGC Off*. Allora vale il guadagno fisso che Lei imposta con il cursore, da -20
+stesso volume. L'elenco sta sotto il guadagno RF e sotto di esso c'è il cursore **Guadagno DSP**. Con
+*DSP AGC Auto* StyXmtr regola il guadagno da sé e il cursore mostra quello in uso. Se
+sceglie *DSP AGC Off*, vale il guadagno fisso che Lei imposta con il cursore, da -20
 a 60 dB. StyXmtr parte dall'ultimo valore del controllo, quindi l'audio non fa salti. Con Off i
 segnali forti restano forti e quelli deboli restano deboli. Se arriva molto più livello, StyXmtr
 limita l'audio, che suona distorto. In quel caso abbassi il guadagno. In FM, WFM, RADE e RADE V2 non
-c'è nulla da scegliere e il pulsante è grigio. I ricevitori Memory regolano sempre il livello da sé.
+c'è nulla da scegliere e l'elenco è grigio. I ricevitori Memory regolano sempre il livello da sé.
 StyXmtr ricorda l'impostazione per ogni radio.
 
 **Filtro** sceglie una di quattro larghezze di filtro per modo (FIL 0 fino a
