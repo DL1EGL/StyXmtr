@@ -1693,20 +1693,6 @@ ApplicationWindow {
                     enabled: window.radio.connected
                     onActivated: function (index) { window.radio.setMode(modes[index]) }
                 }
-                CtlCheck {
-                    objectName: "followBandplan"
-                    Layout.row: 2
-                    Layout.column: 0
-                    Layout.columnSpan: 2
-                    label: "Mode Follow Bandplan"
-                    labelWidth: labelImplicitWidth
-                    value: window.radio.followBandplan
-                    onToggled: on => window.radio.followBandplan = on
-                    HoverHandler { id: followBandplanHover }
-                    ToolTip.visible: followBandplanHover.hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Stellt die Betriebsart nach dem Bandplan ein, wenn der VFO in einen anderen Abschnitt kommt: auf QO-100, 2 m, 70 cm, 23 cm und 13 cm. Wo der Plan mehrere Betriebsarten erlaubt, bleibt Ihre Wahl. Von Hand gewählt, gilt eine Betriebsart bis zum nächsten Abschnitt.")
-                }
             }
         }
     }

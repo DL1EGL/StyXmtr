@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 02.01.2027: Mode Follow Bandplan nach Darstellung verlegt
+
+- **Was**: Der Haken „Mode Follow Bandplan“ steht jetzt in den Einstellungen auf der Seite Darstellung direkt unter „Betriebsarten im Menü Mode“ (HintRow mit CheckBox, DESIGN.md K16), nicht mehr unter Band und Mode in der Seitenleiste. Er gehört zu keinem Layout und ist nie gesperrt. Keine neuen Tokens oder Komponenten.
+- **Warum**: Wunsch des Nutzers.
+
 ## 02.01.2027: Nachrichten mit eigenem Rufzeichen, Texte untereinander
 
 - **Was**: In der Nachrichtenliste von ALT-Modem und HamDRM steht bei eigenen Nachrichten das eigene Rufzeichen statt `TX`. Zeit und Rufzeichen sind in allen Zeilen so breit wie im längsten Eintrag (DESIGN.md, Messages). Eigene Nachrichten bleiben ganz in `dim`. Keine neuen Tokens oder Komponenten.

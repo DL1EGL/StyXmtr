@@ -755,8 +755,8 @@ den des Schmalbandtransponders, auf 2 m, 70 cm, 23 cm und 13 cm den
 DARC-Bandplan der IARU Region 1. Er zeigt, wo CW, SSB, Digital, Baken, FM,
 Relais und Satelliten liegen.
 
-**Mode Follow Bandplan** in der Gruppe *Band/Mode* stellt die Betriebsart passend
-zum Bandplan ein. Ab Werk ist der Haken aus. Setzen Sie ihn, wechselt StyXmtr, sobald
+**Mode Follow Bandplan** unter *Einstellungen > Darstellung* stellt die Betriebsart
+passend zum Bandplan ein. Ab Werk ist der Haken aus. Setzen Sie ihn, wechselt StyXmtr, sobald
 der VFO in einem anderen Abschnitt zur Ruhe kommt:
 
 | Abschnitt | Betriebsart |
@@ -3059,6 +3059,9 @@ Unter **Betriebsarten im Menü Mode** legen Sie fest, welche Betriebsarten die
 Liste **Mode** in der Seitenleiste anbietet. Abgewählte fehlen nur dort, über
 MIDI und rigctld bleiben sie erreichbar. Die gerade eingestellte Betriebsart
 bleibt immer in der Liste.
+
+Direkt darunter steht der Haken **Mode Follow Bandplan**. Er stellt die Betriebsart nach
+dem Bandplan ein (Abschnitt 5.1) und gilt für alle Layouts.
 
 Ganz unten auf der Seite steht die Überschrift **Memory-Receiver**. Unter **Anzahl der Memory-Receiver** wählen Sie, wie viele Empfänger die Spalte am linken Rand zeigt, 1 bis 8, immer ab MR1. Die Anzahl gehört zum Layout: Def#1 und Def#3 zeigen zwei, Def#2 zeigt vier. Unter **Virtuelles Audiokabel** geben Sie jedem angezeigten Empfänger auf Wunsch ein eigenes Kabel zu einem anderen Programm (Abschnitt 6.4). Stehen zwei Empfänger in der Spalte, sind es auch hier zwei Felder. Darunter stellen Sie die kleinen Bandscopes aller Memory-Receiver auf einmal ein: **Ref.-Pegel** hebt oder senkt die Kurve (−40 bis +40 dB), **Umfang** legt fest, wie viele dB die Höhe zeigt (20 bis 120 dB), und **Aufteilung Spektrum | Wasserfall** teilt die Höhe zwischen Spektrum oben und Wasserfall unten auf (15 bis 85 %). Ab Werk gelten 0 dB, 60 dB und 38 | 62 %, wie in der Detailansicht. Diese drei Werte gehören zu keinem Layout und lassen sich auch in einem Standard-Layout ändern.
 

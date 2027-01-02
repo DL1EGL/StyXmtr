@@ -729,7 +729,7 @@ of the narrowband transponder, on 2 m, 70 cm, 23 cm and 13 cm the DARC band
 plan for IARU Region 1. It shows where CW, SSB, digital, beacons, FM,
 repeaters and satellites are.
 
-**Mode Follow Bandplan** in the *Band/Mode* group sets the mode to match the band plan.
+**Mode Follow Bandplan** under *Settings > Appearance* sets the mode to match the band plan.
 It is off by default. Tick it, and StyXmtr changes the mode as soon as the VFO comes to
 rest in another segment:
 
@@ -2965,6 +2965,9 @@ topmost one stays open.
 **Modes in the Mode menu** decides which modes the **Mode** list in the side
 bar offers. Unchecked modes only disappear there; they stay available via MIDI
 and rigctld. The current mode always stays in the list.
+
+Right below it is the tick **Mode Follow Bandplan**. It sets the mode according to the
+band plan (section 5.1) and applies to all layouts.
 
 At the very bottom of the page is the heading **Memory receivers**. **Number of memory receivers** sets how many receivers the column at the left edge shows, 1 to 8, always starting at MR1. The number belongs to the layout: Def#1 and Def#3 show two, Def#2 shows four. In **Virtual audio cable** you can give each receiver shown a cable of its own to another program (section 6.4). With two receivers in the column there are two fields here as well. Below it you set the small band scopes of all memory receivers at once: **Ref. level** raises or lowers the curve (−40 to +40 dB), **Range** sets how many dB the height shows (20 to 120 dB), and **Split spectrum | waterfall** shares the height between the spectrum on top and the waterfall below (15 to 85 %). The defaults are 0 dB, 60 dB and 38 | 62 %, as in the detail view. These three values belong to no layout and can be changed in a standard layout too.
 

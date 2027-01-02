@@ -1143,6 +1143,17 @@ ApplicationWindow {
                             }
                         }
                     }
+                    // Part of no layout, so never locked (requested by the author, 2 Jan 2027).
+                    HintRow {
+                        objectName: "followBandplanRow"
+                        hint: qsTr("Stellt die Betriebsart nach dem Bandplan ein, wenn der VFO in einen anderen Abschnitt kommt: auf QO-100, 2 m, 70 cm, 23 cm und 13 cm. Wo der Plan mehrere Betriebsarten erlaubt, bleibt Ihre Wahl. Von Hand gewählt, gilt eine Betriebsart bis zum nächsten Abschnitt.")
+                        CheckBox {
+                            objectName: "followBandplan"
+                            text: "Mode Follow Bandplan"
+                            checked: dialog.radio.followBandplan
+                            onToggled: dialog.radio.followBandplan = checked
+                        }
+                    }
                     // Memory receivers under a heading of their own, at the bottom of the
                     // page (requested by the author, 20 Dec 2026).
                     Label { text: qsTr("Memory-Receiver"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "memoryRxHeading"; visible: !dialog.web }

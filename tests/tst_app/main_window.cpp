@@ -2726,23 +2726,7 @@ void TstApp::mainWindowSideBarValues() {
         QVERIFY(band && header && filter && notch);
         // Band, header and Filter lie in different items: in scene coordinates.
         const auto top = [](QQuickItem* i) { return i->mapToScene(QPointF()).y(); };
-        // Mode Follow Bandplan goes below both, at the same spacing.
-        auto* follow = findIn<QQuickItem>(window, QStringLiteral("followBandplan"));
-        QVERIFY(follow != nullptr);
-        QCOMPARE(top(follow) - (top(band) + band->height()), 6.0);
-        QCOMPARE(top(header) - (top(follow) + follow->height()), 6.0);
-        QVERIFY(follow->width() <= row->width());
-        {
-            auto& radio = *mainWindow_->radio;
-            auto* box = findIn<QQuickItem>(follow, QStringLiteral("checkBox"));
-            auto* label = findIn<QQuickItem>(follow, QStringLiteral("checkLabel"));
-            QVERIFY(box && label);
-            QVERIFY(!label->property("truncated").toBool());
-            QVERIFY(!radio.followBandplan() && !box->property("checked").toBool());
-            radio.setFollowBandplan(true);
-            QTRY_VERIFY(box->property("checked").toBool());
-            radio.setFollowBandplan(false);
-        }
+        QCOMPARE(top(header) - (top(band) + band->height()), 6.0);
         const double gap1 = top(filter) - (top(header) + header->height());
         const double gap2 = notch->y() - (filter->y() + filter->height());
         QCOMPARE(gap1, gap2);
@@ -6740,6 +6724,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                 // Memory-Receiver at the very bottom: 1 to 8, eight by default
                 // (requested by the author, 17 Dec 2026).
                 {
+                    QVERIFY(yOf("modeShownFlow") < yOf("followBandplan"));
+                    QVERIFY(yOf("followBandplan") < yOf("memoryRxHeading"));
                     QVERIFY(yOf("modeShownFlow") < yOf("memoryReceiversBox"));
                     QQuickItem* count = findItem(page, QStringLiteral("memoryReceiversBox"));
                     QCOMPARE(count->property("count").toInt(), 8);
@@ -6799,6 +6785,17 @@ void TstApp::mainWindowSettingsTrxControl() {
                     // arrangement of the columns.
                     QVERIFY(findItem(page, QStringLiteral("memoryRxLayoutBox")) == nullptr);
                     QVERIFY(findItem(page, QStringLiteral("sidebarStyleBox")) == nullptr);
+                }
+                // Mode Follow Bandplan right below the modes, off as delivered and not
+                // locked by a standard layout (requested by the author, 2 Jan 2027).
+                {
+                    QQuickItem* follow = findItem(page, QStringLiteral("followBandplan"));
+                    QVERIFY(follow != nullptr && follow->isVisible() && follow->isEnabled());
+                    QVERIFY(!radio.followBandplan() && !follow->property("checked").toBool());
+                    QVERIFY(QMetaObject::invokeMethod(follow, "click"));
+                    QVERIFY(radio.followBandplan());
+                    radio.setFollowBandplan(false);
+                    QTRY_VERIFY(!follow->property("checked").toBool());
                 }
                 // Under a heading of its own, below it ref. level, range and split of
                 // the small band scopes, for all receivers (requested by the author,

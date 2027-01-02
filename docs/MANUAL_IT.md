@@ -749,7 +749,7 @@ quello del transponder a banda stretta, su 2 m, 70 cm, 23 cm e 13 cm il band
 plan del DARC per la Regione 1 IARU. Mostra dove si trovano CW, SSB, digitali,
 fari, FM, ponti ripetitori e satelliti.
 
-**Mode Follow Bandplan**, nel gruppo *Band/Mode*, imposta il modo secondo il band plan.
+**Mode Follow Bandplan**, in *Impostazioni > Aspetto*, imposta il modo secondo il band plan.
 Di fabbrica è spento. Se lo spunta, StyXmtr cambia modo appena il VFO si ferma in un
 altro segmento:
 
@@ -3024,6 +3024,9 @@ Con **Fila di pannelli 1: Un solo pannello alla volta** vale lo stesso per le vi
 In **Modi nel menu Modo** stabilite quali modi offre l'elenco **Modo** nella
 barra laterale. I modi deselezionati spariscono solo lì; via MIDI e rigctld
 restano disponibili. Il modo attuale resta sempre nell'elenco.
+
+Subito sotto c'è la spunta **Mode Follow Bandplan**. Imposta il modo secondo il band plan
+(sezione 5.1) e vale per tutti i layout.
 
 In fondo alla pagina c’è il titolo **Ricevitori Memory**. In **Numero di ricevitori Memory** sceglie quanti ricevitori mostra la colonna sul bordo sinistro, da 1 a 8, sempre a partire da MR1. Il numero fa parte del layout: Def#1 e Def#3 ne mostrano due, Def#2 quattro. In **Cavo audio virtuale** può dare a ogni ricevitore mostrato un cavo proprio verso un altro programma (sezione 6.4). Con due ricevitori nella colonna, anche qui ci sono due campi. Sotto regola in una volta i piccoli bandscope di tutti i ricevitori Memory: **Livello rif.** alza o abbassa la curva (da −40 a +40 dB), **Ampiezza** fissa quanti dB mostra l’altezza (da 20 a 120 dB) e **Ripartizione spettro | cascata** divide l’altezza tra lo spettro in alto e la cascata in basso (dal 15 all’85 %). Di fabbrica valgono 0 dB, 60 dB e 38 | 62 %, come nella vista dettaglio. Questi tre valori non appartengono a nessun layout e si possono cambiare anche in un layout standard.
 
