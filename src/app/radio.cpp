@@ -6,6 +6,7 @@
 #include "app/web_rig.h"
 #include "app/machine_info.h"
 #include "dsp/rade.h"
+#include "core/bandplan.h"
 #include "core/bands.h"
 #include "core/config.h"
 #include "app/audio_devices.h"
@@ -60,6 +61,8 @@ constexpr std::size_t kMaxQueued = 16;
 // Remembered for the next start.
 const QString kFrequencyKey = QStringLiteral("radio/frequency_hz");
 const QString kModeKey = QStringLiteral("radio/mode");
+const QString kFollowBandplanKey = QStringLiteral("radio/follow_bandplan");
+constexpr int kBandplanRestMs = 300;
 const QString kAutoRitKey = QStringLiteral("radio/auto_rit");
 const QString kBeaconPinKey = QStringLiteral("radio/beacon_pin");
 const QString kMemoryRxOutputKey = QStringLiteral("audio/memory_rx_output%1"); // MR number
@@ -246,18 +249,23 @@ Radio::Radio(Value config, Options options, QObject* parent)
     // stays out.
     connectModem(*hamdrm_);
     connectModem(*altModem_);
-    // From the event loop: first whoever reports something finishes, for example a click on
-    // Send between the end of one transmission and the start of the next.
-    modemModeTimer_.setSingleShot(true);
-    connect(&modemModeTimer_, &QTimer::timeout, this, &Radio::followModems);
-    connect(this, &Radio::stateChanged, this, [this] { modemModeTimer_.start(0); });
-    connect(this, &Radio::connectedChanged, this, [this] { modemModeTimer_.start(0); });
-    connect(transmit_.get(), &Transmit::onAirChanged, this, [this] { modemModeTimer_.start(0); });
     for (FileModem* modem : {static_cast<FileModem*>(hamdrm_.get()), static_cast<FileModem*>(altModem_.get())}) {
         if (modem->receivesFromStart()) {
             modem->start();
         }
     }
+    // Mode Follow Bandplan: once the VFO rests, so that fast tuning does not switch through
+    // every piece on the way.
+    followBandplan_ = QSettings().value(kFollowBandplanKey, false).toBool();
+    planTimer_.setSingleShot(true);
+    planTimer_.setInterval(kBandplanRestMs);
+    connect(&planTimer_, &QTimer::timeout, this, &Radio::applyBandplan);
+    connect(this, &Radio::stateChanged, this, &Radio::watchBandplan);
+    connect(transmit_.get(), &Transmit::onAirChanged, this, [this] {
+        if (followBandplan_ && !transmit_->onAir()) {
+            planTimer_.start(); // tuned while transmitting
+        }
+    });
     // I/Q recording: in the rig; here only whether it is possible and where to.
     iqRecorder_->setFolderSource([this] { return recorder_->folder(); });
     iqRecorder_->setCall([this](const std::string& name, std::vector<Value> args) {
@@ -551,11 +559,7 @@ void Radio::connectModem(FileModem& modem) {
                                  transmit_->settings().value(QStringLiteral("rf_power")).toString()};
                      },
                      [this](std::vector<std::int16_t> pcm) { return transmit_->playTone(std::move(pcm)); },
-                     [this] { transmit_->stopTone(); }, [this] { return transmit_->toneSeconds(); },
-                     [this](const QString& mode) { enterModemMode(mode); }});
-    for (const auto changed : {&FileModem::stateChanged, &FileModem::sendingChanged, &FileModem::panelsChanged}) {
-        connect(&modem, changed, this, [this] { modemModeTimer_.start(0); });
-    }
+                     [this] { transmit_->stopTone(); }, [this] { return transmit_->toneSeconds(); }});
     connect(transmit_.get(), &Transmit::toneEnded, &modem, &FileModem::played);
     connect(transmit_.get(), &Transmit::meterChanged, &modem,
             [this, &modem] { modem.reduced(transmit_->meter().value(QStringLiteral("alc_db")).toDouble()); });
@@ -567,40 +571,6 @@ void Radio::connectModem(FileModem& modem) {
     connect(this, &Radio::stateChanged, &modem, &FileModem::stationChanged);
     connect(this, &Radio::stationChanged, &modem, &FileModem::stationChanged);
     connect(this, &Radio::callsignChanged, &modem, &FileModem::stationChanged);
-}
-
-void Radio::enterModemMode(const QString& mode) {
-    modeBeforeModem_ = mode_; // first, because changing the mode remembers it for the next start
-    changeMode(mode, false);
-    if (!FileModem::isDataMode(mode_)) {
-        modeBeforeModem_.clear(); // refused
-    }
-}
-
-// HamDRM and ALT-Modem switch to USB-D as soon as one of them is in use, and back once none
-// is (requested by the author, 2 Jan 2027). Whoever chooses another mode meanwhile keeps
-// it, until a modem is taken into use again.
-void Radio::followModems() {
-    if (!connected_ || !transmit_ || transmit_->onAir()) {
-        return; // comes again when that changes
-    }
-    if (!FileModem::isDataMode(mode_)) {
-        modeBeforeModem_.clear();
-    }
-    std::vector<const FileModem*> inUse;
-    bool another = false;
-    for (const FileModem* modem : {static_cast<FileModem*>(hamdrm_.get()), static_cast<FileModem*>(altModem_.get())}) {
-        if (modem->inUse()) {
-            inUse.push_back(modem);
-            another = another || std::ranges::find(modemsInUse_, modem) == modemsInUse_.end();
-        }
-    }
-    modemsInUse_ = inUse;
-    if (another && !FileModem::isDataMode(mode_)) {
-        enterModemMode(QStringLiteral("USB-D"));
-    } else if (inUse.empty() && !modeBeforeModem_.isEmpty()) {
-        changeMode(std::exchange(modeBeforeModem_, {}), false);
-    }
 }
 
 Radio::~Radio() {
@@ -2043,6 +2013,7 @@ void Radio::opened(const QString& error) {
     restoreRig();
     restoreScope();
     refresh(); // sets the data path for the remembered mode
+    keepMode(); // as remembered
     if (remote != nullptr && hearsNoOwnSignal() && !remote->has("simplex")) {
         setError(QStringLiteral("Die StyXmtr-Bridge ist älter und kennt kein Simplex: Der Empfang läuft beim Senden "
                                 "weiter. Bitte dort StyXmtr aktualisieren."));
@@ -2055,8 +2026,6 @@ void Radio::close() {
     if (tuneSaveTimer_.isActive()) {
         saveTuning(); // do not lose the queued frequency
     }
-    modeBeforeModem_.clear(); // remembered, the next connection starts with it
-    modemsInUse_.clear();
     meterTimer_.stop();
     if (recorder_->recordingNow()) {
         recorder_->toggleRecord(); // without a device there is no more receive audio: stop and save
@@ -2214,17 +2183,93 @@ void Radio::noteTuningStep(double stepHz) {
     }
 }
 
-void Radio::setMode(const QString& mode) {
-    changeMode(mode, true);
+namespace {
+
+double planPieceAt(double hz) {
+    const bandplan::Piece* piece = bandplan::pieceAt(hz);
+    return piece != nullptr ? piece->lowHz : 0.0;
 }
 
-void Radio::changeMode(const QString& mode, bool toCallingFrequency) {
+} // namespace
+
+void Radio::setFollowBandplan(bool on) {
+    if (on == followBandplan_) {
+        return;
+    }
+    followBandplan_ = on;
+    QSettings().setValue(kFollowBandplanKey, on);
+    planTimer_.stop();
+    if (on) {
+        planHz_ = frequencyHz_;
+        planPiece_ = -1.0; // at once for where the VFO is
+        applyBandplan();
+    }
+    Q_EMIT followBandplanChanged();
+}
+
+QVariantList Radio::bandPlan(const QString& band) const {
+    QVariantList out;
+    for (const bandplan::Piece& piece : bandplan::planFor(band.toStdString())) {
+        out << QVariant(QVariantList{piece.lowHz, piece.highHz, QString::fromStdString(piece.kind),
+                                     QString::fromStdString(piece.name)});
+    }
+    return out;
+}
+
+void Radio::keepMode() {
+    planTimer_.stop();
+    planHz_ = frequencyHz_;
+    planPiece_ = planPieceAt(frequencyHz_);
+}
+
+void Radio::watchBandplan() {
+    if (!followBandplan_ || !connected_ || frequencyHz_ == planHz_) {
+        return;
+    }
+    planHz_ = frequencyHz_;
+    if (planPieceAt(frequencyHz_) == planPiece_) {
+        planTimer_.stop();
+    } else if (modeChosen_.isValid() && modeChosen_.elapsed() < kBandplanRestMs) {
+        keepMode(); // a program sets the mode first and then the frequency
+    } else {
+        planTimer_.start();
+    }
+}
+
+void Radio::applyBandplan() {
+    // Both come back here when they are over, the calibration with the mode from before.
+    if (!followBandplan_ || !connected_ || transmit_->onAir() || !txCalibrationRestore_.isEmpty()) {
+        return;
+    }
+    const double at = planPieceAt(frequencyHz_);
+    if (at == planPiece_) {
+        return;
+    }
+    planPiece_ = at;
+    const bandplan::Piece* piece = bandplan::pieceAt(frequencyHz_);
+    if (piece == nullptr || bandplan::suits(mode_.toStdString(), piece->mode)) {
+        return;
+    }
+    const QString mode = QString::fromStdString(piece->mode);
+    if (modes().contains(mode)) {
+        log::info(kLog, "Bandplan: " + piece->mode);
+        changeMode(mode);
+    }
+}
+
+void Radio::setMode(const QString& mode) {
+    modeChosen_.start();
+    changeMode(mode);
+    keepMode();
+}
+
+void Radio::changeMode(const QString& mode) {
     // FreeDV on QO-100: selecting RADE or RADE V2 lands with VFO A on the
     // calling frequency, split off. Always; the checkbox under FreeDV only
     // switches the marker above the waterfall. Only when switching into it,
     // not RADE <-> RADE2. If FreeDV is enabled for the whole NB transponder,
     // the frequency stays.
-    const bool toCalling = toCallingFrequency && isRade(mode) && !isRade(mode_) && !radeWholeNb() &&
+    const bool toCalling = isRade(mode) && !isRade(mode_) && !radeWholeNb() &&
                            band_.value(QStringLiteral("band")).toString() == QLatin1String("qo100");
     if (attempt([&] {
             client_->call("set_rig_mode", {Value::string(mode.toStdString())});
@@ -2745,8 +2790,7 @@ void Radio::saveTuning() {
         QSettings settings;
         settings.setValue(kFrequencyKey, frequencyHz_);
         if (!mode_.isEmpty()) {
-            // What a modem has switched to lasts only as long as the modem is in use.
-            settings.setValue(kModeKey, startMode(modeBeforeModem_.isEmpty() ? mode_ : modeBeforeModem_));
+            settings.setValue(kModeKey, startMode(mode_));
         }
         savedFrequencyHz_ = frequencyHz_;
         savedMode_ = mode_;

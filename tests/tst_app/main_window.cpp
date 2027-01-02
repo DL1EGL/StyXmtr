@@ -2726,7 +2726,23 @@ void TstApp::mainWindowSideBarValues() {
         QVERIFY(band && header && filter && notch);
         // Band, header and Filter lie in different items: in scene coordinates.
         const auto top = [](QQuickItem* i) { return i->mapToScene(QPointF()).y(); };
-        QCOMPARE(top(header) - (top(band) + band->height()), 6.0);
+        // Mode Follow Bandplan goes below both, at the same spacing.
+        auto* follow = findIn<QQuickItem>(window, QStringLiteral("followBandplan"));
+        QVERIFY(follow != nullptr);
+        QCOMPARE(top(follow) - (top(band) + band->height()), 6.0);
+        QCOMPARE(top(header) - (top(follow) + follow->height()), 6.0);
+        QVERIFY(follow->width() <= row->width());
+        {
+            auto& radio = *mainWindow_->radio;
+            auto* box = findIn<QQuickItem>(follow, QStringLiteral("checkBox"));
+            auto* label = findIn<QQuickItem>(follow, QStringLiteral("checkLabel"));
+            QVERIFY(box && label);
+            QVERIFY(!label->property("truncated").toBool());
+            QVERIFY(!radio.followBandplan() && !box->property("checked").toBool());
+            radio.setFollowBandplan(true);
+            QTRY_VERIFY(box->property("checked").toBool());
+            radio.setFollowBandplan(false);
+        }
         const double gap1 = top(filter) - (top(header) + header->height());
         const double gap2 = notch->y() - (filter->y() + filter->height());
         QCOMPARE(gap1, gap2);
@@ -3349,15 +3365,13 @@ void TstApp::mainWindowFineTuneGuides() {
     };
     const QString hamdrm = QStringLiteral("hamdrm");
     const QString alt = QStringLiteral("alt");
-    // Opening a panel switches to USB-D, closing it back.
+    // Opening a panel leaves the mode alone.
     show(false, false);
     radio.hamdrm()->start();
     radio.setMode(QStringLiteral("USB"));
-    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
     show(true, false);
-    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
-    show(false, false);
-    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+    QTest::qWait(300);
+    QCOMPARE(radio.mode(), QStringLiteral("USB"));
     for (const Case& c :
          {Case{"USB", true, true, {}}, Case{"USB-D", false, false, {}}, Case{"USB-D", true, false, {hamdrm}},
           Case{"USB-D", false, true, {alt}}, Case{"USB-D", true, true, {hamdrm, alt}},
@@ -3368,7 +3382,6 @@ void TstApp::mainWindowFineTuneGuides() {
             qInfo() << "ohne" << mode;
             continue;
         }
-        // The panel first: with Receive on it switches to USB-D, the mode chosen then stays.
         show(c.hamdrm, c.alt);
         QCOMPARE(shown("hamdrmPanel"), c.hamdrm);
         QCOMPARE(shown("altPanel"), c.alt);
@@ -5726,19 +5739,14 @@ void TstApp::mainWindowBandPlans() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
     }
-    auto& engine = *mainWindow_->engine;
     QQuickWindow* window = mainWindow_->window;
     app::WaterfallItem* waterfall = mainWindow_->waterfall;
     {
-        auto* choices = engine.singletonInstance<QObject*>("StyxMTR", "Choices");
-        QVERIFY(choices != nullptr);
-        const QVariantMap plans = choices->property("bandPlans").toMap();
         const QStringList kinds{QStringLiteral("cw"),     QStringLiteral("digital"), QStringLiteral("phone"),
                                 QStringLiteral("beacon"), QStringLiteral("fm"),      QStringLiteral("sat"),
                                 QStringLiteral("other")};
-        QCOMPARE(plans.size(), int(bands::directBands().size()));
         for (const bands::DirectBand& band : bands::directBands()) {
-            const QVariantList plan = plans.value(QString::fromStdString(band.key)).toList();
+            const QVariantList plan = mainWindow_->radio->bandPlan(QString::fromStdString(band.key));
             QVERIFY2(!plan.isEmpty(), band.key.c_str());
             double previous = -1.0;
             for (const QVariant& piece : plan) {

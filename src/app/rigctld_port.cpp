@@ -74,6 +74,9 @@ public:
             return "Das Rig ist nicht offen.";
         }
         radio_.setFrequency(double(hz));
+        if (Radio::isDataMode(radio_.mode())) {
+            radio_.keepMode(); // a data program such as WSJT-X chooses the mode itself
+        }
         return tuned(hz);
     }
 
@@ -656,6 +659,9 @@ private:
             return tuned;
         }
         const QString mode = slot.value(QStringLiteral("mode")).toString();
+        if (!mode.isEmpty()) {
+            radio_.keepMode();
+        }
         if (!mode.isEmpty() && mode != radio_.mode()) {
             const rigctld::Outcome moded = rigCall([&] { radio_.setMode(mode); });
             if (moded != rigctld::Outcome::Ok) {

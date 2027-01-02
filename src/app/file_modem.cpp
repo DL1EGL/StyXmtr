@@ -1303,28 +1303,8 @@ QString FileModem::readyKey(const QString& path) const {
         .arg(format_.value(QStringLiteral("quality")).toString());
 }
 
-bool FileModem::isDataMode(const QString& mode) {
-    return mode == QLatin1String("USB-D") || mode == QLatin1String("LSB-D");
-}
-
-bool FileModem::inUse() const {
-    return (running_ && panels_ > 0) || !sending_.value(QStringLiteral("phase")).toString().isEmpty();
-}
-
-void FileModem::panelShown(bool on) {
-    panels_ = std::max(0, panels_ + (on ? 1 : -1));
-    Q_EMIT panelsChanged();
-}
-
-// Why nothing can be sent now; "" if it can. What goes out without a click needs the data
-// mode to be there already.
+// Why nothing can be sent now; "" if it can.
 QString FileModem::problem() const {
-    const QString why = problemBesidesMode();
-    const bool fits = !sender_.station || isDataMode(sender_.station().mode);
-    return why.isEmpty() && !fits ? QStringLiteral("mode") : why;
-}
-
-QString FileModem::problemBesidesMode() const {
     const Station s = sender_.station ? sender_.station() : Station();
     if (!s.connected) {
         return QStringLiteral("disconnected");
@@ -1335,15 +1315,10 @@ QString FileModem::problemBesidesMode() const {
     if (s.callsign.isEmpty()) {
         return QStringLiteral("callsign");
     }
-    return s.onAir && !playing_ ? QStringLiteral("busy") : QString();
-}
-
-// For what the operator sends with a click. False: it cannot go out.
-bool FileModem::enterDataMode() {
-    if (problem() == QLatin1String("mode") && sender_.setMode) {
-        sender_.setMode(QStringLiteral("USB-D"));
+    if (s.mode != QLatin1String("USB-D") && s.mode != QLatin1String("LSB-D")) {
+        return QStringLiteral("mode");
     }
-    return problem().isEmpty();
+    return s.onAir && !playing_ ? QStringLiteral("busy") : QString();
 }
 
 sstvimage::Prepared FileModem::prepare(const std::vector<std::uint8_t>& file, int size,
@@ -1405,7 +1380,7 @@ void FileModem::updateSendInfo() {
     ready_.removeIf([&](const auto& entry) { return !keys.contains(entry.key()); });
 
     const Station s = sender_.station ? sender_.station() : Station();
-    const QString station = problemBesidesMode();
+    const QString station = problem();
     QString why = station;
     if (why.isEmpty() && s.pttLimitS > 0 && longest > s.pttLimitS) {
         why = QStringLiteral("tooLong");
@@ -1436,9 +1411,9 @@ void FileModem::stationChanged() {
     updateAdvice();
     // Every step of the dial comes here; look at the files only if it matters.
     const Station s = sender_.station ? sender_.station() : Station();
-    const QString summary = QString::number(s.pttLimitS);
+    const QString summary = s.mode + QString::number(s.pttLimitS);
     // Against what is shown: updateSendInfo() also runs without coming through here.
-    if (summary != stationShown_ || problemBesidesMode() != sendInfo_.value(QStringLiteral("station")).toString()) {
+    if (summary != stationShown_ || why != sendInfo_.value(QStringLiteral("station")).toString()) {
         stationShown_ = summary;
         updateSendInfo();
     }
@@ -1448,7 +1423,7 @@ void FileModem::send() {
     updateSendInfo();
     const QString why = sendInfo_.value(QStringLiteral("problem")).toString();
     if (!sending_.value(QStringLiteral("phase")).toString().isEmpty() || !why.isEmpty() ||
-        sendInfo_.value(QStringLiteral("preparing")).toBool() || !enterDataMode()) {
+        sendInfo_.value(QStringLiteral("preparing")).toBool()) {
         return;
     }
     finishSending({});
@@ -1468,7 +1443,7 @@ void FileModem::nextRound() {
 // Something between two pictures or rounds, or on its own. False: not now.
 bool FileModem::beginExtra() {
     const QString phase = sending_.value(QStringLiteral("phase")).toString();
-    if ((!phase.isEmpty() && phase != QLatin1String("waiting")) || !enterDataMode()) {
+    if (!problem().isEmpty() || (!phase.isEmpty() && phase != QLatin1String("waiting"))) {
         return false;
     }
     if (phase.isEmpty()) {

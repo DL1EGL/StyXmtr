@@ -22,6 +22,7 @@
 
 #include "base/threads.h"
 #include "core/bands.h"
+#include "core/bandplan.h"
 #include "core/config.h"
 #include "core/ed25519.h"
 #include "core/licensing.h"
@@ -657,6 +658,35 @@ private Q_SLOTS:
         QCOMPARE(core::Config::fromDict(saved).number("watchdog_s"), 900.0);
         saved.set("watchdog_s", Value::number(300.0));
         QCOMPARE(core::Config::fromDict(saved).number("watchdog_s"), 300.0);
+    }
+
+    void bandplan_modes() {
+        const auto at = [](double hz) {
+            const bandplan::Piece* piece = bandplan::pieceAt(hz);
+            return piece == nullptr ? std::string("none") : piece->mode;
+        };
+        QCOMPARE(at(10'489'502'000.0), std::string("CW"));
+        QCOMPARE(at(10'489'539'999.0), std::string("CW"));
+        QCOMPARE(at(10'489'540'000.0), std::string("USB-D")); // an edge belongs to the upper piece
+        QCOMPARE(at(10'489'630'000.0), std::string("USB-D"));
+        QCOMPARE(at(10'489'650'000.0), std::string("USB"));
+        QCOMPARE(at(10'489'750'000.0), std::string());
+        QCOMPARE(at(10'489'800'000.0), std::string("USB"));
+        QCOMPARE(at(10'489'900'000.0), std::string());
+        QCOMPARE(at(144'050'000.0), std::string("CW"));
+        QCOMPARE(at(144'174'000.0), std::string("USB-D"));
+        QCOMPARE(at(144'300'000.0), std::string("USB"));
+        QCOMPARE(at(144'800'000.0), std::string("FM"));
+        QCOMPARE(at(145'500'000.0), std::string("FM"));
+        QCOMPARE(at(145'900'000.0), std::string());
+        QCOMPARE(at(432'200'000.0), std::string("USB"));
+        QCOMPARE(at(1'298'500'000.0), std::string("FM"));
+        QCOMPARE(at(2'320'200'000.0), std::string("USB"));
+        QCOMPARE(at(7'074'000.0), std::string("none"));
+        QVERIFY(bandplan::planFor("general").empty());
+        QVERIFY(bandplan::suits("CW-R", "CW") && bandplan::suits("RADE2", "USB-D") && bandplan::suits("RADE", "USB"));
+        QVERIFY(bandplan::suits("AM", ""));
+        QVERIFY(!bandplan::suits("USB", "USB-D") && !bandplan::suits("LSB", "USB") && !bandplan::suits("RADE", "CW"));
     }
 
     void die_baken_wie_in_python() {

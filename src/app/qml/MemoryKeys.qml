@@ -68,6 +68,8 @@ RowLayout {
         radio.setFrequency(slot.hz, true) // jump: a zoomed bandscope follows
         if (slot.mode && slot.mode !== radio.mode)
             radio.setMode(slot.mode)
+        else if (slot.mode)
+            radio.keepMode()
         if (dataModes.indexOf(slot.mode || radio.mode) >= 0)
             return
         for (const key of rxKeys) {

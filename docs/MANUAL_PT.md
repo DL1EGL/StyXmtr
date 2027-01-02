@@ -731,6 +731,25 @@ QO-100 o do transponder de banda estreita, em 2 m, 70 cm, 23 cm e 13 cm o
 plano de banda do DARC para a Região 1 da IARU. Mostra onde ficam CW, SSB,
 digitais, faróis, FM, repetidores e satélites.
 
+**Mode Follow Bandplan**, no grupo *Band/Mode*, ajusta o modo segundo o plano de banda.
+De fábrica está desligado. Se o marcar, o StyXmtr muda de modo assim que o VFO pára
+noutro segmento:
+
+| Segmento | Modo |
+|---|---|
+| CW e faróis | CW |
+| Digital no QO-100, MGM nos 2 m | USB-D |
+| SSB | USB |
+| FM e repetidores, e ainda DIGI nos 2 m (packet radio e APRS) | N-FM |
+| MIX, SAT, ATV, DATV, LINK/DV, no QO-100 o farol central e o superior | fica como está |
+
+Se depois escolher outro modo à mão, vale até ao segmento seguinte. Fica também o que já
+serve, por exemplo CW-R no segmento CW ou RADE V2 no digital. Os botões de memória, os
+recetores de memória e as etiquetas de frequência trazem o seu próprio modo, que tem
+prioridade. O mesmo vale para o WSJT-X e outros programas que sintonizam por rigctld ou
+TCI num modo de dados. Enquanto transmite, nada muda. Nas bandas sem a faixa do plano de
+banda, como as ondas curtas, a opção não faz nada.
+
 Por cima da cascata aparecem ainda marcas verdes, as marcas de frequência.
 De origem são cinco no QO-100: **WSJT-X** em 10489,540 MHz, **FreeDV** em
 10489,640 MHz, **HamDRM** em 10489,630 MHz, **BC** para Broadcast em
@@ -1779,17 +1798,10 @@ segunda estação por rádio.
 
 ![A secção HamDRM. À esquerda as definições para transmitir, à direita uma imagem a chegar.](images/pt/hamdrm.png)
 
-**Receber.** **Receive** inicia a procura. Enquanto a secção estiver aberta e o Receive
-ligado, o StyXmtr muda para USB-D. Aí o NR e o Auto notch estão desligados, pois ambos
-prejudicam o sinal. Se fechar a secção ou desligar o Receive, volta o modo anterior. Se
-entretanto escolher outro modo, a sua escolha mantém-se.
-
-Com a secção fechada, o Receive continua a procurar no modo que estiver definido. Funciona
-bem em USB sem NR nem Auto notch, mas o **REQ Auto** só transmite em USB-D e LSB-D. Se
-definiu um cabo de áudio para USB-D (secção 9.1), o áudio de receção vai para lá enquanto
-a secção estiver aberta, e não para o altifalante.
-
-O StyXmtr reconhece sozinho o modo, a QAM e a
+**Receber.** Selecione USB-D. No segmento digital do QO-100, o *Mode Follow Bandplan*
+(secção 5.1) trata disso. USB também serve, mas desligue aí o NR e o Auto notch, ambos
+prejudicam o sinal. O **REQ Auto** só transmite em USB-D e LSB-D.
+**Receive** inicia a procura. O StyXmtr reconhece sozinho o modo, a QAM e a
 largura. À direita da imagem, uma barra mostra cada segmento que já chegou. O
 indicativo, o nome do ficheiro e os dados do sinal estão na mesma moldura que a
 imagem, à sua direita. Se a
@@ -1821,9 +1833,8 @@ esvazia-se até tudo ter saído. Ao lado lê quanto há para transmitir, quanto 
 quanto dura a transmissão e quanto falta.
 
 Para transmitir, o StyXmtr precisa do seu indicativo nas definições. A
-transmissão faz-se em USB-D ou LSB-D. Noutro modo, o StyXmtr muda para USB-D
-quando clica em Send e, depois da transmissão, volta atrás assim que o USB-D já não for
-preciso.
+transmissão faz-se em USB-D ou LSB-D. Noutro modo, o **Send** está bloqueado e
+o StyXmtr indica por baixo o motivo.
 O microfone e o roger beep ficam desligados. Se uma imagem demorar mais do que o
 temporizador PTT permite (5 minutos de fábrica), o StyXmtr bloqueia a
 transmissão. A frequência é escolhida por si; o StyXmtr não limita o HamDRM a uma
@@ -1992,8 +2003,8 @@ construído, para que também outros programas o possam emitir e ler.
 
 A secção está disposta como o HamDRM (secção 7.8) e usa-se da mesma forma: **Receive**, a
 lista para transmitir, **Folder**, **Large**, **Repeat**, a leitura da própria transmissão, **Autoteste**, **REQ Missing**,
-**REQ Auto**, **Resend**, **REQ Ack Auto** e as mensagens. Também aqui o StyXmtr muda
-para USB-D, e também aqui: nunca mais forte do que o farol.
+**REQ Auto**, **Resend**, **REQ Ack Auto** e as mensagens. Também aqui: USB ou USB-D, NR e
+Auto notch desligados, e nunca mais forte do que o farol.
 
 **Ler a própria transmissão** mostra, enquanto transmite via QO-100, o que volta do
 satélite: imagem, segmentos e S/N. Assim vê se a sua potência chega, e depois o

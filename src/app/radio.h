@@ -232,6 +232,8 @@ class Radio : public QObject {
     // RADE and RADE V2 on the whole NB transponder instead of only in the DIGI
     // segment, off by default.
     Q_PROPERTY(bool radeWholeNb READ radeWholeNb WRITE setRadeWholeNb NOTIFY radeWholeNbChanged)
+    // The mode follows the band plan (core/bandplan.h), off by default.
+    Q_PROPERTY(bool followBandplan READ followBandplan WRITE setFollowBandplan NOTIFY followBandplanChanged)
     // Detail view (IF around the VFO, AF) and beacon view, only while wanted.
     Q_PROPERTY(QVariantMap detailView READ detailView NOTIFY viewsChanged)
     Q_PROPERTY(QVariantMap beaconView READ beaconView NOTIFY viewsChanged)
@@ -397,6 +399,13 @@ public:
     void setRadeCatch(bool on);
     QVariantList digitalGuides() const;
     bool radeWholeNb() const;
+    bool followBandplan() const { return followBandplan_; }
+    void setFollowBandplan(bool on);
+    // The plan for a band (key from band.band), each [lowHz, highHz, kind, name].
+    Q_INVOKABLE QVariantList bandPlan(const QString& band) const;
+    // Mode and frequency were chosen together (memory, frequency label, data program): the
+    // band plan leaves the mode alone until the VFO reaches another piece of it.
+    Q_INVOKABLE void keepMode();
     void setRadeWholeNb(bool on);
     double radeCallingHz() const { return kRadeCallingHz; }
     static constexpr double kFirstRunSampleRateHz = 768'000.0;
@@ -736,6 +745,7 @@ Q_SIGNALS:
     void xoChanged();
     void radeCatchChanged();
     void radeWholeNbChanged();
+    void followBandplanChanged();
     void calibrationChanged();
     void txCalibrationChanged();
     void qtocChanged();
@@ -980,6 +990,16 @@ private:
     QString describe_;
     double frequencyHz_ = 0.0;
     bool inDigi_ = false; // last in the DIGI segment (radeLeftDigi)
+    // Mode Follow Bandplan. The mode changes once per piece of the plan, when the VFO has
+    // come to rest there; until the next piece the operator's own choice stands.
+    bool followBandplan_ = false;
+    double planHz_ = 0.0;    // the frequency last looked at
+    double planPiece_ = 0.0; // lower edge of the piece dealt with, 0 = outside, -1 = none yet
+    QTimer planTimer_;
+    QElapsedTimer modeChosen_;
+    void watchBandplan();
+    void applyBandplan();
+    void changeMode(const QString& mode);
     double txFrequencyHz_ = 0.0;
     QString mode_;
     double tuningLowHz_ = 0.0;
@@ -987,11 +1007,6 @@ private:
     int stepHz_ = 10;
     double savedFrequencyHz_ = 0.0; // last remembered, so that not every poll writes
     QString savedMode_;
-    // The mode before a modem needed a data mode, empty = nothing to return to; and the
-    // modems in use as of then.
-    QString modeBeforeModem_;
-    std::vector<const FileModem*> modemsInUse_;
-    QTimer modemModeTimer_;
     QVariantMap rx_;
     QVariantMap scope_;
     double levelDbfs_ = -300.0;
@@ -1055,9 +1070,6 @@ private:
     QVariantMap deviceNotice_;
     QTimer deviceNoticeTimer_;
     void connectModem(FileModem& modem);
-    void enterModemMode(const QString& mode);
-    void followModems();
-    void changeMode(const QString& mode, bool toCallingFrequency);
     void startAudio();
     void applyAfMute();
     double dataLevelDb(const char* key) const;

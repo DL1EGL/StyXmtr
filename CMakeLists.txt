@@ -65,6 +65,7 @@ target_compile_definitions(styxmtr_base PUBLIC
 
 add_library(styxmtr_core STATIC
     src/core/qo100.cpp
+    src/core/bandplan.cpp
     src/core/bands.cpp
     src/core/ed25519.cpp
     src/core/licensing.cpp

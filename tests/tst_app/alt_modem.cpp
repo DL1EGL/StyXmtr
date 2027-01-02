@@ -54,7 +54,7 @@ struct Node {
                              sent.push_back(std::move(pcm));
                              return true;
                          },
-                         [] {}, [] { return 1.0; }, [](const QString&) {}});
+                         [] {}, [] { return 1.0; }});
         modem.start();
     }
     QString now(const char* key) const { return modem.sending().value(QLatin1String(key)).toString(); }
@@ -204,7 +204,7 @@ void TstApp::fileModemsAskForAWholeSeries() {
                                   sent[i].push_back(std::move(pcm));
                                   return true;
                               },
-                              [] {}, [] { return 1.0; }, [](const QString&) {}});
+                              [] {}, [] { return 1.0; }});
         modems[i]->start();
     }
     app::FileModem& a = *modems[0];
@@ -424,7 +424,7 @@ void TstApp::fileModemsAnswerThemselves() {
                           sent.push_back(std::move(pcm));
                           return true;
                       },
-                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+                      [] {}, [] { return 1.0; }});
     modem->setAutoTiming({0.2, 0.0, 60.0, 0.3, 60.0});
     for (auto it = format.cbegin(); it != format.cend(); ++it) {
         modem->setTxFormat(it.key(), it.value());
@@ -519,7 +519,7 @@ void TstApp::fileModemsAnswerThemselves() {
                            theirs = std::move(pcm);
                            return true;
                        },
-                       [] {}, [] { return 1.0; }, [](const QString&) {}});
+                       [] {}, [] { return 1.0; }});
     QVERIFY(state("test").toBool());
     second->sendMessage(QStringLiteral("73"));
     QTRY_VERIFY(!theirs.empty());
@@ -688,83 +688,90 @@ void TstApp::altModemFreeAfterThePtt() {
     QCOMPARE(station(), QString());
 }
 
-// USB-D for as long as one of the two modems is in use, then back.
-void TstApp::fileModemsSwitchToUsbD() {
-    for (const char* key : {"hamdrm", "altmodem", "radio", "rx_settings", "vfo_settings"}) {
+// Mode Follow Bandplan: one change per piece of the plan, and never against a mode that was
+// chosen for the frequency.
+void TstApp::modeFollowsBandplan() {
+    for (const char* key : {"hamdrm", "altmodem", "radio", "rx_settings", "vfo_settings", "rade"}) {
         QSettings().remove(QLatin1String(key));
     }
+    const auto forget = qScopeGuard([] { QSettings().remove(QStringLiteral("radio")); });
     app::Radio radio(synthConfig(), {true, false, true});
     radio.open();
     QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 5000);
-    app::FileModem* alt = radio.altModem();
-    app::FileModem* hamdrm = radio.hamdrm();
     const auto stays = [&](const char* mode) {
-        QTest::qWait(400); // a report of the receivers comes four times a second
+        QTest::qWait(500); // longer than the VFO has to rest
         return radio.mode() == QLatin1String(mode);
     };
+    constexpr double kCw = 10'489'520'000.0;
+    constexpr double kNarrow = 10'489'560'000.0;
+    constexpr double kDigi = 10'489'600'000.0;
+    constexpr double kSsb = 10'489'700'000.0;
+    constexpr double kMixed = 10'489'900'000.0;
+
+    // Off by default.
+    QVERIFY(!radio.followBandplan());
     radio.setMode(QStringLiteral("USB"));
-    QVERIFY(alt->running() && hamdrm->running());
-    QVERIFY(stays("USB")); // Receive alone does not count
-
-    alt->panelShown(true);
+    radio.setFrequency(kCw);
+    QVERIFY(stays("USB"));
+    // Switched on, it applies at once.
+    radio.setFollowBandplan(true);
+    QCOMPARE(radio.mode(), QStringLiteral("CW"));
+    radio.setFrequency(kDigi);
+    QCOMPARE(radio.mode(), QStringLiteral("CW")); // not before the VFO rests
     QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
-    hamdrm->panelShown(true);
-    alt->panelShown(false);
-    QVERIFY(stays("USB-D")); // the other one still needs it
-    hamdrm->setReceive(false);
+    radio.setFrequency(kSsb);
     QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
-    hamdrm->setReceive(true);
+    // On the way through, nothing happens.
+    radio.setFrequency(kDigi);
+    radio.setFrequency(kSsb + 1'000.0);
+    QVERIFY(stays("USB"));
+    // Chosen by hand it stands, until the next piece.
+    radio.setMode(QStringLiteral("CW"));
+    radio.setFrequency(kSsb + 5'000.0);
+    QVERIFY(stays("CW"));
+    radio.setFrequency(kDigi);
     QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+    // Where the plan leaves it open, too.
+    radio.setFrequency(kMixed);
+    QVERIFY(stays("USB-D"));
+    radio.setFrequency(kCw);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("CW"));
+    // What suits the piece as well stays.
+    radio.setFrequency(kDigi);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+    radio.setMode(QStringLiteral("LSB-D"));
+    radio.setFrequency(kNarrow);
+    QVERIFY(stays("LSB-D"));
+    // Mode and frequency chosen together, in either order or with the mode already set.
+    radio.setFrequency(kSsb);
+    radio.setMode(QStringLiteral("CW"));
+    QVERIFY(stays("CW"));
+    radio.setMode(QStringLiteral("USB"));
+    radio.setFrequency(kCw);
+    QVERIFY(stays("USB"));
+    radio.setFrequency(kDigi);
+    radio.keepMode();
+    QVERIFY(stays("USB"));
+    // An open panel with Receive on no longer changes the mode.
+    QVERIFY(radio.altModem()->running() && radio.hamdrm()->running());
+    QVERIFY(stays("USB"));
+    // Not while transmitting, but afterwards.
+    radio.transmit()->setPtt(true);
+    QTRY_VERIFY(radio.transmit()->onAir());
+    radio.setFrequency(kCw);
+    QVERIFY(stays("USB"));
+    radio.transmit()->setPtt(false);
+    QTRY_VERIFY(!radio.transmit()->onAir());
+    QTRY_COMPARE(radio.mode(), QStringLiteral("CW"));
 
-    // The next start and the next connection know the mode from before.
-    QTRY_COMPARE_WITH_TIMEOUT(QSettings().value(QStringLiteral("radio/mode")).toString(), QStringLiteral("USB"), 3000);
-    QTest::qWait(1'300);
-    QCOMPARE(QSettings().value(QStringLiteral("radio/mode")).toString(), QStringLiteral("USB"));
+    // The next connection starts as remembered, and so does the switch.
+    radio.setMode(QStringLiteral("USB"));
     radio.close();
     radio.open();
     QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 5000);
-    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
-    hamdrm->panelShown(false);
-    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
-
-    // Whoever chooses another mode meanwhile keeps it, also afterwards.
-    alt->panelShown(true);
-    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
-    radio.setMode(QStringLiteral("CW"));
-    QVERIFY(stays("CW"));
-    alt->panelShown(false);
-    QVERIFY(stays("CW"));
-    // LSB-D fits as well, and with it nothing is to be undone.
-    radio.setMode(QStringLiteral("LSB-D"));
-    alt->panelShown(true);
-    QVERIFY(stays("LSB-D"));
-    alt->panelShown(false);
-    QVERIFY(stays("LSB-D"));
-
-    // Back to RADE on the same frequency, not on its calling frequency.
-    if (radio.modes().contains(QStringLiteral("RADE"))) {
-        radio.setMode(QStringLiteral("RADE"));
-        radio.setFrequency(10'489'650'000.0);
-        const double hz = radio.frequencyHz();
-        alt->panelShown(true);
-        QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
-        alt->panelShown(false);
-        QTRY_COMPARE(radio.mode(), QStringLiteral("RADE"));
-        QCOMPARE(radio.frequencyHz(), hz);
-    }
-
-    // Something going out counts without Receive and without a panel.
-    alt->setReceive(false);
-    radio.setMode(QStringLiteral("USB"));
-    const auto forget = qScopeGuard([] { QSettings().remove(QStringLiteral("station/callsign")); });
-    QCOMPARE(radio.setStationCallsign(QStringLiteral("DL1EGL")), QString());
-    QTRY_COMPARE(alt->sendInfo().value(QStringLiteral("station")).toString(), QString());
     QVERIFY(stays("USB"));
-    alt->sendMessage(QStringLiteral("73"));
-    QCOMPARE(radio.mode(), QStringLiteral("USB-D"));
-    QTRY_COMPARE_WITH_TIMEOUT(alt->messages().size(), qsizetype(1), 20'000);
-    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
-    QVERIFY(!radio.transmit()->onAir());
+    app::Radio next(synthConfig(), {true, false, true});
+    QVERIFY(next.followBandplan());
 }
 
 void TstApp::altModemPanel() {
@@ -827,7 +834,7 @@ void TstApp::altModemPanel() {
                           sent = std::move(pcm);
                           return true;
                       },
-                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+                      [] {}, [] { return 1.0; }});
     QTRY_VERIFY(!sender.sendInfo().value(QStringLiteral("preparing")).toBool());
     sender.send();
     QTRY_VERIFY(!sent.empty());
@@ -859,7 +866,7 @@ void TstApp::altModemPanel() {
              return app::FileModem::Station{
                  true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL2BBB"), 10'489'600'000.0, 900};
          },
-         [](std::vector<std::int16_t>) { return true; }, [] {}, [&] { return onAirS; }, [](const QString&) {}});
+         [](std::vector<std::int16_t>) { return true; }, [] {}, [&] { return onAirS; }});
     QTRY_VERIFY(!modem->sendInfo().value(QStringLiteral("preparing")).toBool());
     modem->send();
     // While it goes out: a bar that runs empty, the amounts and the time.
@@ -1016,7 +1023,7 @@ void TstApp::manualShotAltModem() {
     double onAirS = 0.0;
     modem->setFolderSource([&] { return dir.path(); });
     modem->setSender({[&] { return station("DL1EGL"); }, [](std::vector<std::int16_t>) { return true; }, [] {},
-                      [&] { return onAirS; }, [](const QString&) {}});
+                      [&] { return onAirS; }});
     modem->addSendFiles({QUrl::fromLocalFile(card("QSL-Card.jpg", QStringLiteral("DL1EGL"), Qt::darkBlue, Qt::gray)),
                          QUrl::fromLocalFile(card("Station.jpg", QStringLiteral("DL1EGL"), Qt::black, Qt::gray))});
     modem->setSendChecked(1, false);

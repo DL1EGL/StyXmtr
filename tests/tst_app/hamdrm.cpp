@@ -216,7 +216,7 @@ void TstApp::hamdrmSendsPictures() {
                           played.push_back(std::move(pcm));
                           return true;
                       },
-                      [&] { ++stops; }, [] { return 1.0; }, [&](const QString& mode) { station.mode = mode; }});
+                      [&] { ++stops; }, [] { return 1.0; }});
     const auto info = [&](const char* key) { return hamdrm.sendInfo().value(QLatin1String(key)); };
     const auto now = [&](const char* key) { return hamdrm.sending().value(QLatin1String(key)); };
     QCOMPARE(info("problem").toString(), QStringLiteral("none"));
@@ -378,17 +378,10 @@ void TstApp::hamdrmSendsPictures() {
     QCOMPARE(because([&] { station.pttLimitS = 5; }), QStringLiteral("tooLong"));
     QCOMPARE(info("problem").toString(), QString());
     QCOMPARE(played.size(), std::size_t(9));
-    // Another mode is no obstacle: Send changes it. But not while the operator talks.
-    station.mode = QStringLiteral("LSB");
-    station.onAir = true;
-    hamdrm.stationChanged();
+    // Sending does not change the mode.
+    QCOMPARE(because([&] { station.mode = QStringLiteral("LSB"); }), QStringLiteral("mode"));
+    QCOMPARE(played.size(), std::size_t(9));
     hamdrm.send();
-    QCOMPARE(station.mode, QStringLiteral("LSB"));
-    station.onAir = false;
-    hamdrm.stationChanged();
-    QCOMPARE(info("problem").toString(), QString());
-    hamdrm.send();
-    QCOMPARE(station.mode, QStringLiteral("USB-D"));
     QTRY_COMPARE(played.size(), std::size_t(10));
     // Changing the mode during a picture breaks it off.
     station.mode = QStringLiteral("CW");
@@ -483,7 +476,7 @@ void TstApp::hamdrmFillsGapsOnRequest() {
                                   sent.push_back(std::move(pcm));
                                   return true;
                               },
-                              [] {}, [] { return 1.0; }, [](const QString&) {}});
+                              [] {}, [] { return 1.0; }});
             hamdrm.start();
         }
         QString now(const char* key) const { return hamdrm.sending().value(QLatin1String(key)).toString(); }
@@ -716,7 +709,7 @@ void TstApp::hamdrmMonitorsItself() {
                           sent.push_back(std::move(pcm));
                           return true;
                       },
-                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+                      [] {}, [] { return 1.0; }});
     const auto state = [&](const char* key) { return hamdrm.state().value(QLatin1String(key)); };
     const auto info = [&](const char* key) { return hamdrm.pictureInfo().value(QLatin1String(key)); };
     const auto onAir = [](const std::vector<std::int16_t>& pcm) {
@@ -903,7 +896,7 @@ void TstApp::hamdrmExchangesMessages() {
                           played.push_back(std::move(pcm));
                           return true;
                       },
-                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+                      [] {}, [] { return 1.0; }});
     const QSignalSpy sent(&sender, &app::HamDrm::messageSent);
     const auto phase = [&] { return sender.sending().value(QStringLiteral("phase")).toString(); };
     const auto first = [](const app::HamDrm& h) { return h.messages().constFirst().toMap(); };
@@ -1061,7 +1054,7 @@ void TstApp::hamdrmSendsLargePictures() {
                           pcm = std::move(samples);
                           return true;
                       },
-                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+                      [] {}, [] { return 1.0; }});
     const auto info = [&](const char* key) { return hamdrm.sendInfo().value(QLatin1String(key)); };
     for (const int size : {854, 960, 1'024, 1'280}) {
         hamdrm.setTxFormat(QStringLiteral("size"), size);
@@ -1117,7 +1110,7 @@ void TstApp::hamdrmSendsFiles() {
                           played.push_back(std::move(pcm));
                           return true;
                       },
-                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+                      [] {}, [] { return 1.0; }});
     const auto info = [&](const char* key) { return sender.sendInfo().value(QLatin1String(key)); };
     for (const QString& bad : {write("prog.exe", "MZ"), write("falsch.pdf", "MZ")}) {
         sender.addSendFiles({QUrl::fromLocalFile(bad)});
@@ -1466,8 +1459,8 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(!item("hamdrmAdvice")->isVisible());
     app::HamDrm::Station station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
                                  0};
-    hamdrm->setSender({[&] { return station; }, [](std::vector<std::int16_t>) { return true; }, [] {},
-                       [] { return 1.0; }, [](const QString&) {}});
+    hamdrm->setSender(
+        {[&] { return station; }, [](std::vector<std::int16_t>) { return true; }, [] {}, [] { return 1.0; }});
     QTRY_VERIFY(item("hamdrmAdviceMissing")->isVisible());
     QVERIFY(!item("hamdrmApply")->isVisible());
     hamdrm->setRepeat(false);
@@ -1577,7 +1570,7 @@ void TstApp::manualShotHamdrm() {
         {[hz] {
              return app::HamDrm::Station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), hz, 300};
          },
-         [](std::vector<std::int16_t>) { return true; }, [] {}, [] { return 0.0; }, [](const QString&) {}});
+         [](std::vector<std::int16_t>) { return true; }, [] {}, [] { return 0.0; }});
     // One picture from before in the list.
     QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("HamDRM")));
     QVERIFY(QFile::copy(card("alt.jpg", QStringLiteral("F4XYZ"), Qt::darkRed, Qt::gray),

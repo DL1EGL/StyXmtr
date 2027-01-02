@@ -764,6 +764,26 @@ celui du transpondeur bande étroite, sur 2 m, 70 cm, 23 cm et 13 cm le plan
 de bande du DARC pour la Région 1 de l'IARU. Il montre où se trouvent la CW,
 la BLU, le numérique, les balises, la FM, les relais et les satellites.
 
+**Mode Follow Bandplan**, dans le groupe *Band/Mode*, règle le mode selon le plan de
+bande. D'origine, la case n'est pas cochée. Cochez-la, et StyXmtr change de mode dès que
+le VFO s'arrête dans un autre segment :
+
+| Segment | Mode |
+|---|---|
+| CW et balises | CW |
+| Numérique sur QO-100, MGM sur 2 m | USB-D |
+| SSB | USB |
+| FM et relais, ainsi que DIGI sur 2 m (packet radio et APRS) | N-FM |
+| MIX, SAT, ATV, DATV, LINK/DV, sur QO-100 la balise centrale et la balise supérieure | reste tel quel |
+
+Si vous choisissez ensuite un autre mode à la main, il vaut jusqu'au segment suivant. Ce
+qui convient déjà reste aussi, par exemple CW-R dans le segment CW ou RADE V2 dans le
+segment numérique. Les touches de mémoire, les récepteurs de mémoire et les étiquettes de
+fréquence apportent leur propre mode, qui a priorité. Il en va de même pour WSJT-X et les
+autres programmes qui accordent par rigctld ou TCI dans un mode de données. Rien ne
+change pendant l'émission. Sur les bandes sans plan de bande affiché, comme les ondes
+courtes, la case n'a aucun effet.
+
 Au-dessus de la cascade se trouvent aussi des repères verts, les repères
 de fréquence. À l'origine, il y en a cinq sur QO-100 : **WSJT-X** sur
 10489,540 MHz, **FreeDV** sur 10489,640 MHz, **HamDRM** sur 10489,630 MHz,
@@ -1869,17 +1889,10 @@ station sur l'air restent à tester.
 
 ![La section HamDRM. À gauche les réglages d'émission, à droite une image en cours de réception.](images/fr/hamdrm.png)
 
-**Recevoir.** **Receive** lance la recherche. Tant que la section est ouverte et Receive
-actif, StyXmtr passe en USB-D. NR et Auto notch y sont coupés, car les deux nuisent au
-signal. Si vous fermez la section ou coupez Receive, le mode précédent revient. Si vous
-choisissez entre-temps un autre mode, votre choix reste.
-
-Section fermée, Receive continue à chercher dans le mode réglé. Cela marche bien en USB
-sans NR ni Auto notch, mais **REQ Auto** n'émet qu'en USB-D et LSB-D. Si vous avez réglé
-un câble audio pour USB-D (section 9.1), l'audio reçu y va tant que la section est
-ouverte, et non au haut-parleur.
-
-StyXmtr reconnaît lui-même le mode, la QAM et la
+**Recevoir.** Réglez USB-D. Dans le segment numérique de QO-100, *Mode Follow Bandplan*
+(section 5.1) s'en charge. USB convient aussi, mais coupez-y NR et Auto notch, les deux
+nuisent au signal. **REQ Auto** n'émet qu'en USB-D et LSB-D.
+**Receive** lance la recherche. StyXmtr reconnaît lui-même le mode, la QAM et la
 largeur. À droite de l'image, une barre montre chaque segment déjà arrivé. L'indicatif,
 le nom du fichier et les données du signal figurent dans le même cadre que l'image,
 à sa droite. Si l'autre
@@ -1914,9 +1927,8 @@ début, elle se vide jusqu'à ce que tout soit parti. À côté, vous lisez la q
 émettre, ce qui est déjà parti, la durée de l'émission et le temps restant.
 
 Pour émettre, StyXmtr a besoin de votre indicatif dans les paramètres.
-L'émission se fait en USB-D ou LSB-D. Dans un autre mode, StyXmtr passe en
-USB-D quand vous cliquez sur Send, puis revient après l'émission dès que USB-D n'est
-plus nécessaire. Le micro et le roger beep restent coupés. Si une image dure plus
+L'émission se fait en USB-D ou LSB-D. Dans un autre mode, **Send** est bloqué et
+StyXmtr en donne la raison en dessous. Le micro et le roger beep restent coupés. Si une image dure plus
 longtemps que ne le permet la minuterie PTT (5 minutes en usine), StyXmtr bloque
 l'émission. Vous choisissez vous-même la fréquence ; StyXmtr ne limite pas HamDRM à
 une partie du plan de bande.
@@ -2092,8 +2104,8 @@ construit, pour que d'autres programmes puissent aussi l'émettre et le lire.
 
 La section est disposée comme HamDRM (section 7.8) et s'utilise de la même façon :
 **Receive**, la liste à émettre, **Folder**, **Large**, **Repeat**, la lecture de sa propre
-émission, **Autotest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** et les messages. Ici aussi,
-StyXmtr passe en USB-D, et ici aussi : jamais plus fort que la balise.
+émission, **Autotest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** et les messages. Ici aussi : USB ou
+USB-D, NR et Auto notch coupés, et jamais plus fort que la balise.
 
 **Lire ma propre émission** montre, pendant que vous émettez via QO-100, ce qui
 revient du satellite : image, segments et S/N. Vous voyez ainsi si votre puissance

@@ -729,6 +729,25 @@ of the narrowband transponder, on 2 m, 70 cm, 23 cm and 13 cm the DARC band
 plan for IARU Region 1. It shows where CW, SSB, digital, beacons, FM,
 repeaters and satellites are.
 
+**Mode Follow Bandplan** in the *Band/Mode* group sets the mode to match the band plan.
+It is off by default. Tick it, and StyXmtr changes the mode as soon as the VFO comes to
+rest in another segment:
+
+| Segment | Mode |
+|---|---|
+| CW and beacons | CW |
+| Digital on QO-100, MGM on 2 m | USB-D |
+| SSB | USB |
+| FM and repeaters, also DIGI on 2 m (packet radio and APRS) | N-FM |
+| MIX, SAT, ATV, DATV, LINK/DV, on QO-100 the middle and the upper beacon | stays as it is |
+
+If you then choose another mode by hand, it applies until the next segment. Whatever
+fits anyway stays too, for example CW-R in the CW segment or RADE V2 in the digital
+segment. Memory buttons, memory receivers and frequency labels bring their own mode,
+which takes precedence. The same goes for WSJT-X and other programs that tune through
+rigctld or TCI in a data mode. Nothing changes while you transmit. On bands without the
+band plan strip, such as shortwave, the tick does nothing.
+
 Green flags above the waterfall are the frequency labels. As delivered
 there are five on QO-100: **WSJT-X** on 10489.540 MHz, **FreeDV** on
 10489.640 MHz, **HamDRM** on 10489.630 MHz, **BC** for Broadcast on
@@ -1776,17 +1795,10 @@ over the air are still to come.
 
 ![The HamDRM section. On the left the settings for sending, on the right a picture that is just arriving.](images/en/hamdrm.png)
 
-**Receiving.** **Receive** starts the search. While the section is open and Receive is
-on, StyXmtr switches to USB-D. NR and auto notch are off there, as both harm the signal.
-Close the section or switch Receive off, and the previous mode comes back. If you choose
-another mode yourself in the meantime, your choice stays.
-
-With the section closed, Receive goes on searching in the mode you have set. This works
-well in USB without NR and auto notch, but **REQ Auto** only transmits in USB-D and LSB-D.
-If you have set an audio cable for USB-D (section 9.1), the receive audio goes there
-while the section is open, not to the speaker.
-
-StyXmtr recognises mode, QAM and width by
+**Receiving.** Set USB-D. In the digital segment of QO-100, *Mode Follow Bandplan*
+(section 5.1) does that for you. USB works too, but switch NR and auto notch off there,
+both harm the signal. **REQ Auto** only transmits in USB-D and LSB-D.
+**Receive** starts the search. StyXmtr recognises mode, QAM and width by
 itself. To the right of the picture a bar shows every segment that is already
 there. Callsign, file name and the data of the signal stand in the same frame as
 the picture, to its right. If
@@ -1819,8 +1831,8 @@ start and runs empty until everything is out. Next to it you read how much there
 send, how much has gone out, how long the transmission takes and how much time is left.
 
 To send, StyXmtr needs your callsign from the settings. HamDRM sends in USB-D or
-LSB-D. In any other mode, StyXmtr switches to USB-D when you click Send,
-and back after the transmission once USB-D is no longer needed. Microphone and roger beep stay off. If a picture takes longer
+LSB-D. In any other mode **Send** is locked, and
+StyXmtr gives the reason below it. Microphone and roger beep stay off. If a picture takes longer
 than the PTT timer allows (5 minutes from the factory), StyXmtr does not let
 you send it. You choose the frequency yourself; StyXmtr does not limit
 HamDRM to a part of the band plan.
@@ -1987,8 +1999,8 @@ other programs can send and read it too.
 
 The section is laid out like HamDRM (section 7.8) and works the same way:
 **Receive**, the list to send, **Folder**, **Large**, **Repeat**, monitoring your own
-transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** and the messages. Here too
-StyXmtr switches to USB-D, and here too: never louder than the beacon.
+transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** and the messages. Here too:
+USB or USB-D, NR and auto notch off, and never louder than the beacon.
 
 **Monitor own transmission** shows what comes back from the satellite while you
 transmit over QO-100: picture, segments and S/N. This tells you whether your power is

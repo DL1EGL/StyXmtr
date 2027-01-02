@@ -13,7 +13,7 @@ FileModemPanel {
         ? qsTr("Für %1 fehlen %2 dB.").arg(stages[modem.advice.nextStage]).arg(Theme.num(modem.advice.missingDb, 1)) : ""
     signalMode: st.mode || ""
     applyHint: qsTr("Stellt den Mode wie empfohlen ein. Die Empfehlung lässt 2 dB Reserve und gilt für das S/N an Ihrer Station.")
-    receiveHint: qsTr("Sucht im Empfangston nach Sendungen des ALT-Modems. Schaltet auf USB-D, solange der Bereich offen ist, danach zurück. Während der eigenen Sendung pausiert der Empfang.")
+    receiveHint: qsTr("Sucht im Empfangston nach Sendungen des ALT-Modems. USB-D einstellen, oder USB ohne NR und Auto-Notch. Während der eigenen Sendung pausiert der Empfang.")
     messageHint: qsTr("Sendet den Text als kleine Textdatei, im Mode aus „Senden mit“. Stop unter „Zum Senden“ bricht ab.")
     hint: qsTr("Experimentelle Funktion. ALT steht für Adaptive LDPC Transfer, ein eigenes Verfahren von StyXmtr. Die Gegenstation braucht ebenfalls StyXmtr. Signale und Nachfordern fehlender Segmente sind über QO-100 im Selbsttest geprüft, mit einer zweiten Station noch nicht.")
     choices: Component {

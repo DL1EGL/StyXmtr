@@ -430,7 +430,7 @@ private Q_SLOTS:
     void fileModemsReceiveFromTheStart();
     void fileModemWaitsFitTogether();
     void altModemFreeAfterThePtt();
-    void fileModemsSwitchToUsbD();
+    void modeFollowsBandplan();
     void altModemPanel();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();

@@ -157,6 +157,8 @@ ColumnLayout {
         radio.setFrequency(entry.hz, true)
         if (entry.mode && entry.mode !== radio.mode)
             radio.setMode(entry.mode)
+        else if (entry.mode)
+            radio.keepMode()
         if (dataModes.indexOf(entry.mode || radio.mode) >= 0)
             return
         for (const key of rxKeys) {

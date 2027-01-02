@@ -856,6 +856,8 @@ ApplicationWindow {
         if (mode !== radio.mode)
             radio.setMode(mode)
         radio.setFrequency(mark.hz)
+        if (modeFits)
+            radio.keepMode()
         if (Choices.dataModes.indexOf(mode) >= 0)
             return
         if (mark.filter !== "")
@@ -1690,6 +1692,20 @@ ApplicationWindow {
                     currentIndex: modes.indexOf(window.radio.mode)
                     enabled: window.radio.connected
                     onActivated: function (index) { window.radio.setMode(modes[index]) }
+                }
+                CtlCheck {
+                    objectName: "followBandplan"
+                    Layout.row: 2
+                    Layout.column: 0
+                    Layout.columnSpan: 2
+                    label: "Mode Follow Bandplan"
+                    labelWidth: labelImplicitWidth
+                    value: window.radio.followBandplan
+                    onToggled: on => window.radio.followBandplan = on
+                    HoverHandler { id: followBandplanHover }
+                    ToolTip.visible: followBandplanHover.hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Stellt die Betriebsart nach dem Bandplan ein, wenn der VFO in einen anderen Abschnitt kommt: auf QO-100, 2 m, 70 cm, 23 cm und 13 cm. Wo der Plan mehrere Betriebsarten erlaubt, bleibt Ihre Wahl. Von Hand gewählt, gilt eine Betriebsart bis zum nächsten Abschnitt.")
                 }
             }
         }
@@ -2823,11 +2839,11 @@ ApplicationWindow {
                                 onMoved: f => uiState.split = f
                             }
                             // Band plan strip at the bottom edge: QO-100 and the direct bands
-                            // 2 m to 13 cm (Choices.bandPlans).
+                            // 2 m to 13 cm (core/bandplan.cpp).
                             Item {
                                 id: bandplanStripItem
                                 objectName: "bandplanStrip"
-                                readonly property var plan: Choices.planFor((window.radio.band || {}).band)
+                                readonly property var plan: window.radio.bandPlan((window.radio.band || {}).band || "")
                                 visible: plan.length > 0 && waterfall.highHz > waterfall.lowHz
                                 anchors.left: parent.left
                                 anchors.right: parent.right

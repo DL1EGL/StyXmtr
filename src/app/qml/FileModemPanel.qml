@@ -57,25 +57,8 @@ ColumnLayout {
     // To a request or to sending segments again, both without a click.
     readonly property bool counting: (st.autoS || 0) > 0 || (st.autoResendS || 0) > 0
     // Segments go out again without a click only while the panel with its Stop is in sight.
-    onVisibleChanged: {
-        announce(visible)
-        if (!visible)
-            leave()
-    }
-    Component.onCompleted: announce(visible)
-    Component.onDestruction: {
-        announce(false)
-        if (modem)
-            leave()
-    }
-    // With Receive on, the modem switches to USB-D while the panel is in sight.
-    property bool announced: false
-    function announce(on) {
-        if (modem && on !== announced) {
-            announced = on
-            modem.panelShown(on)
-        }
-    }
+    onVisibleChanged: if (!visible) leave()
+    Component.onDestruction: if (modem) leave()
     function leave() {
         modem.autoResend = false
         modem.selfTest = false
@@ -109,7 +92,7 @@ ColumnLayout {
         case "disconnected": return qsTr("Ohne Rig kein Senden.")
         case "locked": return qsTr("Senden ist gesperrt.")
         case "callsign": return qsTr("Das eigene Rufzeichen fehlt in den Einstellungen.")
-        case "mode": return qsTr("Senden geht in USB-D und LSB-D.")
+        case "mode": return qsTr("Senden geht nur in USB-D und LSB-D. „Mode Follow Bandplan“ stellt USB-D im Digitalbereich von selbst ein.")
         case "busy": return qsTr("Es wird schon gesendet.")
         case "tooLong": return qsTr("Länger als der PTT-Timer erlaubt: %1 min.").arg(clock(info.longestS))
         case "none": return info.preparing ? "" : qsTr("Nichts angehakt.")
@@ -442,7 +425,7 @@ ColumnLayout {
                         onClicked: root.counting ? root.cancelCountdown() : root.sending ? root.modem.stopSending() : root.modem.send()
                         ToolTip.visible: hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander und schaltet dafür auf USB-D. Stop bricht sofort ab.")
+                        ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.")
                     }
                 }
                 RowLayout {
