@@ -2209,7 +2209,8 @@ void Radio::setFollowBandplan(bool on) {
 
 QVariantList Radio::bandPlan(const QString& band) const {
     QVariantList out;
-    for (const bandplan::Piece& piece : bandplan::planFor(band.toStdString())) {
+    const std::string key = band.toStdString(); // named: GCC takes a temporary for a dangling reference
+    for (const bandplan::Piece& piece : bandplan::planFor(key)) {
         out << QVariant(QVariantList{piece.lowHz, piece.highHz, QString::fromStdString(piece.kind),
                                      QString::fromStdString(piece.name)});
     }
