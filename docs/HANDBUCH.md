@@ -1834,8 +1834,17 @@ Austausch am Rechner geprüft. Empfang und Nachfordern mit einer zweiten Station
 
 ![Der Bereich HamDRM. Links die Einstellungen fürs Senden, rechts ein Bild, das gerade ankommt.](images/de/hamdrm.png)
 
-**Empfangen.** Stellen Sie USB ein und schalten Sie NR und Auto-Notch aus,
-beide schaden dem Signal. **Receive** startet die Suche. Mode, QAM und Breite
+**Empfangen.** **Receive** startet die Suche. Solange der Bereich offen und Receive an
+ist, schaltet StyXmtr auf USB-D. Dort sind NR und Auto-Notch aus, denn beide schaden dem
+Signal. Schließen Sie den Bereich oder schalten Sie Receive aus, kommt die vorige
+Betriebsart zurück. Wählen Sie zwischendurch selbst eine andere, bleibt es bei Ihrer Wahl.
+
+Bei geschlossenem Bereich sucht Receive in der eingestellten Betriebsart weiter. Gut geht
+das in USB ohne NR und Auto-Notch, **REQ Auto** sendet aber nur in USB-D und LSB-D.
+Haben Sie für USB-D ein Audiokabel eingestellt (Abschnitt 9.1), geht der Empfangston bei
+offenem Bereich dorthin und nicht an den Lautsprecher.
+
+Mode, QAM und Breite
 erkennt StyXmtr selbst. Rechts neben dem Bild zeigt ein Balken jedes Segment,
 das schon da ist. Rufzeichen, Dateiname und die Daten des
 Signals stehen im selben Rahmen wie das Bild, rechts davon. Sendet die Gegenstation ohne RS, wächst auch das Bild mit, erst
@@ -1867,8 +1876,8 @@ voll und leert sich, bis alles draußen ist. Daneben lesen Sie, wie viel zu send
 wie viel schon gesendet ist, wie lange die Sendung dauert und wie lange sie noch läuft.
 
 Zum Senden braucht StyXmtr Ihr Rufzeichen aus den Einstellungen. Gesendet wird
-in USB-D oder LSB-D. Steht eine andere Betriebsart an, erscheint
-eine Taste zum Umschalten. Mikrofon und Roger-Peep bleiben aus. Dauert ein Bild
+in USB-D oder LSB-D. Steht eine andere Betriebsart an, schaltet StyXmtr beim Klick auf
+Send auf USB-D und nach der Sendung zurück, wenn es USB-D nicht mehr braucht. Mikrofon und Roger-Peep bleiben aus. Dauert ein Bild
 länger als der PTT-Timer erlaubt (ab Werk 5 Minuten), sperrt StyXmtr das
 Senden. Die Frequenz wählen Sie selbst, StyXmtr
 schränkt HamDRM nicht auf einen Teil des Bandplans ein.
@@ -2044,7 +2053,7 @@ damit auch andere Programme es senden und lesen können.
 Der Bereich ist aufgebaut wie HamDRM (Abschnitt 7.8) und bedient sich genauso:
 **Receive**, die Liste zum Senden, **Folder**, **Large**, **Repeat**, **Eigene Sendung
 mitlesen**, **Selbsttest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** und die Nachrichten.
-Auch hier gelten USB oder USB-D, NR und Auto-Notch aus, und nicht lauter als die Bake.
+Auch hier schaltet StyXmtr auf USB-D, und auch hier gilt: nicht lauter als die Bake.
 
 **Eigene Sendung mitlesen** zeigt beim Senden über QO-100, was vom Satelliten
 zurückkommt: Bild, Segmente und S/N. Daran sehen Sie, ob Ihre Leistung reicht, und

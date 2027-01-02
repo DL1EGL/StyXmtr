@@ -376,18 +376,21 @@ void TstApp::hamdrmSendsPictures() {
     QCOMPARE(because([&] { station.callsign.clear(); }), QStringLiteral("callsign"));
     QCOMPARE(because([&] { station.onAir = true; }), QStringLiteral("busy"));
     QCOMPARE(because([&] { station.pttLimitS = 5; }), QStringLiteral("tooLong"));
-    QCOMPARE(because([&] { station.mode = QStringLiteral("LSB"); }), QStringLiteral("mode"));
     QCOMPARE(info("problem").toString(), QString());
     QCOMPARE(played.size(), std::size_t(9));
+    // Another mode is no obstacle: Send changes it. But not while the operator talks.
     station.mode = QStringLiteral("LSB");
-    hamdrm.stationChanged();
-    hamdrm.switchMode();
-    QCOMPARE(station.mode, QStringLiteral("LSB-D"));
-    station.mode = QStringLiteral("USB-D");
-    // Changing the mode during a picture breaks it off.
+    station.onAir = true;
     hamdrm.stationChanged();
     hamdrm.send();
+    QCOMPARE(station.mode, QStringLiteral("LSB"));
+    station.onAir = false;
+    hamdrm.stationChanged();
+    QCOMPARE(info("problem").toString(), QString());
+    hamdrm.send();
+    QCOMPARE(station.mode, QStringLiteral("USB-D"));
     QTRY_COMPARE(played.size(), std::size_t(10));
+    // Changing the mode during a picture breaks it off.
     station.mode = QStringLiteral("CW");
     hamdrm.stationChanged();
     QCOMPARE(stops, 2);
@@ -1233,8 +1236,7 @@ void TstApp::hamdrmPanelShowsLists() {
     QTRY_COMPARE(frame("hamdrmSendList"), frame("hamdrmPicture"));
     const auto top = [&](const char* name) { return item(name)->mapToItem(panel, QPointF()).y(); };
     QVERIFY(top("hamdrmAdd") < top("hamdrmSendList") && top("hamdrmFolder") < top("hamdrmPicture"));
-    const double beside = item("hamdrmSwitchMode")->isVisible() ? item("hamdrmSwitchMode")->width() + 6.0 : 0.0;
-    QCOMPARE(item("hamdrmSend")->width() + beside, same.first());
+    QCOMPARE(item("hamdrmSend")->width(), same.first());
     QVERIFY(top("hamdrmMonitor") > top("hamdrmSend"));
     QCOMPARE(item("hamdrmMonitor")->mapToItem(panel, QPointF()).x(),
              item("hamdrmSend")->mapToItem(panel, QPointF()).x());

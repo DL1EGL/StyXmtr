@@ -1811,8 +1811,17 @@ segmentos con una segunda estación por radio.
 
 ![La sección HamDRM. A la izquierda los ajustes para transmitir, a la derecha una imagen que está llegando.](images/es/hamdrm.png)
 
-**Recibir.** Ponga USB y desactive NR y Auto notch, ambos perjudican la señal.
-**Receive** inicia la búsqueda. StyXmtr reconoce por sí mismo modo, QAM y ancho.
+**Recibir.** **Receive** inicia la búsqueda. Mientras la sección esté abierta y Receive
+activado, StyXmtr cambia a USB-D. Allí NR y Auto notch están desactivados, pues ambos
+perjudican la señal. Si cierra la sección o desactiva Receive, vuelve el modo anterior.
+Si entretanto elige usted otro modo, se mantiene su elección.
+
+Con la sección cerrada, Receive sigue buscando en el modo que esté puesto. Funciona bien en
+USB sin NR ni Auto notch, pero **REQ Auto** solo transmite en USB-D y LSB-D. Si ha
+configurado un cable de audio para USB-D (apartado 9.1), el audio de recepción va allí
+mientras la sección está abierta, no al altavoz.
+
+StyXmtr reconoce por sí mismo modo, QAM y ancho.
 A la derecha de la imagen, una barra muestra cada segmento que ya ha llegado. El
 indicativo, el nombre del archivo y los datos de la señal están en el mismo marco
 que la imagen, a su derecha. Si la
@@ -1844,8 +1853,8 @@ llena y se vacía hasta que todo ha salido. Al lado se lee cuánto hay que trans
 cuánto ha salido ya, cuánto dura la transmisión y cuánto falta.
 
 Para transmitir, StyXmtr necesita su indicativo de los ajustes. Se transmite en
-USB-D o LSB-D. En cualquier otro modo aparece un botón para
-cambiar. El micrófono y el roger beep quedan apagados. Si una imagen dura más de
+USB-D o LSB-D. En cualquier otro modo, StyXmtr cambia a USB-D al hacer clic en
+Send y, tras la transmisión, vuelve atrás cuando USB-D ya no hace falta. El micrófono y el roger beep quedan apagados. Si una imagen dura más de
 lo que permite el temporizador PTT (5 minutos de fábrica), StyXmtr no deja
 transmitirla. La frecuencia la elige usted; StyXmtr no limita HamDRM a
 una parte del plan de banda.
@@ -2014,8 +2023,8 @@ construida la señal, para que también otros programas puedan emitirla y leerla
 
 La sección está dispuesta como HamDRM (apartado 7.8) y se maneja igual: **Receive**, la
 lista para transmitir, **Folder**, **Large**, **Repeat**, la lectura de la transmisión propia,
-**Autoprueba**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** y los mensajes. También aquí:
-USB o USB-D, NR y Auto notch desactivados, y nunca más fuerte que la baliza.
+**Autoprueba**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** y los mensajes. También aquí
+StyXmtr cambia a USB-D, y también aquí: nunca más fuerte que la baliza.
 
 **Leer la transmisión propia** muestra, mientras transmite por QO-100, lo que vuelve
 del satélite: imagen, segmentos y S/N. Así ve si su potencia basta, y después StyXmtr

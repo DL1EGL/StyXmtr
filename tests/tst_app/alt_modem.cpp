@@ -686,6 +686,85 @@ void TstApp::altModemFreeAfterThePtt() {
     QCOMPARE(station(), QString());
 }
 
+// USB-D for as long as one of the two modems is in use, then back.
+void TstApp::fileModemsSwitchToUsbD() {
+    for (const char* key : {"hamdrm", "altmodem", "radio", "rx_settings", "vfo_settings"}) {
+        QSettings().remove(QLatin1String(key));
+    }
+    app::Radio radio(synthConfig(), {true, false, true});
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 5000);
+    app::FileModem* alt = radio.altModem();
+    app::FileModem* hamdrm = radio.hamdrm();
+    const auto stays = [&](const char* mode) {
+        QTest::qWait(400); // a report of the receivers comes four times a second
+        return radio.mode() == QLatin1String(mode);
+    };
+    radio.setMode(QStringLiteral("USB"));
+    QVERIFY(alt->running() && hamdrm->running());
+    QVERIFY(stays("USB")); // Receive alone does not count
+
+    alt->panelShown(true);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+    hamdrm->panelShown(true);
+    alt->panelShown(false);
+    QVERIFY(stays("USB-D")); // the other one still needs it
+    hamdrm->setReceive(false);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+    hamdrm->setReceive(true);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+
+    // The next start and the next connection know the mode from before.
+    QTRY_COMPARE_WITH_TIMEOUT(QSettings().value(QStringLiteral("radio/mode")).toString(), QStringLiteral("USB"), 3000);
+    QTest::qWait(1'300);
+    QCOMPARE(QSettings().value(QStringLiteral("radio/mode")).toString(), QStringLiteral("USB"));
+    radio.close();
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 5000);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+    hamdrm->panelShown(false);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+
+    // Whoever chooses another mode meanwhile keeps it, also afterwards.
+    alt->panelShown(true);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+    radio.setMode(QStringLiteral("CW"));
+    QVERIFY(stays("CW"));
+    alt->panelShown(false);
+    QVERIFY(stays("CW"));
+    // LSB-D fits as well, and with it nothing is to be undone.
+    radio.setMode(QStringLiteral("LSB-D"));
+    alt->panelShown(true);
+    QVERIFY(stays("LSB-D"));
+    alt->panelShown(false);
+    QVERIFY(stays("LSB-D"));
+
+    // Back to RADE on the same frequency, not on its calling frequency.
+    if (radio.modes().contains(QStringLiteral("RADE"))) {
+        radio.setMode(QStringLiteral("RADE"));
+        radio.setFrequency(10'489'650'000.0);
+        const double hz = radio.frequencyHz();
+        alt->panelShown(true);
+        QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+        alt->panelShown(false);
+        QTRY_COMPARE(radio.mode(), QStringLiteral("RADE"));
+        QCOMPARE(radio.frequencyHz(), hz);
+    }
+
+    // Something going out counts without Receive and without a panel.
+    alt->setReceive(false);
+    radio.setMode(QStringLiteral("USB"));
+    const auto forget = qScopeGuard([] { QSettings().remove(QStringLiteral("station/callsign")); });
+    QCOMPARE(radio.setStationCallsign(QStringLiteral("DL1EGL")), QString());
+    QTRY_COMPARE(alt->sendInfo().value(QStringLiteral("station")).toString(), QString());
+    QVERIFY(stays("USB"));
+    alt->sendMessage(QStringLiteral("73"));
+    QCOMPARE(radio.mode(), QStringLiteral("USB-D"));
+    QTRY_COMPARE_WITH_TIMEOUT(alt->messages().size(), qsizetype(1), 20'000);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+    QVERIFY(!radio.transmit()->onAir());
+}
+
 void TstApp::altModemPanel() {
     resetUiSettings();
     QSettings().remove(QStringLiteral("altmodem"));

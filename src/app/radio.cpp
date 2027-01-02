@@ -246,6 +246,13 @@ Radio::Radio(Value config, Options options, QObject* parent)
     // stays out.
     connectModem(*hamdrm_);
     connectModem(*altModem_);
+    // From the event loop: first whoever reports something finishes, for example a click on
+    // Send between the end of one transmission and the start of the next.
+    modemModeTimer_.setSingleShot(true);
+    connect(&modemModeTimer_, &QTimer::timeout, this, &Radio::followModems);
+    connect(this, &Radio::stateChanged, this, [this] { modemModeTimer_.start(0); });
+    connect(this, &Radio::connectedChanged, this, [this] { modemModeTimer_.start(0); });
+    connect(transmit_.get(), &Transmit::onAirChanged, this, [this] { modemModeTimer_.start(0); });
     for (FileModem* modem : {static_cast<FileModem*>(hamdrm_.get()), static_cast<FileModem*>(altModem_.get())}) {
         if (modem->receivesFromStart()) {
             modem->start();
@@ -545,7 +552,10 @@ void Radio::connectModem(FileModem& modem) {
                      },
                      [this](std::vector<std::int16_t> pcm) { return transmit_->playTone(std::move(pcm)); },
                      [this] { transmit_->stopTone(); }, [this] { return transmit_->toneSeconds(); },
-                     [this](const QString& mode) { setMode(mode); }});
+                     [this](const QString& mode) { enterModemMode(mode); }});
+    for (const auto changed : {&FileModem::stateChanged, &FileModem::sendingChanged, &FileModem::panelsChanged}) {
+        connect(&modem, changed, this, [this] { modemModeTimer_.start(0); });
+    }
     connect(transmit_.get(), &Transmit::toneEnded, &modem, &FileModem::played);
     connect(transmit_.get(), &Transmit::meterChanged, &modem,
             [this, &modem] { modem.reduced(transmit_->meter().value(QStringLiteral("alc_db")).toDouble()); });
@@ -557,6 +567,40 @@ void Radio::connectModem(FileModem& modem) {
     connect(this, &Radio::stateChanged, &modem, &FileModem::stationChanged);
     connect(this, &Radio::stationChanged, &modem, &FileModem::stationChanged);
     connect(this, &Radio::callsignChanged, &modem, &FileModem::stationChanged);
+}
+
+void Radio::enterModemMode(const QString& mode) {
+    modeBeforeModem_ = mode_; // first, because changing the mode remembers it for the next start
+    changeMode(mode, false);
+    if (!FileModem::isDataMode(mode_)) {
+        modeBeforeModem_.clear(); // refused
+    }
+}
+
+// HamDRM and ALT-Modem switch to USB-D as soon as one of them is in use, and back once none
+// is (requested by the author, 2 Jan 2027). Whoever chooses another mode meanwhile keeps
+// it, until a modem is taken into use again.
+void Radio::followModems() {
+    if (!connected_ || !transmit_ || transmit_->onAir()) {
+        return; // comes again when that changes
+    }
+    if (!FileModem::isDataMode(mode_)) {
+        modeBeforeModem_.clear();
+    }
+    std::vector<const FileModem*> inUse;
+    bool another = false;
+    for (const FileModem* modem : {static_cast<FileModem*>(hamdrm_.get()), static_cast<FileModem*>(altModem_.get())}) {
+        if (modem->inUse()) {
+            inUse.push_back(modem);
+            another = another || std::ranges::find(modemsInUse_, modem) == modemsInUse_.end();
+        }
+    }
+    modemsInUse_ = inUse;
+    if (another && !FileModem::isDataMode(mode_)) {
+        enterModemMode(QStringLiteral("USB-D"));
+    } else if (inUse.empty() && !modeBeforeModem_.isEmpty()) {
+        changeMode(std::exchange(modeBeforeModem_, {}), false);
+    }
 }
 
 Radio::~Radio() {
@@ -2011,6 +2055,8 @@ void Radio::close() {
     if (tuneSaveTimer_.isActive()) {
         saveTuning(); // do not lose the queued frequency
     }
+    modeBeforeModem_.clear(); // remembered, the next connection starts with it
+    modemsInUse_.clear();
     meterTimer_.stop();
     if (recorder_->recordingNow()) {
         recorder_->toggleRecord(); // without a device there is no more receive audio: stop and save
@@ -2169,12 +2215,16 @@ void Radio::noteTuningStep(double stepHz) {
 }
 
 void Radio::setMode(const QString& mode) {
+    changeMode(mode, true);
+}
+
+void Radio::changeMode(const QString& mode, bool toCallingFrequency) {
     // FreeDV on QO-100: selecting RADE or RADE V2 lands with VFO A on the
     // calling frequency, split off. Always; the checkbox under FreeDV only
     // switches the marker above the waterfall. Only when switching into it,
     // not RADE <-> RADE2. If FreeDV is enabled for the whole NB transponder,
     // the frequency stays.
-    const bool toCalling = isRade(mode) && !isRade(mode_) && !radeWholeNb() &&
+    const bool toCalling = toCallingFrequency && isRade(mode) && !isRade(mode_) && !radeWholeNb() &&
                            band_.value(QStringLiteral("band")).toString() == QLatin1String("qo100");
     if (attempt([&] {
             client_->call("set_rig_mode", {Value::string(mode.toStdString())});
@@ -2695,7 +2745,8 @@ void Radio::saveTuning() {
         QSettings settings;
         settings.setValue(kFrequencyKey, frequencyHz_);
         if (!mode_.isEmpty()) {
-            settings.setValue(kModeKey, startMode(mode_));
+            // What a modem has switched to lasts only as long as the modem is in use.
+            settings.setValue(kModeKey, startMode(modeBeforeModem_.isEmpty() ? mode_ : modeBeforeModem_));
         }
         savedFrequencyHz_ = frequencyHz_;
         savedMode_ = mode_;

@@ -12,8 +12,7 @@ FileModemPanel {
     signalMode: st.mode + (st.qam > 0 ? ", " + st.qam + "-QAM" : "")
     signalWidth: Theme.num(st.bandwidthKhz || 0, 1) + " kHz · "
     applyHint: qsTr("Stellt Mode, QAM und RS wie empfohlen ein. Die Empfehlung lässt 3 dB Reserve und gilt für das S/N an Ihrer Station.")
-    switchHint: qsTr("Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.")
-    receiveHint: qsTr("Sucht im Empfangston nach digitalen SSTV-Bildern und Dateien. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.")
+    receiveHint: qsTr("Sucht im Empfangston nach digitalen SSTV-Bildern und Dateien. Schaltet auf USB-D, solange der Bereich offen ist, danach zurück. Während der eigenen Sendung pausiert der Empfang.")
     messageHint: qsTr("Sendet den Text als kleine Textdatei, mit Mode, QAM und Width aus „Senden mit“. EasyPal zeigt ihn auch an. Stop unter „Zum Senden“ bricht ab.")
     hint: qsTr("Experimentelle Funktion. Senden und Mitlesen der eigenen Sendung sind über QO-100 geprüft. Der Empfang fremder Stationen und das Nachfordern fehlender Segmente sind über Funk noch nicht geprüft.")
     choices: Component {

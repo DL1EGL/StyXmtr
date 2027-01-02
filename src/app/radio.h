@@ -987,6 +987,11 @@ private:
     int stepHz_ = 10;
     double savedFrequencyHz_ = 0.0; // last remembered, so that not every poll writes
     QString savedMode_;
+    // The mode before a modem needed a data mode, empty = nothing to return to; and the
+    // modems in use as of then.
+    QString modeBeforeModem_;
+    std::vector<const FileModem*> modemsInUse_;
+    QTimer modemModeTimer_;
     QVariantMap rx_;
     QVariantMap scope_;
     double levelDbfs_ = -300.0;
@@ -1050,6 +1055,9 @@ private:
     QVariantMap deviceNotice_;
     QTimer deviceNoticeTimer_;
     void connectModem(FileModem& modem);
+    void enterModemMode(const QString& mode);
+    void followModems();
+    void changeMode(const QString& mode, bool toCallingFrequency);
     void startAudio();
     void applyAfMute();
     double dataLevelDb(const char* key) const;

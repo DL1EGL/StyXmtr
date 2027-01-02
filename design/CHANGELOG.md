@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 02.01.2027: HamDRM und ALT-Modem schalten selbst auf USB-D
+
+- **Was**: Ist der Bereich offen und `Receive` an oder läuft eine Sendung, steht die Betriebsart auf USB-D, danach kommt die vorige zurück (DESIGN.md 4.8). Der Button `USB-D`/`LSB-D` neben `Send` entfällt, `Send` ist immer so breit wie die Liste. Drei Tooltips angepasst. Keine neuen Tokens oder Komponenten.
+- **Warum**: Vorgabe des Nutzers. Dass `Receive` nur bei offenem Bereich zählt, ist ebenfalls seine Entscheidung, denn `Receive` ist ab Programmstart an.
+
 ## 02.01.2027: DSP AGC als Auswahl
 
 - **Was**: Im Bereich Receive ist „DSP AGC“ jetzt ein CtlChoice mit „DSP AGC Auto“ und „DSP AGC Off“ wie „HW AGC“ darüber, statt eines Buttons, der umschaltet. Platz, Breite und Regler darunter bleiben. Keine neuen Tokens oder Komponenten.

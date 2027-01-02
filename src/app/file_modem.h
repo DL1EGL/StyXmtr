@@ -106,9 +106,9 @@ class FileModem : public QObject {
     Q_PROPERTY(QVariantMap txFormat READ txFormat NOTIFY sendSettingsChanged)
     // Before sending: count, seconds (all ticked pictures), longestS, preparing, failed
     // (name of a picture that cannot be read), problem ("" or why it cannot be sent:
-    // "disconnected", "locked", "callsign", "mode", "busy", "tooLong", "none"),
-    // dataMode (the mode it needs), station (like problem,
-    // but only what concerns the station, not the pictures)
+    // "disconnected", "locked", "callsign", "busy", "tooLong", "none"; another mode is
+    // none, sending changes it), station (like problem, but only what concerns the
+    // station, not the pictures)
     Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
     // While sending: phase ("", "preparing", "sending", "waiting"), kind ("picture",
     // "request", "resend", "message"), name, index, count, bytes (of this transmission),
@@ -279,7 +279,7 @@ public:
         std::function<bool(std::vector<std::int16_t>)> play; // false: refused
         std::function<void()> stop;
         std::function<double()> seconds; // played so far
-        std::function<void(const QString&)> setMode;
+        std::function<void(const QString&)> setMode; // for as long as inUse()
     };
 
     void setFrequencySource(std::function<double()> source) { frequency_ = std::move(source); }
@@ -339,6 +339,12 @@ public:
     const AutoTiming& autoTiming() const { return autoTiming_; }
     void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; }
     bool running() const { return running_; }
+    // Needs a data mode: Receive is on and a panel in sight, or something is going out.
+    // Receive alone does not count, it is on from the start and would rule out speech.
+    bool inUse() const;
+    // A panel of this modem came into sight or went out of it; they are counted.
+    Q_INVOKABLE void panelShown(bool on);
+    static bool isDataMode(const QString& mode);
     // Receives already when the program starts: until it is switched off, then no more.
     bool receivesFromStart() const;
     QString pictureFolder() const;
@@ -379,8 +385,6 @@ public Q_SLOTS:
     void cancelAutoResend();
     // Sends one message, also between two pictures or rounds.
     void sendMessage(const QString& text);
-    // USB-D or LSB-D, whichever fits.
-    void switchMode();
 
 Q_SIGNALS:
     void stateChanged();
@@ -400,6 +404,7 @@ Q_SIGNALS:
     void adviceChanged();
     void messagesChanged();
     void messageSent(); // it went out completely
+    void panelsChanged();
 
 protected:
     struct Traits {
@@ -512,6 +517,8 @@ private:
     QStringList ticked() const;
     void updateSendInfo();
     QString problem() const;
+    QString problemBesidesMode() const;
+    bool enterDataMode();
     void nextRound();
     void nextPicture();
     void untickSent();
@@ -588,6 +595,7 @@ private:
     bool resume_ = false;         // back to waiting for the next picture afterwards
     int sendRun_ = 0;             // counts send() and its end: late results are dropped
     QString stationShown_;
+    int panels_ = 0;              // in sight
     bool playing_ = false;        // the transmitter has a picture
     double lengthS_ = 0.0;        // of the signal being sent
     double spare_ = 0.0;          // Way::spare of it

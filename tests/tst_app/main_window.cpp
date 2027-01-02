@@ -3349,6 +3349,15 @@ void TstApp::mainWindowFineTuneGuides() {
     };
     const QString hamdrm = QStringLiteral("hamdrm");
     const QString alt = QStringLiteral("alt");
+    // Opening a panel switches to USB-D, closing it back.
+    show(false, false);
+    radio.hamdrm()->start();
+    radio.setMode(QStringLiteral("USB"));
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+    show(true, false);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+    show(false, false);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
     for (const Case& c :
          {Case{"USB", true, true, {}}, Case{"USB-D", false, false, {}}, Case{"USB-D", true, false, {hamdrm}},
           Case{"USB-D", false, true, {alt}}, Case{"USB-D", true, true, {hamdrm, alt}},
@@ -3359,13 +3368,15 @@ void TstApp::mainWindowFineTuneGuides() {
             qInfo() << "ohne" << mode;
             continue;
         }
+        // The panel first: with Receive on it switches to USB-D, the mode chosen then stays.
+        show(c.hamdrm, c.alt);
+        QCOMPARE(shown("hamdrmPanel"), c.hamdrm);
+        QCOMPARE(shown("altPanel"), c.alt);
+        QTest::qWait(50);
         if (radio.mode() != mode) {
             radio.setMode(mode);
             QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), mode, 3000);
         }
-        show(c.hamdrm, c.alt);
-        QCOMPARE(shown("hamdrmPanel"), c.hamdrm);
-        QCOMPARE(shown("altPanel"), c.alt);
         radio.noteTuningStep(10);
         QTRY_VERIFY(view->isVisible());
         QTRY_COMPARE(view->property("guideKeys").toStringList(), c.keys);

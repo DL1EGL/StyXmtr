@@ -1869,8 +1869,17 @@ station sur l'air restent à tester.
 
 ![La section HamDRM. À gauche les réglages d'émission, à droite une image en cours de réception.](images/fr/hamdrm.png)
 
-**Recevoir.** Réglez USB et coupez NR et Auto notch, les deux nuisent au signal.
-**Receive** lance la recherche. StyXmtr reconnaît lui-même le mode, la QAM et la
+**Recevoir.** **Receive** lance la recherche. Tant que la section est ouverte et Receive
+actif, StyXmtr passe en USB-D. NR et Auto notch y sont coupés, car les deux nuisent au
+signal. Si vous fermez la section ou coupez Receive, le mode précédent revient. Si vous
+choisissez entre-temps un autre mode, votre choix reste.
+
+Section fermée, Receive continue à chercher dans le mode réglé. Cela marche bien en USB
+sans NR ni Auto notch, mais **REQ Auto** n'émet qu'en USB-D et LSB-D. Si vous avez réglé
+un câble audio pour USB-D (section 9.1), l'audio reçu y va tant que la section est
+ouverte, et non au haut-parleur.
+
+StyXmtr reconnaît lui-même le mode, la QAM et la
 largeur. À droite de l'image, une barre montre chaque segment déjà arrivé. L'indicatif,
 le nom du fichier et les données du signal figurent dans le même cadre que l'image,
 à sa droite. Si l'autre
@@ -1905,8 +1914,9 @@ début, elle se vide jusqu'à ce que tout soit parti. À côté, vous lisez la q
 émettre, ce qui est déjà parti, la durée de l'émission et le temps restant.
 
 Pour émettre, StyXmtr a besoin de votre indicatif dans les paramètres.
-L'émission se fait en USB-D ou LSB-D. Dans un autre mode, une touche apparaît
-pour basculer. Le micro et le roger beep restent coupés. Si une image dure plus
+L'émission se fait en USB-D ou LSB-D. Dans un autre mode, StyXmtr passe en
+USB-D quand vous cliquez sur Send, puis revient après l'émission dès que USB-D n'est
+plus nécessaire. Le micro et le roger beep restent coupés. Si une image dure plus
 longtemps que ne le permet la minuterie PTT (5 minutes en usine), StyXmtr bloque
 l'émission. Vous choisissez vous-même la fréquence ; StyXmtr ne limite pas HamDRM à
 une partie du plan de bande.
@@ -2082,8 +2092,8 @@ construit, pour que d'autres programmes puissent aussi l'émettre et le lire.
 
 La section est disposée comme HamDRM (section 7.8) et s'utilise de la même façon :
 **Receive**, la liste à émettre, **Folder**, **Large**, **Repeat**, la lecture de sa propre
-émission, **Autotest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** et les messages. Ici aussi : USB ou
-USB-D, NR et Auto notch coupés, et jamais plus fort que la balise.
+émission, **Autotest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** et les messages. Ici aussi,
+StyXmtr passe en USB-D, et ici aussi : jamais plus fort que la balise.
 
 **Lire ma propre émission** montre, pendant que vous émettez via QO-100, ce qui
 revient du satellite : image, segments et S/N. Vous voyez ainsi si votre puissance

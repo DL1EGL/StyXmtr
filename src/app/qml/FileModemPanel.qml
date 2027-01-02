@@ -21,7 +21,6 @@ ColumnLayout {
     required property string prefix    // of the object names
     required property Component choices // column 1: how to send
     required property string hint      // at the very bottom
-    required property string switchHint
     required property string receiveHint
     required property string messageHint
     required property string applyHint
@@ -58,8 +57,25 @@ ColumnLayout {
     // To a request or to sending segments again, both without a click.
     readonly property bool counting: (st.autoS || 0) > 0 || (st.autoResendS || 0) > 0
     // Segments go out again without a click only while the panel with its Stop is in sight.
-    onVisibleChanged: if (!visible) leave()
-    Component.onDestruction: if (modem) leave()
+    onVisibleChanged: {
+        announce(visible)
+        if (!visible)
+            leave()
+    }
+    Component.onCompleted: announce(visible)
+    Component.onDestruction: {
+        announce(false)
+        if (modem)
+            leave()
+    }
+    // With Receive on, the modem switches to USB-D while the panel is in sight.
+    property bool announced: false
+    function announce(on) {
+        if (modem && on !== announced) {
+            announced = on
+            modem.panelShown(on)
+        }
+    }
     function leave() {
         modem.autoResend = false
         modem.selfTest = false
@@ -415,8 +431,7 @@ ColumnLayout {
                     spacing: 6
                     Button {
                         objectName: root.prefix + "Send"
-                        // As wide as the list, together with USB-D when that is next to it.
-                        implicitWidth: root.columnWidth - (switchMode.visible ? switchMode.width + 6 : 0)
+                        implicitWidth: root.columnWidth // as wide as the list
                         text: root.sending || root.counting ? "Stop"
                             : root.info.count > 0 ? "Send · " + root.clock(root.info.seconds) + " min" : "Send"
                         checkable: true
@@ -427,18 +442,7 @@ ColumnLayout {
                         onClicked: root.counting ? root.cancelCountdown() : root.sending ? root.modem.stopSending() : root.modem.send()
                         ToolTip.visible: hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.")
-                    }
-                    Button {
-                        id: switchMode
-                        objectName: root.prefix + "SwitchMode"
-                        implicitWidth: 90
-                        visible: !root.sending && root.info.problem === "mode"
-                        text: root.info.dataMode
-                        onClicked: root.modem.switchMode()
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: root.switchHint
+                        ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander und schaltet dafür auf USB-D. Stop bricht sofort ab.")
                     }
                 }
                 RowLayout {
