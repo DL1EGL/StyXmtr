@@ -17,12 +17,13 @@
 
 namespace {
 
-void play(app::FileModem& modem, const std::string& pcm) {
+// One second of audio every `msPerS`. The modem keeps ten seconds at most and drops the rest.
+void play(app::FileModem& modem, const std::string& pcm, int msPerS = 20) {
     constexpr std::size_t kBlock = 1'920; // 20 ms
     for (std::size_t at = 0; at < pcm.size(); at += kBlock) {
         modem.feed(pcm.substr(at, kBlock));
         if (at / kBlock % 50 == 49) {
-            QTest::qWait(20);
+            QTest::qWait(msPerS);
         }
     }
 }
@@ -235,7 +236,8 @@ void TstApp::fileModemsAskForAWholeSeries() {
         for (std::size_t n = 0; n < 3; ++n) {
             const double length = double(sent[0][n].size()) / 16'000.0;
             QVERIFY2(length > 6.0, qPrintable(QString::number(length)));
-            play(b, onAir(sent[0][n], n < 2 ? (alt ? length * 0.6 - 1.5 : length - 12.0) : -1.0));
+            play(b, onAir(sent[0][n], n < 2 ? (alt ? length * 0.6 - 1.5 : length - 12.0) : -1.0), 100);
+            QCOMPARE(b.state().value(QStringLiteral("droppedS")).toDouble(), 0.0);
         }
     };
     series();
