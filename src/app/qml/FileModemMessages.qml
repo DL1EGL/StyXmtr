@@ -22,8 +22,22 @@ ColumnLayout {
     readonly property string text: field.text.trim()
     // Depends on the format too, hence the second part.
     readonly property real seconds: text !== "" && modem.txFormat ? modem.messageSeconds(text) : 0
+    // Time and callsign of all messages are as wide as the widest, so that the texts stand
+    // below each other. At most this much of the list; a longer callsign is cut off.
+    readonly property real headMaximum: list.width * 0.6
+    readonly property real headWidth: {
+        let widest = 0
+        for (const message of modem.messages)
+            widest = Math.max(widest, line.advanceWidth(head(message)))
+        return Math.min(Math.ceil(widest) + 1, headMaximum)
+    }
     property bool held: false // Enter did not send, the frequency was not free
     spacing: 6
+
+    // 2026-12-23 14:05 UTC  DL1EGL
+    function head(message) {
+        return message.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC  " + (message.callsign || "?")
+    }
 
     FontMetrics { id: line; font.family: empty.font.family; font.pixelSize: 12 } // for the height, three lines of the list
 
@@ -59,17 +73,20 @@ ColumnLayout {
                 columns: root.narrow ? 1 : 2
                 columnSpacing: 12
                 rowSpacing: 0
-                // 2026-12-23 14:05 UTC  DL1EGL
                 Label {
+                    objectName: root.prefix + "MessageHead"
                     Layout.leftMargin: 4
+                    Layout.fillWidth: root.narrow
+                    Layout.preferredWidth: root.narrow ? -1 : root.headWidth
                     Layout.alignment: Qt.AlignTop
                     color: Theme.dim
                     font.pixelSize: 12
                     textFormat: Text.PlainText
-                    text: row.modelData.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC  "
-                          + (row.modelData.own ? "TX" : row.modelData.callsign || "?")
+                    elide: Text.ElideRight
+                    text: root.head(row.modelData)
                 }
                 Label {
+                    objectName: root.prefix + "MessageBody"
                     Layout.fillWidth: true
                     Layout.leftMargin: root.narrow ? 4 : 0
                     wrapMode: Text.Wrap

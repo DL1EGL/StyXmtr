@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 02.01.2027: Nachrichten mit eigenem Rufzeichen, Texte untereinander
+
+- **Was**: In der Nachrichtenliste von ALT-Modem und HamDRM steht bei eigenen Nachrichten das eigene Rufzeichen statt `TX`. Zeit und Rufzeichen sind in allen Zeilen so breit wie im längsten Eintrag (DESIGN.md, Messages). Eigene Nachrichten bleiben ganz in `dim`. Keine neuen Tokens oder Komponenten.
+- **Warum**: Wunsch des Nutzers, die Texte standen nicht untereinander.
+
 ## 02.01.2027: HamDRM und ALT-Modem schalten selbst auf USB-D
 
 - **Was**: Ist der Bereich offen und `Receive` an oder läuft eine Sendung, steht die Betriebsart auf USB-D, danach kommt die vorige zurück (DESIGN.md 4.8). Der Button `USB-D`/`LSB-D` neben `Send` entfällt, `Send` ist immer so breit wie die Liste. Drei Tooltips angepasst. Keine neuen Tokens oder Komponenten.

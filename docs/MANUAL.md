@@ -1890,7 +1890,7 @@ once with the program set for them.
 thanks for the picture, 73", up to 200 characters. If the window is too narrow for
 that, the messages stand below the three columns. **Send** by the text field sends the text once. Even one sentence takes a good 20 seconds, because
 lead-in and header are always the same length. Your own messages are in the list with
-"TX". The newest is at the top; the scroll bar takes you to
+your callsign, in dimmed type. The newest is at the top; the scroll bar takes you to
 older ones. **Stop** under To send breaks off, the text then stays in the field.
 
 **Sending with Enter.** If you press Enter in the text field, StyXmtr only sends the
@@ -1958,8 +1958,8 @@ happens when several stations ask at the same time. The test needs duplex: if th
 radio is set to *Simplex* (section 3.1), the box is disabled.
 
 **Messages in the self-test.** If you send a message with the self-test on, it
-appears twice in the list: with “TX” as it went out, and with your callsign as it
-came back over the satellite. StyXmtr puts no gap into it.
+appears twice in the list with your callsign: in dimmed type as it went out, and in
+normal type as it came back over the satellite. StyXmtr puts no gap into it.
 
 You can send segments again for the last eight pictures since the program
 started. Leave Receive on until the picture is complete: switching it off

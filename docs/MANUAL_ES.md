@@ -1924,7 +1924,7 @@ abrir otros archivos enseguida con el programa asignado.
 estrecha, los mensajes quedan debajo de las tres columnas. **Send**, junto al campo,
 transmite el texto una vez. Incluso una frase tarda algo
 más de 20 segundos, porque el preámbulo y la cabecera duran siempre lo mismo. Los
-mensajes propios figuran en la lista con «TX». El más
+mensajes propios figuran en la lista con su indicativo y en letra atenuada. El más
 reciente está arriba y a los anteriores se llega con la barra
 de desplazamiento. **Stop**, en Para transmitir, interrumpe; el texto
 se queda entonces en el campo.
@@ -1994,8 +1994,8 @@ cuando varias estaciones piden a la vez. La prueba necesita dúplex: si la radio
 en *Simplex* (apartado 3.1), la casilla está bloqueada.
 
 **Mensajes en la autoprueba.** Si envía un mensaje con la autoprueba activada,
-aparece dos veces en la lista: con «TX», tal como salió, y con su indicativo, tal
-como volvió por el satélite. Aquí StyXmtr no introduce ningún hueco.
+aparece dos veces en la lista con su indicativo: en letra atenuada, tal como salió,
+y en letra normal, tal como volvió por el satélite. Aquí StyXmtr no introduce ningún hueco.
 
 Se pueden reenviar segmentos de las últimas ocho imágenes desde el inicio del
 programa. Deje Receive activado hasta que la imagen esté completa: al

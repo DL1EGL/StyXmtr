@@ -1948,8 +1948,8 @@ andere Dateien gleich mit dem Programm öffnen, das dafür eingestellt ist.
 **Nachrichten.** Rechts neben dem aktuellen Bild schreiben Sie kurze Texte, etwa „599,
 danke für das Bild, 73“, bis zu 200 Zeichen. Ist das Fenster dafür zu schmal, stehen
 die Nachrichten unter den drei Spalten. **Send** beim Textfeld schickt den Text einmal. Auch ein Satz braucht gut 20 Sekunden, weil
-Vorlauf und Kopf immer gleich lang sind. Eigene Nachrichten stehen mit „TX“ in der
-Liste. Die neueste steht oben, ältere erreichen Sie über
+Vorlauf und Kopf immer gleich lang sind. Eigene Nachrichten stehen mit Ihrem
+Rufzeichen und in gedämpfter Schrift in der Liste. Die neueste steht oben, ältere erreichen Sie über
 die Scrollleiste. **Stop** unter Zum Senden bricht ab, der Text bleibt dann im Feld.
 
 **Mit Enter senden.** Drücken Sie im Textfeld die Eingabetaste, sendet StyXmtr die
@@ -2021,8 +2021,8 @@ mehrere Stationen gleichzeitig anfordern, zeigt der Test nicht. Der Test braucht
 Duplex: Steht das Radio auf *Simplex* (Abschnitt 3.1), ist der Haken gesperrt.
 
 **Nachrichten im Selbsttest.** Schicken Sie bei eingeschaltetem Selbsttest eine
-Nachricht, steht sie zweimal in der Liste: mit „TX“, wie sie hinausging, und mit
-Ihrem Rufzeichen, wie sie über den Satelliten zurückkam. Eine Lücke baut StyXmtr
+Nachricht, steht sie zweimal mit Ihrem Rufzeichen in der Liste: in gedämpfter Schrift, wie
+sie hinausging, und in normaler Schrift, wie sie über den Satelliten zurückkam. Eine Lücke baut StyXmtr
 hier nicht ein.
 
 Nachsenden geht für die letzten acht Bilder seit dem Programmstart. Lassen Sie

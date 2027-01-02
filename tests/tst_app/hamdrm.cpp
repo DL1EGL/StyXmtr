@@ -974,6 +974,10 @@ Window {
     function add(text) {
         source.messages = [{ utc: new Date(), own: false, callsign: "DL1EGL", text: text }].concat(source.messages)
     }
+    function addTwo() {
+        source.messages = [{ utc: new Date(), own: true, callsign: "DL1EGL", text: "own" },
+                           { utc: new Date(), own: false, callsign: "EA8/DL1EGL/P", text: "other" }]
+    }
     FileModemMessages { width: 800; modem: source; prefix: "hamdrm"; sendHint: ""; idle: true; clock: (s) => "" }
 })");
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
@@ -1008,6 +1012,26 @@ Window {
     QTRY_VERIFY(top() > 5.0 * lineHeight);
     add(QStringLiteral("die neueste"));
     QTRY_COMPARE(top(), 0.0);
+
+    // An own message carries the own callsign, and the texts stand below each other
+    // whatever the length of the callsigns.
+    QMetaObject::invokeMethod(window, "addTwo");
+    QTRY_COMPARE(number("count"), 2.0);
+    const auto row = [&](int index, const QString& name) {
+        QQuickItem* entry = nullptr;
+        QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem*, entry), Q_ARG(int, index));
+        return entry != nullptr ? findItem(entry, name) : nullptr;
+    };
+    const QString head = QStringLiteral("hamdrmMessageHead");
+    const QString body = QStringLiteral("hamdrmMessageBody");
+    QTRY_VERIFY(row(0, body) != nullptr && row(1, body) != nullptr);
+    QVERIFY(row(0, head)->property("text").toString().endsWith(QStringLiteral(" UTC  DL1EGL")));
+    QVERIFY(row(1, head)->property("text").toString().endsWith(QStringLiteral(" UTC  EA8/DL1EGL/P")));
+    // The longest callsign fits; only then the layout is done.
+    QTRY_VERIFY(row(1, head)->width() >= row(1, head)->implicitWidth() &&
+                row(0, head)->width() >= row(1, head)->implicitWidth());
+    QTRY_VERIFY(!row(1, head)->property("truncated").toBool());
+    QTRY_COMPARE(row(0, body)->x(), row(1, body)->x());
 }
 
 // The largest size, 1280 pixels: a photo full of detail comes back complete in 16-QAM,

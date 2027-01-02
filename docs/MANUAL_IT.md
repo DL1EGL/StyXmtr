@@ -1927,7 +1927,7 @@ grazie per l'immagine, 73», fino a 200 caratteri. Se la finestra è troppo stre
 messaggi stanno sotto le tre colonne. **Send**, accanto al campo, trasmette il
 testo una volta. Anche una frase richiede poco più di
 20 secondi, perché il preambolo e l'intestazione durano sempre lo stesso tempo. I
-propri messaggi compaiono nell'elenco con «TX». Il più
+propri messaggi compaiono nell'elenco con il Suo nominativo, in caratteri attenuati. Il più
 recente sta in alto e la barra di scorrimento porta ai precedenti. **Stop**, sotto Da trasmettere, interrompe; il
 testo resta allora nel campo.
 
@@ -1996,8 +1996,8 @@ succede quando più stazioni chiedono insieme. Il test ha bisogno del duplex: se
 radio è impostata su *Simplex* (sezione 3.1), la casella è bloccata.
 
 **Messaggi nell'autotest.** Se manda un messaggio con l'autotest attivo, compare due
-volte nella lista: con «TX», come è partito, e con il Suo nominativo, come è tornato
-dal satellite. Qui StyXmtr non inserisce nessuna lacuna.
+volte nella lista con il Suo nominativo: in caratteri attenuati, come è partito, e in
+caratteri normali, come è tornato dal satellite. Qui StyXmtr non inserisce nessuna lacuna.
 
 Si possono rinviare segmenti delle ultime otto immagini dall'avvio del
 programma. Lasci Receive acceso finché l'immagine non è completa: spegnendolo si

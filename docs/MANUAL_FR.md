@@ -1989,7 +1989,7 @@ associé.
 les messages se placent sous les trois colonnes. **Send**, près du champ, émet le
 texte une fois. Même une phrase demande un peu plus de
 20 secondes, car le préambule et l'en-tête ont toujours la même durée. Vos propres
-messages figurent dans la liste avec « TX ». Le plus
+messages figurent dans la liste avec votre indicatif, en caractères atténués. Le plus
 récent est en haut, et la barre de défilement mène aux plus anciens. **Stop**, sous À émettre, interrompt ; le
 texte reste alors dans le champ.
 
@@ -2061,8 +2061,8 @@ ce qui se passe quand plusieurs stations demandent en même temps. Le test a bes
 duplex : si la radio est réglée sur *Simplex* (section 3.1), la case est bloquée.
 
 **Messages pendant l'autotest.** Si vous envoyez un message avec l'autotest activé,
-il apparaît deux fois dans la liste : avec « TX », tel qu'il est parti, et avec
-votre indicatif, tel qu'il est revenu du satellite. StyXmtr n'y met pas de trou.
+il apparaît deux fois dans la liste avec votre indicatif : en caractères atténués, tel
+qu'il est parti, et en caractères normaux, tel qu'il est revenu du satellite. StyXmtr n'y met pas de trou.
 
 Le renvoi est possible pour les huit dernières images depuis le démarrage du
 programme. Laissez Receive actif jusqu'à ce que l'image soit complète : si vous
