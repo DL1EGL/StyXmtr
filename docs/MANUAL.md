@@ -2883,6 +2883,15 @@ when the visitor reloads the page:
   width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
 ```
 
+Light or dark follows the visitor's device. If your website is always dark or
+always light, set the look in the address. Add `?theme=dark` or `?theme=light`,
+directly after the callsign for the iframe and after `.svg` for the picture:
+
+```text
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL?theme=dark
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg?theme=dark
+```
+
 When you switch reporting off, the sign changes to "Not listening right now"
 the next time it loads. If the reports simply stop, for example because there
 is no internet connection, it takes 11 minutes at most. Your callsign can then

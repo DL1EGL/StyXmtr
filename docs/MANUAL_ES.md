@@ -2942,6 +2942,16 @@ visitante vuelve a cargar la página:
   width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
 ```
 
+El aspecto claro u oscuro depende del dispositivo del visitante. Si su página web
+es siempre oscura o siempre clara, fije el aspecto en la dirección. Añada
+`?theme=dark` (oscuro) o `?theme=light` (claro), en el iframe justo detrás del
+indicativo y en la imagen detrás de `.svg`:
+
+```text
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL?theme=dark
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg?theme=dark
+```
+
 Si desactiva los avisos, el letrero pasa a «Not listening right now» la próxima
 vez que se cargue. Si los avisos simplemente dejan de llegar, por ejemplo
 porque no hay internet, tarda como máximo 11 minutos. En la lista, su

@@ -2891,6 +2891,16 @@ volta a carregar a página:
   width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
 ```
 
+O aspeto claro ou escuro depende do dispositivo do visitante. Se a sua página for
+sempre escura ou sempre clara, fixe o aspeto no endereço. Acrescente
+`?theme=dark` (escuro) ou `?theme=light` (claro), no iframe logo a seguir ao
+indicativo e na imagem a seguir a `.svg`:
+
+```text
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL?theme=dark
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg?theme=dark
+```
+
 Se desligar a comunicação, o letreiro passa a «Not listening right now» da
 próxima vez que for carregado. Se as comunicações simplesmente deixarem de
 chegar, por exemplo por falta de internet, demora no máximo 11 minutos. Na

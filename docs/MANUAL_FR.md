@@ -3042,6 +3042,16 @@ lorsque le visiteur recharge la page :
   width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
 ```
 
+L'aspect clair ou sombre dépend de l'appareil du visiteur. Si votre site est
+toujours sombre ou toujours clair, fixez l'aspect dans l'adresse. Ajoutez
+`?theme=dark` (sombre) ou `?theme=light` (clair), juste après l'indicatif pour
+l'iframe et après `.svg` pour l'image :
+
+```text
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL?theme=dark
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg?theme=dark
+```
+
 Si vous désactivez le signalement, le panneau passe à « Not listening right
 now » à son prochain chargement. Si les signalements cessent simplement
 d'arriver, par exemple faute d'internet, il lui faut 11 minutes au plus. Votre

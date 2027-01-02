@@ -2937,6 +2937,16 @@ visitatore ricarica la pagina:
   width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
 ```
 
+L'aspetto chiaro o scuro dipende dal dispositivo del visitatore. Se il Suo sito è
+sempre scuro o sempre chiaro, fissi l'aspetto nell'indirizzo. Aggiunga
+`?theme=dark` (scuro) o `?theme=light` (chiaro), per l'iframe subito dopo il
+nominativo e per l'immagine dopo `.svg`:
+
+```text
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL?theme=dark
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg?theme=dark
+```
+
 Se disattiva le segnalazioni, il cartello passa a «Not listening right now» al
 caricamento successivo. Se le segnalazioni semplicemente non arrivano più, per
 esempio perché manca internet, ci vogliono al massimo 11 minuti. Nella lista il

@@ -2971,6 +2971,16 @@ erst, wenn der Besucher die Seite neu lädt:
   width="340" height="64" alt="StyXmtr-Reporter: DL1EGL"></a>
 ```
 
+Hell oder dunkel richtet sich nach dem Gerät des Besuchers. Ist Ihre Webseite
+immer dunkel oder immer hell, legen Sie das Aussehen in der Adresse fest. Hängen
+Sie dafür `?theme=dark` (dunkel) oder `?theme=light` (hell) an, beim iframe
+direkt hinter das Rufzeichen, bei der Grafik hinter `.svg`:
+
+```text
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL?theme=dark
+https://logrunner.dl1egl.de/StyXmtr-Reporter/DL1EGL.svg?theme=dark
+```
+
 Schalten Sie das Melden aus, wechselt das Schild beim nächsten Laden auf „Not
 listening right now“. Bleiben die Meldungen einfach aus, etwa weil das Internet
 fehlt, dauert es höchstens 11 Minuten. In der Liste kann Ihr Rufzeichen dann
